@@ -1,0 +1,50 @@
+[
+  {
+    "code": "tieuhoa",
+    "name": "Tiêu hóa",
+    "price": 150000,
+    "shortDescription": "",
+    "scope": [],
+    "note": ""
+  },
+  {
+    "code": "noitiet",
+    "name": "Nội tiết",
+    "price": 150000,
+    "shortDescription": "",
+    "scope": [],
+    "note": ""
+  },
+  {
+    "code": "dalieu",
+    "name": "Da liễu",
+    "price": 150000,
+    "shortDescription": "",
+    "scope": [],
+    "note": ""
+  },
+  {
+    "code": "taimuihong",
+    "name": "Tai mũi họng",
+    "price": 150000,
+    "shortDescription": "",
+    "scope": [],
+    "note": ""
+  },
+  {
+    "code": "mat",
+    "name": "Mắt",
+    "price": 150000,
+    "shortDescription": "",
+    "scope": [],
+    "note": ""
+  },
+  {
+    "code": "thankinh",
+    "name": "Thần kinh",
+    "price": 300000,
+    "shortDescription": "",
+    "scope": [],
+    "note": ""
+  }
+]

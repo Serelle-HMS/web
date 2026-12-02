@@ -1,0 +1,15 @@
+[
+  {
+    "email": "benhnhan@serelle.test",
+    "patientCode": "BN000001",
+    "fullName": "Nguyễn Thị Hoa",
+    "dateOfBirth": "1995-04-12",
+    "gender": "FEMALE",
+    "phone": "0901234567",
+    "provinceCode": "79",
+    "ward": "Phường Phú Nhuận",
+    "street": "48 Đường Hoa Lan",
+    "allergyStatus": "HAS",
+    "allergyNote": "Dị ứng penicillin"
+  }
+]
