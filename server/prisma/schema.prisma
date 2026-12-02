@@ -1,0 +1,279 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum AllergyStatus {
+  NONE
+  HAS
+  UNDECLARED
+}
+
+enum AppointmentStatus {
+  PENDING_PAYMENT
+  PAID
+  CANCELLED
+}
+
+enum VisitStatus {
+  WAITING
+  ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  NO_SHOW
+}
+
+enum PaymentMethod {
+  QR
+  EWALLET
+}
+
+enum PaymentStatus {
+  PAID
+  REFUNDED
+}
+
+enum NotificationType {
+  MEDICATION_REMINDER
+  PAYMENT_SUCCESS
+  FOLLOW_UP
+  RESULT_READY
+}
+
+enum NotificationTargetType {
+  APPOINTMENT
+  RESULT
+  REMINDER
+}
+
+enum EmailKind {
+  BOOKING_CONFIRMED
+  CANCELLED
+  APPOINTMENT_REMINDER
+  FOLLOW_UP_NOTICE
+  FOLLOW_UP_REMINDER
+  MEDICATION_REMINDER
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  patient Patient?
+  doctor  Doctor?
+}
+
+model Patient {
+  id            Int           @id @default(autoincrement())
+  userId        Int           @unique
+  patientCode   String        @unique
+  fullName      String
+  dateOfBirth   DateTime      @db.Date
+  gender        Gender
+  phone         String
+  provinceCode  String
+  ward          String
+  street        String
+  allergyStatus AllergyStatus @default(UNDECLARED)
+  allergyNote   String?
+
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments        Appointment[]
+  medicationReminders MedicationReminder[]
+  notifications       Notification[]
+}
+
+model Specialty {
+  id               Int      @id @default(autoincrement())
+  name             String   @unique
+  shortDescription String   @default("")
+  price            Int
+  scope            String[] @default([])
+  note             String   @default("")
+
+  doctors  Doctor[]
+  articles Article[]
+}
+
+model Doctor {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  specialtyId Int
+  fullName    String
+  title       String   @default("BS.")
+  avatarUrl   String?
+  room        String   @default("")
+  floor       String   @default("")
+  experience  String   @default("")
+  scopeText   String   @default("")
+  tags        String[] @default([])
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty    Specialty     @relation(fields: [specialtyId], references: [id])
+  appointments Appointment[]
+
+  @@index([specialtyId])
+}
+
+model Appointment {
+  id           Int               @id @default(autoincrement())
+  patientId    Int
+  doctorId     Int
+  date         DateTime          @db.Date
+  timeSlot     String
+  status       AppointmentStatus @default(PENDING_PAYMENT)
+  visitStatus  VisitStatus?
+  hasInsurance Boolean
+  price        Int
+  ticketNumber Int?
+  createdAt    DateTime          @default(now())
+  cancelledAt  DateTime?
+
+  patient             Patient              @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor              Doctor               @relation(fields: [doctorId], references: [id])
+  payment             Payment?
+  examResult          ExamResult?
+  examImages          ExamImage[]
+  medicationReminders MedicationReminder[]
+  emailLogs           EmailLog[]
+
+  @@unique([doctorId, date, timeSlot, ticketNumber])
+  @@index([doctorId, date, timeSlot])
+  @@index([patientId, date, timeSlot])
+  @@index([patientId, status])
+}
+
+model Payment {
+  id            Int           @id @default(autoincrement())
+  appointmentId Int           @unique
+  method        PaymentMethod
+  status        PaymentStatus @default(PAID)
+  amount        Int
+  invoiceNumber String        @unique
+  paidAt        DateTime      @default(now())
+  refundedAt    DateTime?
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+}
+
+model ExamResult {
+  id           Int       @id @default(autoincrement())
+  appointmentId Int      @unique
+  resultText   String
+  labResults   String?
+  followUpDate DateTime? @db.Date
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  appointment       Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  prescriptionItems PrescriptionItem[]
+}
+
+model PrescriptionItem {
+  id           Int    @id @default(autoincrement())
+  examResultId Int
+  name         String
+  dosage       String
+  instructions String @default("")
+  sortOrder    Int    @default(0)
+
+  examResult ExamResult @relation(fields: [examResultId], references: [id], onDelete: Cascade)
+
+  @@index([examResultId])
+}
+
+model ExamImage {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int
+  fileName      String
+  filePath      String
+  size          Int
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+}
+
+model MedicationReminder {
+  id            Int     @id @default(autoincrement())
+  patientId     Int
+  appointmentId Int
+  time          String
+  enabled       Boolean @default(true)
+  medications   Json
+
+  patient     Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  emailLogs   EmailLog[]
+
+  @@index([patientId])
+  @@index([enabled, time])
+}
+
+model Notification {
+  id         Int                    @id @default(autoincrement())
+  patientId  Int
+  type       NotificationType
+  title      String
+  body       String
+  targetType NotificationTargetType
+  targetId   Int?
+  readAt     DateTime?
+  createdAt  DateTime               @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, createdAt])
+  @@index([patientId, readAt])
+}
+
+model Article {
+  id             Int      @id @default(autoincrement())
+  slug           String   @unique
+  title          String
+  excerpt        String
+  content        String
+  coverImageUrl  String
+  specialtyId    Int
+  readingMinutes Int
+  isFeatured     Boolean  @default(false)
+  publishedAt    DateTime
+
+  specialty Specialty @relation(fields: [specialtyId], references: [id])
+
+  @@index([specialtyId])
+}
+
+model EmailLog {
+  id                   Int       @id @default(autoincrement())
+  kind                 EmailKind
+  appointmentId        Int?
+  medicationReminderId Int?
+  refDate              DateTime? @db.Date
+  sentAt               DateTime  @default(now())
+
+  appointment        Appointment?        @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  medicationReminder MedicationReminder? @relation(fields: [medicationReminderId], references: [id], onDelete: Cascade)
+
+  @@unique([appointmentId, kind, refDate])
+  @@unique([medicationReminderId, kind, refDate])
+  @@index([kind, refDate])
+}
