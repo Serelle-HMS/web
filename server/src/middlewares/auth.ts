@@ -56,7 +56,8 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     id: user.id,
     email: user.email,
     role: user.role,
-    fullName: user.role === 'DOCTOR' ? (user.doctor?.fullName ?? null) : (user.patient?.fullName ?? null),
+    fullName:
+      user.role === 'DOCTOR' ? (user.doctor?.fullName ?? null) : (user.patient?.fullName ?? null),
     avatarUrl: user.role === 'DOCTOR' ? (user.doctor?.avatarUrl ?? null) : null,
     hasProfile: user.role === 'DOCTOR' ? true : Boolean(user.patient),
     patientId: user.patient?.id ?? null,

@@ -1,12 +1,4 @@
-import {
-  Calendar,
-  ClipboardList,
-  FileText,
-  LogOut,
-  Pill,
-  Stethoscope,
-  Users,
-} from 'lucide-react';
+import { Calendar, ClipboardList, FileText, LogOut, Pill, Stethoscope, Users } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 

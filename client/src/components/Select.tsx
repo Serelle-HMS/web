@@ -15,7 +15,18 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { label, helperText, error, placeholder, options, id, className = '', required, disabled, ...props },
+  {
+    label,
+    helperText,
+    error,
+    placeholder,
+    options,
+    id,
+    className = '',
+    required,
+    disabled,
+    ...props
+  },
   ref,
 ) {
   const generatedId = useId();

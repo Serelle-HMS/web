@@ -94,7 +94,9 @@ async function main() {
   for (const item of doctorsData) {
     const specialtyId = specialtyMap.get(item.specialtyName);
     if (!specialtyId) {
-      throw new Error(`Không tìm thấy chuyên khoa "${item.specialtyName}" cho bác sĩ ${item.email}`);
+      throw new Error(
+        `Không tìm thấy chuyên khoa "${item.specialtyName}" cho bác sĩ ${item.email}`,
+      );
     }
 
     const user = await prisma.user.upsert({
@@ -183,7 +185,9 @@ async function main() {
   for (const item of articlesData) {
     const specialtyId = specialtyMap.get(item.specialtyName);
     if (!specialtyId) {
-      throw new Error(`Không tìm thấy chuyên khoa "${item.specialtyName}" cho bài viết ${item.slug}`);
+      throw new Error(
+        `Không tìm thấy chuyên khoa "${item.specialtyName}" cho bài viết ${item.slug}`,
+      );
     }
 
     await prisma.article.upsert({
