@@ -37,3 +37,5 @@ export function paginateResponse<T>(
     total,
   };
 }
+
+export const paginate = paginateResponse;

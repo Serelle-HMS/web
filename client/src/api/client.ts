@@ -1,4 +1,5 @@
 import { getErrorMessage } from '../lib/errorMessages';
+import { resolveMockResponse, USE_MOCKS } from './mocks';
 import type { ErrorCode, Role, User } from './types';
 
 export type { ErrorCode, Role, User };
@@ -32,6 +33,15 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, headers, ...rest } = options;
+  const method = (rest.method ?? 'GET').toUpperCase();
+
+  if (USE_MOCKS) {
+    const mocked = await resolveMockResponse<T>(method, path);
+    if (mocked !== undefined) {
+      return mocked;
+    }
+  }
+
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
   const response = await fetch(path, {
