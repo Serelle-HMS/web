@@ -1,25 +1,13 @@
-export type ErrorCode =
-  | 'VALIDATION_ERROR'
-  | 'DATE_NOT_ALLOWED'
-  | 'SLOT_PASSED'
-  | 'FILE_INVALID'
-  | 'UNAUTHENTICATED'
-  | 'INVALID_CREDENTIALS'
-  | 'FORBIDDEN'
-  | 'PROFILE_REQUIRED'
-  | 'NOT_FOUND'
-  | 'EMAIL_TAKEN'
-  | 'SLOT_FULL'
-  | 'DUPLICATE_BOOKING'
-  | 'NOT_PENDING_PAYMENT'
-  | 'TOO_MANY_PENDING'
-  | 'NOT_CANCELLABLE'
-  | 'INTERNAL_ERROR';
+import { getErrorMessage } from '../lib/errorMessages';
+import type { ErrorCode, Role, User } from './types';
+
+export type { ErrorCode, Role, User };
+export type AuthUser = User;
 
 export interface ApiErrorPayload {
   error: {
     code: ErrorCode;
-    message: string;
+    message?: string;
     fields?: Record<string, string>;
   };
 }
@@ -29,24 +17,13 @@ export class ApiError extends Error {
   public readonly code: ErrorCode;
   public readonly fields?: Record<string, string>;
 
-  constructor(status: number, code: ErrorCode, message: string, fields?: Record<string, string>) {
-    super(message);
+  constructor(status: number, code: ErrorCode, message?: string, fields?: Record<string, string>) {
+    super(getErrorMessage(code, message));
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.fields = fields;
   }
-}
-
-export type Role = 'PATIENT' | 'DOCTOR';
-
-export interface AuthUser {
-  id: number;
-  email: string;
-  role: Role;
-  fullName: string | null;
-  avatarUrl: string | null;
-  hasProfile: boolean;
 }
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
@@ -107,12 +84,14 @@ export const api = {
     apiRequest<T>(path, { ...options, method: 'DELETE' }),
 };
 
+export const apiClient = api;
+
 export const authApi = {
-  me: () => api.get<{ user: AuthUser }>('/api/auth/me'),
+  me: () => api.get<{ user: User }>('/api/auth/me'),
   login: (payload: { email: string; password: string }) =>
-    api.post<{ user: AuthUser }>('/api/auth/login', payload),
+    api.post<{ user: User }>('/api/auth/login', payload),
   register: (payload: { email: string; password: string }) =>
-    api.post<{ user: AuthUser }>('/api/auth/register', payload),
+    api.post<{ user: User }>('/api/auth/register', payload),
   logout: () => api.post<void>('/api/auth/logout'),
   resetPassword: (payload: { email: string; newPassword: string }) =>
     api.post<{ message: string }>('/api/auth/reset-password', payload),

@@ -1,0 +1,661 @@
+import type { TimeSlot } from '../lib/rules';
+
+export type { TimeSlot };
+
+// ============================================================================
+// Enum & union types (Danh sách API — mục 2, mục 3, mục 6)
+// ============================================================================
+
+export type ErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'DATE_NOT_ALLOWED'
+  | 'SLOT_PASSED'
+  | 'FILE_INVALID'
+  | 'UNAUTHENTICATED'
+  | 'INVALID_CREDENTIALS'
+  | 'FORBIDDEN'
+  | 'PROFILE_REQUIRED'
+  | 'NOT_FOUND'
+  | 'EMAIL_TAKEN'
+  | 'SLOT_FULL'
+  | 'DUPLICATE_BOOKING'
+  | 'NOT_PENDING_PAYMENT'
+  | 'TOO_MANY_PENDING'
+  | 'NOT_CANCELLABLE'
+  | 'INTERNAL_ERROR';
+
+export type Role = 'PATIENT' | 'DOCTOR';
+export type Gender = 'MALE' | 'FEMALE';
+export type AllergyStatus = 'NONE' | 'HAS' | 'UNDECLARED';
+export type AppointmentStatus = 'PENDING_PAYMENT' | 'PAID' | 'CANCELLED';
+export type VisitStatus = 'WAITING' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'NO_SHOW';
+export type PaymentMethod = 'QR' | 'EWALLET';
+export type PaymentStatus = 'PAID' | 'REFUNDED';
+export type SlotState = 'AVAILABLE' | 'ALMOST_FULL' | 'FULL' | 'PASSED';
+export type NotificationType =
+  'MEDICATION_REMINDER' | 'PAYMENT_SUCCESS' | 'FOLLOW_UP' | 'RESULT_READY';
+export type NotificationTargetType = 'APPOINTMENT' | 'RESULT' | 'REMINDER';
+export type DateUnavailableReason = 'ALL_SLOTS_PASSED' | 'FULL';
+
+export type AppointmentStatusFilter = 'ALL' | AppointmentStatus;
+export type DoctorPatientsFilter = 'ALL' | 'FOLLOW_UP' | 'ALLERGY' | 'UNDECLARED';
+export type DoctorPrescriptionsFilter = 'ALL' | 'ALLERGY';
+export type DoctorLabResultsFilter = 'ALL' | 'HAS_IMAGES' | 'FOLLOW_UP';
+
+// ============================================================================
+// Phân trang dùng chung (Danh sách API — mục 2)
+// ============================================================================
+
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+// ============================================================================
+// P1 · Đăng ký và đăng nhập
+// ============================================================================
+
+export interface User {
+  id: number;
+  email: string;
+  role: Role;
+  fullName: string | null;
+  avatarUrl: string | null;
+  hasProfile: boolean;
+}
+
+// ============================================================================
+// P2 · Hồ sơ bệnh nhân & Địa chỉ
+// ============================================================================
+
+export interface Profile {
+  patientCode: string;
+  email: string;
+  fullName: string;
+  dateOfBirth: string;
+  gender: Gender;
+  phone: string;
+  provinceCode: string;
+  provinceName: string;
+  ward: string;
+  street: string;
+  allergyStatus: AllergyStatus;
+  allergyNote: string | null;
+}
+
+export interface Province {
+  code: string;
+  name: string;
+}
+
+// ============================================================================
+// P4 & P5 · Chọn ngày, chuyên khoa, bác sĩ, khung giờ
+// ============================================================================
+
+export interface DateInfo {
+  date: string;
+  selectable: boolean;
+  reason: DateUnavailableReason | null;
+}
+
+export interface SpecialtyDoctorSummary {
+  id: number;
+  fullName: string;
+  title: string;
+  room: string;
+}
+
+export interface Specialty {
+  id: number;
+  name: string;
+  shortDescription: string;
+  price: number;
+  scope: string[];
+  note: string;
+  doctors: SpecialtyDoctorSummary[];
+}
+
+export interface DoctorCard {
+  id: number;
+  fullName: string;
+  title: string;
+  avatarUrl: string | null;
+  room: string;
+  floor: string;
+  experience: string;
+  scopeText: string;
+  tags: string[];
+  price: number;
+}
+
+export interface SlotInfo {
+  timeSlot: TimeSlot;
+  booked: number;
+  capacity: number;
+  remaining: number;
+  state: SlotState;
+}
+
+// ============================================================================
+// Dữ liệu một phiếu (P5, P8, P9, P10, P11, hộp M6)
+// ============================================================================
+
+export interface AppointmentPayment {
+  method: PaymentMethod;
+  status: PaymentStatus;
+  paidAt: string;
+  refundedAt: string | null;
+}
+
+export interface Appointment {
+  id: number;
+  status: AppointmentStatus;
+  visitStatus: VisitStatus | null;
+  ticketNumber: number | null;
+  date: string;
+  timeSlot: TimeSlot;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  doctor: {
+    id: number;
+    fullName: string;
+    title: string;
+    room: string;
+    floor: string;
+  };
+  hasInsurance: boolean;
+  price: number;
+  patient: {
+    fullName: string;
+    patientCode: string;
+    email: string;
+    allergyStatus: AllergyStatus;
+    allergyNote: string | null;
+  };
+  clinic: {
+    name: string;
+    address: string;
+  };
+  payment: AppointmentPayment | null;
+  invoiceNumber: string | null;
+  hasResult: boolean;
+  createdAt: string;
+}
+
+// ============================================================================
+// P8 · Thanh toán
+// ============================================================================
+
+export interface PaymentInfo {
+  amount: number;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  transferContent: string;
+}
+
+// ============================================================================
+// P10 & P11 · Lịch hẹn & Hủy phiếu
+// ============================================================================
+
+export interface AppointmentListResponse {
+  counts: Record<AppointmentStatusFilter, number>;
+  today: Appointment[];
+  upcoming: Appointment[];
+  past: Appointment[];
+}
+
+export interface CancelAppointmentResponse {
+  appointment: Appointment;
+  refundAmount: number;
+}
+
+// ============================================================================
+// P12 · Thông báo
+// ============================================================================
+
+export interface NotificationTarget {
+  type: NotificationTargetType;
+  id: number;
+}
+
+export interface NotificationItem {
+  id: number;
+  type: NotificationType;
+  title: string;
+  body: string;
+  createdAt: string;
+  isRead: boolean;
+  target: NotificationTarget;
+}
+
+export interface NotificationsResponse {
+  unreadCount: number;
+  upcoming: Appointment | null;
+  items: NotificationItem[];
+}
+
+// ============================================================================
+// P13 · Kết quả khám
+// ============================================================================
+
+export interface ExamImage {
+  id: number;
+  name: string;
+  fileName: string;
+  size: number;
+  url: string;
+}
+
+export interface PrescriptionMedication {
+  name: string;
+  dosage: string;
+  instructions: string;
+}
+
+export interface PrescriptionItem extends PrescriptionMedication {
+  id: number;
+}
+
+export interface ExamResultListItem {
+  appointmentId: number;
+  date: string;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  doctorName: string;
+  summary: string;
+  imageCount: number;
+  medicationCount: number;
+}
+
+export interface ExamResultDetail {
+  appointmentId: number;
+  date: string;
+  timeSlot: TimeSlot;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  doctor: {
+    id: number;
+    fullName: string;
+    title: string;
+    room: string;
+  };
+  resultText: string;
+  labResults: string | null;
+  images: ExamImage[];
+  prescription: PrescriptionItem[];
+  followUpDate: string | null;
+}
+
+// ============================================================================
+// P15 · Nhắc uống thuốc
+// ============================================================================
+
+export interface MedicationReminder {
+  id: number;
+  time: string;
+  enabled: boolean;
+  medications: PrescriptionMedication[];
+  appointmentId: number;
+}
+
+export interface LatestPrescription {
+  appointmentId: number;
+  date: string;
+  items: PrescriptionItem[];
+}
+
+export interface MedicationRemindersResponse {
+  latestPrescription: LatestPrescription | null;
+  items: MedicationReminder[];
+}
+
+// ============================================================================
+// P17 · Hóa đơn
+// ============================================================================
+
+export interface InvoiceItem {
+  description: string;
+  amount: number;
+}
+
+export interface Invoice {
+  invoiceNumber: string;
+  issuedDate: string;
+  seller: {
+    name: string;
+    address: string;
+    email: string;
+  };
+  buyer: {
+    fullName: string;
+    patientCode: string;
+    email: string;
+  };
+  paymentMethod: PaymentMethod;
+  items: InvoiceItem[];
+  total: number;
+}
+
+// ============================================================================
+// P18 · Bài viết
+// ============================================================================
+
+export interface Article {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string;
+  coverImageUrl: string;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  readingMinutes: number;
+  publishedAt: string;
+  isFeatured: boolean;
+}
+
+export interface ArticleDetail extends Omit<Article, 'specialty'> {
+  content: string;
+  specialty: {
+    id: number;
+    name: string;
+    price: number;
+    doctors: {
+      id: number;
+      fullName: string;
+      title: string;
+      avatarUrl: string | null;
+    }[];
+  };
+  relatedArticles: Article[];
+}
+
+// ============================================================================
+// D1 · Hồ sơ bác sĩ
+// ============================================================================
+
+export interface DoctorMe {
+  id: number;
+  fullName: string;
+  title: string;
+  email: string;
+  avatarUrl: string | null;
+  specialty: {
+    id: number;
+    name: string;
+    price: number;
+  };
+  room: string;
+  floor: string;
+  capacityPerSlot: number;
+  todayCount: number;
+}
+
+// ============================================================================
+// D2 · Lịch làm việc
+// ============================================================================
+
+export interface DoctorScheduleSlot {
+  timeSlot: TimeSlot;
+  booked: number;
+  capacity: number;
+  state: SlotState;
+}
+
+export interface DoctorScheduleDay {
+  date: string;
+  total: number;
+  slots: DoctorScheduleSlot[];
+}
+
+export interface DoctorSchedule {
+  weekStart: string;
+  days: DoctorScheduleDay[];
+}
+
+// ============================================================================
+// D3 & D4 · Lịch hẹn hôm nay & Trạng thái lượt khám
+// ============================================================================
+
+export interface DoctorDayAppointmentItem {
+  id: number;
+  ticketNumber: number | null;
+  patient: {
+    id: number;
+    fullName: string;
+    patientCode: string;
+    gender: Gender;
+    birthYear: number;
+    allergyStatus: AllergyStatus;
+    allergyNote: string | null;
+  };
+  hasInsurance: boolean;
+  visitStatus: VisitStatus;
+}
+
+export interface DoctorDaySlot {
+  timeSlot: TimeSlot;
+  booked: number;
+  capacity: number;
+  appointments: DoctorDayAppointmentItem[];
+}
+
+export interface DoctorDayAppointments {
+  date: string;
+  counts: Record<VisitStatus, number>;
+  slots: DoctorDaySlot[];
+}
+
+export interface PreviousVisit {
+  appointmentId: number;
+  date: string;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  doctorName: string;
+  summary: string;
+  images: {
+    id: number;
+    name: string;
+    url: string;
+  }[];
+}
+
+export interface DoctorAppointmentDetail {
+  id: number;
+  ticketNumber: number | null;
+  date: string;
+  timeSlot: TimeSlot;
+  visitStatus: VisitStatus;
+  hasInsurance: boolean;
+  patient: {
+    id: number;
+    fullName: string;
+    patientCode: string;
+    gender: Gender;
+    dateOfBirth: string;
+    phone: string;
+    allergyStatus: AllergyStatus;
+    allergyNote: string | null;
+  };
+  previousVisit: PreviousVisit | null;
+}
+
+// ============================================================================
+// D5 · Nhập kết quả khám
+// ============================================================================
+
+export interface ExamResult {
+  appointmentId: number;
+  resultText: string;
+  labResults: string | null;
+  followUpDate: string | null;
+  prescription: PrescriptionItem[];
+  images: ExamImage[];
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+// ============================================================================
+// D6 & D6a · Hồ sơ & Danh sách bệnh nhân
+// ============================================================================
+
+export interface DoctorPatientHistoryItem {
+  appointmentId: number;
+  date: string;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  doctorName: string;
+  isMine: boolean;
+  summary: string;
+  resultText: string;
+  labResults: string | null;
+  followUpDate: string | null;
+  imageCount: number;
+}
+
+export interface DoctorPatientPrescriptionGroup {
+  appointmentId: number;
+  date: string;
+  doctorName: string;
+  items: PrescriptionMedication[];
+}
+
+export interface DoctorPatientImageItem {
+  id: number;
+  name: string;
+  url: string;
+  size: number;
+  date: string;
+  appointmentId: number;
+}
+
+export interface DoctorPatientTodayAppointment {
+  id: number;
+  ticketNumber: number | null;
+  date: string;
+  timeSlot: TimeSlot;
+  room: string;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  hasInsurance: boolean;
+  visitStatus: VisitStatus;
+}
+
+export interface DoctorPatientRecord {
+  patient: {
+    id: number;
+    fullName: string;
+    patientCode: string;
+    gender: Gender;
+    dateOfBirth: string;
+    age: number;
+    phone: string;
+    email: string;
+    address: string;
+    allergyStatus: AllergyStatus;
+    allergyNote: string | null;
+  };
+  latestPrescription: {
+    appointmentId: number;
+    date: string;
+    items: PrescriptionMedication[];
+  } | null;
+  history: DoctorPatientHistoryItem[];
+  prescriptions: DoctorPatientPrescriptionGroup[];
+  images: DoctorPatientImageItem[];
+  todayAppointment: DoctorPatientTodayAppointment | null;
+}
+
+export interface DoctorPatientListItem {
+  id: number;
+  fullName: string;
+  patientCode: string;
+  gender: Gender;
+  age: number;
+  allergyStatus: AllergyStatus;
+  allergyNote: string | null;
+  lastVisitDate: string | null;
+  lastSummary: string | null;
+  followUpDate: string | null;
+}
+
+export interface DoctorPatientsResponse extends Paginated<DoctorPatientListItem> {
+  counts: {
+    all: number;
+    visitedThisWeek: number;
+    followUp: number;
+    allergy: number;
+    undeclared: number;
+  };
+}
+
+// ============================================================================
+// D5b · Đơn thuốc đã kê
+// ============================================================================
+
+export interface DoctorPrescriptionListItem {
+  appointmentId: number;
+  date: string;
+  patient: {
+    id: number;
+    fullName: string;
+    patientCode: string;
+    allergyStatus: AllergyStatus;
+    allergyNote: string | null;
+  };
+  summary: string;
+  medications: PrescriptionMedication[];
+}
+
+export interface DoctorPrescriptionsResponse extends Paginated<DoctorPrescriptionListItem> {
+  counts: {
+    all: number;
+    allergy: number;
+  };
+}
+
+// ============================================================================
+// D5c · Kết quả cận lâm sàng
+// ============================================================================
+
+export interface DoctorLabResultListItem {
+  appointmentId: number;
+  date: string;
+  patient: {
+    id: number;
+    fullName: string;
+    patientCode: string;
+  };
+  labResults: string | null;
+  images: {
+    id: number;
+    name: string;
+    url: string;
+    size: number;
+  }[];
+  followUpDate: string | null;
+}
+
+export interface DoctorLabResultsResponse extends Paginated<DoctorLabResultListItem> {
+  counts: {
+    all: number;
+    hasImages: number;
+    followUp: number;
+  };
+}
