@@ -78,6 +78,7 @@ export type StatusChipCode =
 export type StatusChipTone =
   'neutral' | 'outline' | 'progress' | 'success' | 'warning' | 'danger' | 'muted';
 
+// Theo Figma Status chip (280:66) và quyết định Q5 (Hết chỗ / Đã qua: nền surface, viền line, chữ muted)
 export const STATUS_CHIP_TONE_CLASSES: Record<StatusChipTone, string> = {
   neutral: 'bg-mist text-ink-secondary',
   outline: 'bg-transparent border border-forest text-forest',
@@ -85,7 +86,17 @@ export const STATUS_CHIP_TONE_CLASSES: Record<StatusChipTone, string> = {
   success: 'bg-success-bg text-success-text',
   warning: 'bg-warning-bg text-warning-text',
   danger: 'bg-danger-bg text-danger-text',
-  muted: 'bg-mist text-ink-muted',
+  muted: 'bg-surface border border-line text-ink-muted',
+};
+
+export const STATUS_CHIP_DOT_CLASSES: Record<StatusChipTone, string> = {
+  neutral: 'bg-ink-secondary',
+  outline: 'bg-forest',
+  progress: 'bg-progress-text',
+  success: 'bg-success-text',
+  warning: 'bg-warning-text',
+  danger: 'bg-danger-text',
+  muted: 'bg-ink-muted',
 };
 
 export function statusChipTone(code: StatusChipCode): StatusChipTone {

@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { ToastProvider } from './components';
-import { AuthProvider } from './contexts/AuthContext';
+import { useEffect, useRef } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { setOnUnauthorized } from './api/client';
+import { ToastProvider, useToast } from './components';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { DoctorLayout, PublicOrPatientLayout } from './pages/Layouts';
 import { APP_ROUTES, RouteGuard } from './routes';
 
@@ -14,8 +16,46 @@ const queryClient = new QueryClient({
   },
 });
 
-const publicAndPatientRoutes = APP_ROUTES.filter((r) => r.layout === 'public-or-patient');
+const publicFullRoutes = APP_ROUTES.filter((r) => r.layout === 'public-full');
+const authRoutes = APP_ROUTES.filter((r) => r.layout === 'auth');
+const patientRoutes = APP_ROUTES.filter((r) => r.layout === 'patient');
 const doctorRoutes = APP_ROUTES.filter((r) => r.layout === 'doctor');
+
+function UnauthorizedSessionBridge() {
+  const { user, clearSession } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const userRef = useRef(user);
+  const handlingRef = useRef(false);
+
+  useEffect(() => {
+    userRef.current = user;
+    if (user) {
+      handlingRef.current = false;
+    }
+  }, [user]);
+
+  useEffect(() => {
+    setOnUnauthorized(() => {
+      if (handlingRef.current) return;
+      handlingRef.current = true;
+      const hadSession = Boolean(userRef.current);
+      clearSession();
+      if (hadSession) {
+        showToast({
+          tone: 'info',
+          title: 'Phiên đăng nhập đã hết hạn',
+          description: 'Vui lòng đăng nhập lại để tiếp tục.',
+        });
+      }
+      navigate('/dang-nhap', { replace: true });
+    });
+
+    return () => setOnUnauthorized(null);
+  }, [clearSession, navigate, showToast]);
+
+  return null;
+}
 
 export default function App() {
   return (
@@ -23,9 +63,38 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
+            <UnauthorizedSessionBridge />
             <Routes>
-              <Route element={<PublicOrPatientLayout />}>
-                {publicAndPatientRoutes.map((route) => (
+              <Route element={<PublicOrPatientLayout fullBleed showFooter />}>
+                {publicFullRoutes.map((route) => (
+                  <Route
+                    key={`${route.code}-${route.path}`}
+                    path={route.path}
+                    element={
+                      <RouteGuard isPublic={route.isPublic} roles={route.roles}>
+                        {route.element}
+                      </RouteGuard>
+                    }
+                  />
+                ))}
+              </Route>
+
+              <Route element={<PublicOrPatientLayout fullBleed showFooter={false} />}>
+                {authRoutes.map((route) => (
+                  <Route
+                    key={`${route.code}-${route.path}`}
+                    path={route.path}
+                    element={
+                      <RouteGuard isPublic={route.isPublic} roles={route.roles}>
+                        {route.element}
+                      </RouteGuard>
+                    }
+                  />
+                ))}
+              </Route>
+
+              <Route element={<PublicOrPatientLayout fullBleed={false} showFooter={false} />}>
+                {patientRoutes.map((route) => (
                   <Route
                     key={`${route.code}-${route.path}`}
                     path={route.path}

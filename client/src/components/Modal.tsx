@@ -16,7 +16,7 @@ export function Modal({
   title,
   children,
   actions,
-  maxWidthClass = 'max-w-[560px]',
+  maxWidthClass = 'max-w-[520px]',
 }: ModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -35,30 +35,28 @@ export function Modal({
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E2621]/45 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-scrim p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className={[
-          'w-full rounded-lg border border-line bg-surface p-8 shadow-lg',
+          'flex w-full flex-col gap-5 rounded-xl border border-line bg-surface p-8 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]',
           maxWidthClass,
         ].join(' ')}
       >
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 className="font-display text-[24px] leading-[32px] font-normal text-forest">
-            {title}
-          </h2>
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-heading-24 text-forest">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thoại"
-            className="flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary hover:bg-sage-50 cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-sage cursor-pointer"
           >
             <X size={20} strokeWidth={1.75} />
           </button>
         </div>
-        <div className="text-[14px] leading-[22px] text-ink">{children}</div>
-        {actions && <div className="mt-6 flex items-center justify-end gap-3">{actions}</div>}
+        <div className="text-body-14 text-ink">{children}</div>
+        {actions && <div className="flex items-center justify-end gap-3">{actions}</div>}
       </div>
     </div>
   );
