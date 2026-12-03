@@ -25,6 +25,7 @@
     "db:setup": "prisma migrate dev && npm run seed",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
+    "postinstall": "prisma generate",
     "prepare": "husky"
   },
   "lint-staged": {
