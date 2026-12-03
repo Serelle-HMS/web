@@ -6,7 +6,7 @@
     "server"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=26 <27"
   },
   "prisma": {
     "schema": "server/prisma/schema.prisma",
@@ -15,12 +15,14 @@
   "scripts": {
     "dev": "concurrently -n server,client -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w server && npm run build -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed": "npm run seed -w server",
     "mail:test": "npm run mail:test -w server",
     "test": "npm run test -w server",
+    "db:setup": "prisma migrate dev && npm run seed",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
     "prepare": "husky"

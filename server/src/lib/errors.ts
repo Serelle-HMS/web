@@ -41,7 +41,7 @@ export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   VALIDATION_ERROR: 'Dữ liệu gửi lên không hợp lệ.',
   DATE_NOT_ALLOWED: 'Ngày khám không hợp lệ.',
   SLOT_PASSED: 'Khung giờ hôm nay đã kết thúc.',
-  FILE_INVALID: 'Tệp ảnh không hợp lệ.',
+  FILE_INVALID: 'Ảnh không đúng định dạng JPG hoặc vượt quá dung lượng cho phép.',
   UNAUTHENTICATED: 'Bạn cần đăng nhập để tiếp tục.',
   INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
   FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
@@ -49,10 +49,10 @@ export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   NOT_FOUND: 'Không tìm thấy dữ liệu yêu cầu.',
   EMAIL_TAKEN: 'Email này đã được đăng ký.',
   SLOT_FULL: 'Khung giờ đã đủ 15 người.',
-  DUPLICATE_BOOKING: 'Bạn đã có phiếu khám còn hiệu lực trùng ngày và khung giờ này.',
+  DUPLICATE_BOOKING: 'Bạn đã có phiếu còn hiệu lực trùng ngày và khung giờ này.',
   NOT_PENDING_PAYMENT: 'Phiếu khám không còn ở trạng thái chờ thanh toán.',
   TOO_MANY_PENDING: 'Bạn còn một phiếu chờ thanh toán. Hãy thanh toán hoặc hủy phiếu đó trước.',
-  NOT_CANCELLABLE: 'Phiếu khám này không thể hủy.',
+  NOT_CANCELLABLE: 'Phiếu khám không thuộc trường hợp được hủy.',
   INTERNAL_ERROR: 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
 };
 
