@@ -18,6 +18,8 @@ export interface AppRouteConfig {
   element: ReactNode;
 }
 
+// Bảng cấu hình route dùng chung cho App.tsx, đặt cùng route guards (RequireAuth/RequireGuest).
+// eslint-disable-next-line react-refresh/only-export-components
 export const APP_ROUTES: AppRouteConfig[] = [
   // Công khai (Khách và Đã đăng nhập) — tràn 1440 px
   {

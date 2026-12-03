@@ -1,12 +1,17 @@
-import type { Specialty } from '../types';
+import type { DoctorCard, Specialty } from '../types';
 
+// Đồng bộ 100% với server/prisma/seed/data/doctors.json và specialties.json
 export const MOCK_SPECIALTIES: Specialty[] = [
   {
     id: 1,
     name: 'Tiêu hóa',
-    shortDescription: 'Khám dạ dày, đại tràng, gan mật và rối loạn tiêu hóa.',
+    shortDescription: 'Khám dạ dày, đại tràng, gan mật và các rối loạn tiêu hóa thường gặp.',
     price: 150000,
-    scope: ['Đau thượng vị, trào ngược dạ dày', 'Rối loạn tiêu hóa kéo dài', 'Tư vấn nội soi'],
+    scope: [
+      'Đau thượng vị, trào ngược dạ dày thực quản',
+      'Rối loạn tiêu hóa kéo dài, đầy bụng khó tiêu',
+      'Tư vấn xét nghiệm vi khuẩn HP và theo dõi gan mật',
+    ],
     note: 'Nhịn ăn ít nhất 6 giờ nếu dự kiến xét nghiệm máu hoặc siêu âm bụng.',
     doctors: [
       { id: 1, fullName: 'Nguyễn Văn An', title: 'BS.', room: 'Phòng 101' },
@@ -33,8 +38,8 @@ export const MOCK_SPECIALTIES: Specialty[] = [
     scope: ['Viêm da cơ địa, mề đay', 'Mụn trứng cá, nấm da', 'Tư vấn chăm sóc da bệnh lý'],
     note: 'Không bôi thuốc ngoài da ít nhất 4 giờ trước khi khám.',
     doctors: [
-      { id: 5, fullName: 'Đặng Minh Đức', title: 'BS.', room: 'Phòng 201' },
-      { id: 6, fullName: 'Vũ Thị Mai', title: 'BS.', room: 'Phòng 202' },
+      { id: 5, fullName: 'Hoàng Minh Đức', title: 'BS.', room: 'Phòng 105' },
+      { id: 6, fullName: 'Vũ Ngọc Lan', title: 'BS.', room: 'Phòng 106' },
     ],
   },
   {
@@ -45,8 +50,8 @@ export const MOCK_SPECIALTIES: Specialty[] = [
     scope: ['Viêm mũi xoang mạn tính', 'Viêm amidan, khàn tiếng', 'Ù tai, viêm tai giữa'],
     note: 'Hạn chế dùng thuốc xịt co mạch mũi ngay trước giờ khám.',
     doctors: [
-      { id: 7, fullName: 'Bùi Quang Huy', title: 'BS.', room: 'Phòng 203' },
-      { id: 8, fullName: 'Hoàng Lan Anh', title: 'BS.', room: 'Phòng 204' },
+      { id: 7, fullName: 'Đặng Quốc Hùng', title: 'BS.', room: 'Phòng 201' },
+      { id: 8, fullName: 'Bùi Mỹ Linh', title: 'BS.', room: 'Phòng 202' },
     ],
   },
   {
@@ -57,8 +62,8 @@ export const MOCK_SPECIALTIES: Specialty[] = [
     scope: ['Cận, viễn, loạn thị', 'Viêm kết mạc, khô mắt', 'Tầm soát tăng nhãn áp'],
     note: 'Mang theo kính đang đeo hoặc toa kính cũ để bác sĩ đối chiếu.',
     doctors: [
-      { id: 9, fullName: 'Ngô Quốc Khánh', title: 'BS.', room: 'Phòng 301' },
-      { id: 10, fullName: 'Đỗ Ngọc Linh', title: 'BS.', room: 'Phòng 302' },
+      { id: 9, fullName: 'Ngô Thanh Tùng', title: 'BS.', room: 'Phòng 203' },
+      { id: 10, fullName: 'Đỗ Khánh Vân', title: 'BS.', room: 'Phòng 204' },
     ],
   },
   {
@@ -69,12 +74,176 @@ export const MOCK_SPECIALTIES: Specialty[] = [
     scope: ['Đau đầu, đau nửa đầu', 'Mất ngủ kéo dài, rối loạn tiền đình', 'Đau dây thần kinh'],
     note: 'Ghi chú lại các thuốc đang sử dụng hằng ngày trước khi đến khám.',
     doctors: [
-      { id: 11, fullName: 'Trịnh Văn Nam', title: 'ThS. BS.', room: 'Phòng 303' },
-      { id: 12, fullName: 'Lý Thảo Phương', title: 'ThS. BS.', room: 'Phòng 304' },
+      { id: 11, fullName: 'Trịnh Minh Khôi', title: 'ThS. BS.', room: 'Phòng 205' },
+      { id: 12, fullName: 'Lý Thảo Nguyên', title: 'BS.', room: 'Phòng 206' },
     ],
   },
 ];
 
+export const MOCK_DOCTOR_CARDS_BY_SPECIALTY: Record<number, DoctorCard[]> = {
+  1: [
+    {
+      id: 1,
+      fullName: 'Nguyễn Văn An',
+      title: 'BS.',
+      avatarUrl: '/images/doctors/bs-nguyen-van-an.jpg',
+      room: 'Phòng 101',
+      floor: 'Tầng 1',
+      experience: 'Hơn 12 năm kinh nghiệm khám và điều trị bệnh lý tiêu hóa, gan mật.',
+      scopeText:
+        'Chuyên sâu bệnh lý dạ dày tá tràng, trào ngược thực quản, hội chứng ruột kích thích và theo dõi viêm gan mạn tính.',
+      tags: ['Dạ dày - tá tràng', 'Trào ngược thực quản', 'Gan mật'],
+      price: 150000,
+    },
+    {
+      id: 2,
+      fullName: 'Trần Thị Bình',
+      title: 'BS.',
+      avatarUrl: '/images/doctors/bs-tran-thi-binh.jpg',
+      room: 'Phòng 102',
+      floor: 'Tầng 1',
+      experience: 'Hơn 9 năm kinh nghiệm nội khoa tiêu hóa và nội soi chẩn đoán.',
+      scopeText: 'Điều trị viêm đại tràng, rối loạn tiêu hóa kéo dài và tầm soát polyp tiêu hóa.',
+      tags: ['Đại tràng', 'Rối loạn tiêu hóa', 'Tầm soát HP'],
+      price: 150000,
+    },
+  ],
+  2: [
+    {
+      id: 3,
+      fullName: 'Lê Hoàng Cường',
+      title: 'BS.',
+      avatarUrl: '/images/doctors/bs-le-hoang-cuong.jpg',
+      room: 'Phòng 103',
+      floor: 'Tầng 1',
+      experience: 'Hơn 11 năm kinh nghiệm quản lý đái tháo đường và tuyến giáp.',
+      scopeText: 'Theo dõi đường huyết, rối loạn lipid máu và bệnh lý tuyến giáp mạn tính.',
+      tags: ['Đái tháo đường', 'Tuyến giáp', 'Chuyển hóa'],
+      price: 150000,
+    },
+    {
+      id: 4,
+      fullName: 'Phạm Thu Hằng',
+      title: 'BS.',
+      avatarUrl: null,
+      room: 'Phòng 104',
+      floor: 'Tầng 1',
+      experience: 'Hơn 8 năm kinh nghiệm chuyên khoa Nội tiết - Chuyển hóa.',
+      scopeText: 'Tư vấn dinh dưỡng cho người bệnh đái tháo đường và suy giáp.',
+      tags: ['Tuyến giáp', 'Rối loạn mỡ máu'],
+      price: 150000,
+    },
+  ],
+  3: [
+    {
+      id: 5,
+      fullName: 'Hoàng Minh Đức',
+      title: 'BS.',
+      avatarUrl: '/images/doctors/bs-hoang-minh-duc.jpg',
+      room: 'Phòng 105',
+      floor: 'Tầng 1',
+      experience: 'Hơn 10 năm kinh nghiệm điều trị da liễu lâm sàng.',
+      scopeText: 'Điều trị viêm da cơ địa, mề đay mạn tính, nấm da và mụn trứng cá.',
+      tags: ['Viêm da cơ địa', 'Mề đay', 'Mụn trứng cá'],
+      price: 150000,
+    },
+    {
+      id: 6,
+      fullName: 'Vũ Ngọc Lan',
+      title: 'BS.',
+      avatarUrl: null,
+      room: 'Phòng 106',
+      floor: 'Tầng 1',
+      experience: 'Hơn 7 năm kinh nghiệm khám bệnh lý da, tóc và móng.',
+      scopeText: 'Chẩn đoán dị ứng tiếp xúc, vảy nến và chăm sóc phục hồi hàng rào da.',
+      tags: ['Dị ứng da', 'Tóc - móng'],
+      price: 150000,
+    },
+  ],
+  4: [
+    {
+      id: 7,
+      fullName: 'Đặng Quốc Hùng',
+      title: 'BS.',
+      avatarUrl: null,
+      room: 'Phòng 201',
+      floor: 'Tầng 2',
+      experience: 'Hơn 10 năm kinh nghiệm khám Tai mũi họng người lớn và trẻ em.',
+      scopeText: 'Điều trị viêm mũi xoang, viêm tai giữa, viêm amidan và rối loạn giọng nói.',
+      tags: ['Viêm xoang', 'Viêm tai giữa', 'Amidan'],
+      price: 150000,
+    },
+    {
+      id: 8,
+      fullName: 'Bùi Mỹ Linh',
+      title: 'BS.',
+      avatarUrl: null,
+      room: 'Phòng 202',
+      floor: 'Tầng 2',
+      experience: 'Hơn 8 năm kinh nghiệm nội soi Tai mũi họng.',
+      scopeText: 'Khám viêm mũi dị ứng, ù tai và viêm họng hạt kéo dài.',
+      tags: ['Viêm mũi dị ứng', 'Ù tai'],
+      price: 150000,
+    },
+  ],
+  5: [
+    {
+      id: 9,
+      fullName: 'Ngô Thanh Tùng',
+      title: 'BS.',
+      avatarUrl: null,
+      room: 'Phòng 203',
+      floor: 'Tầng 2',
+      experience: 'Hơn 12 năm kinh nghiệm nhãn khoa tổng quát.',
+      scopeText: 'Đo khúc xạ, điều trị khô mắt, viêm kết mạc và tầm soát tăng nhãn áp.',
+      tags: ['Khúc xạ', 'Khô mắt', 'Tăng nhãn áp'],
+      price: 150000,
+    },
+    {
+      id: 10,
+      fullName: 'Đỗ Khánh Vân',
+      title: 'BS.',
+      avatarUrl: null,
+      room: 'Phòng 204',
+      floor: 'Tầng 2',
+      experience: 'Hơn 7 năm kinh nghiệm khám đáy mắt và bệnh lý giác mạc.',
+      scopeText: 'Theo dõi bệnh võng mạc đái tháo đường và viêm bờ mi.',
+      tags: ['Đáy mắt', 'Giác mạc'],
+      price: 150000,
+    },
+  ],
+  6: [
+    {
+      id: 11,
+      fullName: 'Trịnh Minh Khôi',
+      title: 'ThS. BS.',
+      avatarUrl: null,
+      room: 'Phòng 205',
+      floor: 'Tầng 2',
+      experience: 'Hơn 14 năm kinh nghiệm nội thần kinh và rối loạn giấc ngủ.',
+      scopeText: 'Chẩn đoán đau đầu mạn tính, rối loạn tiền đình và đau dây thần kinh ngoại biên.',
+      tags: ['Đau đầu', 'Rối loạn giấc ngủ', 'Tiền đình'],
+      price: 300000,
+    },
+    {
+      id: 12,
+      fullName: 'Lý Thảo Nguyên',
+      title: 'BS.',
+      avatarUrl: null,
+      room: 'Phòng 206',
+      floor: 'Tầng 2',
+      experience: 'Hơn 9 năm kinh nghiệm nội thần kinh tổng quát.',
+      scopeText: 'Điều trị tê bì tay chân, đau cột sống cổ - thắt lưng và rối loạn lo âu nhẹ.',
+      tags: ['Tê bì tay chân', 'Thần kinh ngoại biên'],
+      price: 300000,
+    },
+  ],
+};
+
 export function getSpecialtiesMock(): Specialty[] {
   return MOCK_SPECIALTIES;
+}
+
+export function getSpecialtyDoctorsMock(specialtyId: number): DoctorCard[] {
+  return MOCK_DOCTOR_CARDS_BY_SPECIALTY[specialtyId] ?? [];
 }

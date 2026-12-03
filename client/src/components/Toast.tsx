@@ -108,6 +108,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Hook useToast đặt cùng ToastProvider để gom toàn bộ ngữ cảnh thông báo nổi vào một module.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
   if (!ctx) {

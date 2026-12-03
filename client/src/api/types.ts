@@ -239,6 +239,10 @@ export interface NotificationsResponse {
   items: NotificationItem[];
 }
 
+export interface UnreadCountResponse {
+  count: number;
+}
+
 // ============================================================================
 // P13 · Kết quả khám
 // ============================================================================
@@ -364,6 +368,20 @@ export interface Article {
   isFeatured: boolean;
 }
 
+export interface ArticleSpecialtyCount {
+  specialtyId: number;
+  count: number;
+}
+
+/** Danh sách bài viết (Q2): `counts` luôn tính trên toàn bộ bài, không phụ thuộc `specialtyId`. */
+export interface ArticleListResponse {
+  counts: {
+    all: number;
+    bySpecialty: ArticleSpecialtyCount[];
+  };
+  items: Article[];
+}
+
 export interface ArticleDetail extends Omit<Article, 'specialty'> {
   content: string;
   specialty: {
@@ -377,6 +395,7 @@ export interface ArticleDetail extends Omit<Article, 'specialty'> {
       avatarUrl: string | null;
     }[];
   };
+  /** Tối đa 3 bài: ưu tiên cùng chuyên khoa mới nhất trước, thiếu bù bài mới nhất khoa khác (Q3). */
   relatedArticles: Article[];
 }
 
@@ -490,6 +509,11 @@ export interface DoctorAppointmentDetail {
     allergyNote: string | null;
   };
   previousVisit: PreviousVisit | null;
+}
+
+export interface UpdateVisitStatusResponse {
+  id: number;
+  visitStatus: VisitStatus;
 }
 
 // ============================================================================

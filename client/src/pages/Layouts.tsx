@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
-import type { DoctorMe } from '../api/types';
+import type { DoctorMe, UnreadCountResponse } from '../api/types';
 import { DoctorSidebar, Footer, Header } from '../components';
 import { useAuth } from '../contexts/AuthContext';
 import { formatDateVN, todayVN } from '../lib/time';
@@ -22,11 +22,11 @@ export function PublicOrPatientLayout({
   const { user } = useAuth();
   const isPatient = user?.role === 'PATIENT';
 
-  const { data: unreadData } = useQuery<{ count: number } | null>({
+  const { data: unreadData } = useQuery<UnreadCountResponse | null>({
     queryKey: ['notifications', 'unread-count'],
     queryFn: async () => {
       try {
-        return await apiClient.get<{ count: number }>('/api/me/notifications/unread-count', {
+        return await apiClient.get<UnreadCountResponse>('/api/me/notifications/unread-count', {
           skipAuthRedirect: true,
         });
       } catch {
