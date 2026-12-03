@@ -1,6 +1,6 @@
 // Người hoàn thiện: Thịnh (SE-57). Các ticket khác chỉ gọi lại, KHÔNG đổi chữ ký hàm.
 
-import type { EmailKind } from '@prisma/client';
+import { Prisma, type EmailKind } from '@prisma/client';
 import { sendMail } from './mailer.js';
 import { prisma } from './prisma.js';
 import { toDbDate } from './time.js';
@@ -46,6 +46,12 @@ export interface SendEmailInput {
   refDate?: string | Date | null;
   subject: string;
   html: string;
+  /**
+   * Bỏ qua bước kiểm tra trùng EmailLog (mặc định false).
+   * Dùng cho nút gửi thử ở P12 (POST /api/appointments/:id/send-reminder)
+   * và P15 (POST /api/me/medication-reminders/send-test).
+   */
+  skipDedupe?: boolean;
 }
 
 export interface SendEmailResult {
@@ -69,31 +75,34 @@ function htmlToPlainText(html: string): string {
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
   try {
     const dbRefDate = normalizeRefDate(input.refDate);
+    const skipDedupe = input.skipDedupe ?? false;
 
-    // Chặn gửi trùng theo (appointmentId | medicationReminderId, kind, refDate).
-    if (input.appointmentId !== undefined) {
-      const existing = await prisma.emailLog.findFirst({
-        where: {
-          kind: input.kind,
-          appointmentId: input.appointmentId,
-          refDate: dbRefDate,
-        },
-        select: { id: true },
-      });
-      if (existing) {
-        return { sent: false, skipped: true };
-      }
-    } else if (input.medicationReminderId !== undefined) {
-      const existing = await prisma.emailLog.findFirst({
-        where: {
-          kind: input.kind,
-          medicationReminderId: input.medicationReminderId,
-          refDate: dbRefDate,
-        },
-        select: { id: true },
-      });
-      if (existing) {
-        return { sent: false, skipped: true };
+    // Chặn gửi trùng theo (appointmentId | medicationReminderId, kind, refDate), trừ khi skipDedupe=true.
+    if (!skipDedupe) {
+      if (input.appointmentId !== undefined) {
+        const existing = await prisma.emailLog.findFirst({
+          where: {
+            kind: input.kind,
+            appointmentId: input.appointmentId,
+            refDate: dbRefDate,
+          },
+          select: { id: true },
+        });
+        if (existing) {
+          return { sent: false, skipped: true };
+        }
+      } else if (input.medicationReminderId !== undefined) {
+        const existing = await prisma.emailLog.findFirst({
+          where: {
+            kind: input.kind,
+            medicationReminderId: input.medicationReminderId,
+            refDate: dbRefDate,
+          },
+          select: { id: true },
+        });
+        if (existing) {
+          return { sent: false, skipped: true };
+        }
       }
     }
 
@@ -104,14 +113,24 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       html: input.html,
     });
 
-    await prisma.emailLog.create({
-      data: {
-        kind: input.kind,
-        appointmentId: input.appointmentId ?? null,
-        medicationReminderId: input.medicationReminderId ?? null,
-        refDate: dbRefDate,
-      },
-    });
+    try {
+      await prisma.emailLog.create({
+        data: {
+          kind: input.kind,
+          appointmentId: input.appointmentId ?? null,
+          medicationReminderId: input.medicationReminderId ?? null,
+          refDate: dbRefDate,
+        },
+      });
+    } catch (logErr) {
+      // Khi skipDedupe=true (nút gửi thử P12/P15) mà đã có dòng EmailLog trùng unique constraint
+      // (cùng appointmentId/medicationReminderId + kind + refDate != null), email vẫn đã gửi thành công.
+      const isUniqueViolation =
+        logErr instanceof Prisma.PrismaClientKnownRequestError && logErr.code === 'P2002';
+      if (!(skipDedupe && isUniqueViolation)) {
+        throw logErr;
+      }
+    }
 
     return { sent: true, skipped: false };
   } catch (err) {

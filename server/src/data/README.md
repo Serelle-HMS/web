@@ -1,8 +1,8 @@
 # Dữ liệu hành chính (`server/src/data`)
 
-## `provinces.json`
+## `provinces.ts`
 
-Danh sách **34 đơn vị hành chính cấp tỉnh** của Việt Nam sau sắp xếp năm 2025 (gồm **6 thành phố trực thuộc trung ương** và **28 tỉnh**), định dạng `[{ "code": "...", "name": "..." }]`.
+Export `PROVINCES: { code: string; name: string }[]` gồm **34 đơn vị hành chính cấp tỉnh** của Việt Nam sau sắp xếp năm 2025 (gồm **6 thành phố trực thuộc trung ương** và **28 tỉnh**). Được lưu dạng module TypeScript để `tsc` biên dịch thẳng sang `dist/data/provinces.js` và đọc trực tiếp khi chạy `node dist/...`.
 
 ### Nguồn chính thức
 
@@ -11,5 +11,6 @@ Danh sách **34 đơn vị hành chính cấp tỉnh** của Việt Nam sau sắ
 
 ### Cách sử dụng
 
+- Import trực tiếp: `import { PROVINCES } from '../../data/provinces.js';`
 - Dùng chung cho API công khai `GET /api/locations/provinces` (ticket **SE-33**, Thịnh) và tra cứu `provinceName` theo `provinceCode` trong hồ sơ bệnh nhân (P2) và địa chỉ 3 cấp ở hồ sơ phía bác sĩ (D6).
-- Không sửa mã `code` tự phát; mọi bản ghi `Patient.provinceCode` (ví dụ `"79"` — Thành phố Hồ Chí Minh) phải khớp đúng mã trong file này.
+- Không sửa mã `code` tự phát; mọi bản ghi `Patient.provinceCode` (ví dụ `"79"` — Thành phố Hồ Chí Minh) phải khớp đúng mã trong danh sách này.
