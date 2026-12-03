@@ -73,14 +73,7 @@ export function formatAllergyLabel(status: AllergyStatus, allergyNote?: string |
 }
 
 export type StatusChipCode =
-  | VisitStatus
-  | AppointmentStatus
-  | PaymentStatus
-  | SlotState
-  | AllergyStatus
-  | 'HAS_ALLERGY'
-  | 'NONE_ALLERGY'
-  | 'UNDECLARED_ALLERGY';
+  VisitStatus | AppointmentStatus | PaymentStatus | SlotState | AllergyStatus;
 
 export type StatusChipTone =
   'neutral' | 'outline' | 'progress' | 'success' | 'warning' | 'danger' | 'muted';
@@ -108,17 +101,14 @@ export function statusChipTone(code: StatusChipCode): StatusChipTone {
     case 'PAID':
     case 'AVAILABLE':
     case 'NONE':
-    case 'NONE_ALLERGY':
       return 'success';
     case 'PENDING_PAYMENT':
     case 'ALMOST_FULL':
     case 'UNDECLARED':
-    case 'UNDECLARED_ALLERGY':
       return 'warning';
     case 'NO_SHOW':
     case 'CANCELLED':
     case 'HAS':
-    case 'HAS_ALLERGY':
       return 'danger';
     case 'FULL':
     case 'PASSED':
@@ -132,9 +122,6 @@ const STATUS_CHIP_LABELS: Record<StatusChipCode, string> = {
   ...PAYMENT_STATUS_LABELS,
   ...SLOT_STATE_LABELS,
   ...ALLERGY_STATUS_LABELS,
-  HAS_ALLERGY: ALLERGY_STATUS_LABELS.HAS,
-  NONE_ALLERGY: ALLERGY_STATUS_LABELS.NONE,
-  UNDECLARED_ALLERGY: ALLERGY_STATUS_LABELS.UNDECLARED,
 };
 
 export function statusChipLabel(code: StatusChipCode): string {
