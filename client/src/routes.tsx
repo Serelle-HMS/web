@@ -5,170 +5,182 @@ import { useAuth } from './contexts/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
+export type RouteLayoutKind = 'public-full' | 'auth' | 'patient' | 'doctor';
+
 export interface AppRouteConfig {
   code: string;
+  ticket: string;
   path: string;
   title: string;
   isPublic: boolean;
   roles?: Role[];
-  layout: 'public-or-patient' | 'doctor';
+  layout: RouteLayoutKind;
   element: ReactNode;
 }
 
 export const APP_ROUTES: AppRouteConfig[] = [
-  // Công khai (Khách và Đã đăng nhập)
+  // Công khai (Khách và Đã đăng nhập) — tràn 1440 px
   {
     code: 'P0',
+    ticket: 'SE-74', // SE-74 (P0 – Giao diện)
     path: '/',
     title: 'Trang chủ',
     isPublic: true,
-    layout: 'public-or-patient',
+    layout: 'public-full',
     element: <PlaceholderPage code="P0" title="Trang chủ" />,
   },
   {
     code: 'P0b',
+    ticket: 'SE-74', // SE-74 (P0 – Giao diện)
     path: '/huong-dan-dat-lich',
     title: 'Hướng dẫn đặt lịch',
     isPublic: true,
-    layout: 'public-or-patient',
+    layout: 'public-full',
     element: <PlaceholderPage code="P0b" title="Hướng dẫn đặt lịch" />,
   },
   {
     code: 'P1',
+    ticket: 'SE-30', // SE-30 (P1 – Giao diện)
     path: '/dang-nhap',
     title: 'Đăng nhập',
     isPublic: true,
-    layout: 'public-or-patient',
+    layout: 'auth',
     element: <LoginPage />,
   },
   {
     code: 'P1a',
+    ticket: 'SE-30', // SE-30 (P1 – Giao diện)
     path: '/dang-ky',
     title: 'Đăng ký tài khoản',
     isPublic: true,
-    layout: 'public-or-patient',
+    layout: 'auth',
     element: <PlaceholderPage code="P1a" title="Đăng ký tài khoản" />,
   },
   {
     code: 'P1b',
+    ticket: 'SE-30', // SE-30 (P1 – Giao diện)
     path: '/quen-mat-khau',
     title: 'Quên mật khẩu',
     isPublic: true,
-    layout: 'public-or-patient',
+    layout: 'auth',
     element: <PlaceholderPage code="P1b" title="Quên mật khẩu" />,
   },
   {
     code: 'P18',
+    ticket: 'SE-64', // SE-64 (P18 – Giao diện)
     path: '/bai-viet',
     title: 'Bài viết sức khỏe',
     isPublic: true,
-    layout: 'public-or-patient',
+    layout: 'public-full',
     element: <PlaceholderPage code="P18" title="Bài viết sức khỏe" />,
   },
   {
     code: 'P18',
+    ticket: 'SE-64', // SE-64 (P18 – Giao diện)
     path: '/bai-viet/:slug',
     title: 'Chi tiết bài viết',
     isPublic: true,
-    layout: 'public-or-patient',
+    layout: 'public-full',
     element: <PlaceholderPage code="P18" title="Chi tiết bài viết" />,
   },
 
-  // Bệnh nhân (cần đăng nhập, vai trò PATIENT)
+  // Bệnh nhân (cần đăng nhập, vai trò PATIENT) — khung 1200 px căn giữa
+  // Lưu ý Q11: P17 (Hóa đơn, SE-62) chỉ là hộp thoại modal M2 mở từ P9 và P10, không có route riêng.
   {
     code: 'P2',
+    ticket: 'SE-32', // SE-32 (P2 – Giao diện)
     path: '/ho-so',
     title: 'Hồ sơ bệnh nhân',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P2" title="Hồ sơ bệnh nhân" />,
   },
   {
     code: 'P5a',
+    ticket: 'SE-36', // SE-36, SE-40 (P5/P7 – Giao diện)
     path: '/dat-lich/chuyen-khoa',
     title: 'Chọn chuyên khoa',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P5a" title="Chọn chuyên khoa" />,
   },
   {
     code: 'P4/P5b',
+    ticket: 'SE-36', // SE-36, SE-34, SE-40 (P4/P5/P7 – Giao diện)
     path: '/dat-lich/bac-si',
     title: 'Chọn bác sĩ và giờ khám',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P4/P5b" title="Chọn bác sĩ và giờ khám" />,
   },
   {
     code: 'P6/P7',
+    ticket: 'SE-38', // SE-38, SE-40 (P6/P7 – Giao diện)
     path: '/dat-lich/xac-nhan',
     title: 'Xác nhận đặt khám',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P6/P7" title="Xác nhận đặt khám" />,
   },
   {
     code: 'P8',
+    ticket: 'SE-42', // SE-42, SE-54 (P8/P11 – Giao diện)
     path: '/dat-lich/thanh-toan/:id',
     title: 'Thanh toán tiền khám',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P8" title="Thanh toán tiền khám" />,
   },
   {
     code: 'P9',
+    ticket: 'SE-44', // SE-44, SE-56, SE-62 (P9/P12/P17 – Giao diện)
     path: '/phieu-kham/:id',
     title: 'Phiếu khám điện tử',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P9" title="Phiếu khám điện tử" />,
   },
   {
     code: 'P10/P11',
+    ticket: 'SE-52', // SE-52, SE-54, SE-62 (P10/P11/P17 – Giao diện)
     path: '/lich-hen',
     title: 'Lịch hẹn',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P10/P11" title="Lịch hẹn" />,
   },
   {
     code: 'P12/P15',
+    ticket: 'SE-75', // SE-75, SE-60, SE-56 (P12/P15 – Giao diện)
     path: '/thong-bao',
     title: 'Thông báo và nhắc uống thuốc',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P12/P15" title="Thông báo và nhắc uống thuốc" />,
   },
   {
     code: 'P13',
+    ticket: 'SE-58', // SE-58 (P13 – Giao diện)
     path: '/ket-qua-kham',
     title: 'Kết quả khám',
     isPublic: false,
     roles: ['PATIENT'],
-    layout: 'public-or-patient',
+    layout: 'patient',
     element: <PlaceholderPage code="P13" title="Kết quả khám" />,
-  },
-  {
-    code: 'P17',
-    path: '/hoa-don/:id',
-    title: 'Hóa đơn GTGT',
-    isPublic: false,
-    roles: ['PATIENT'],
-    layout: 'public-or-patient',
-    element: <PlaceholderPage code="P17" title="Hóa đơn GTGT" />,
   },
 
   // Bác sĩ (cần đăng nhập, vai trò DOCTOR)
   {
     code: 'D1',
+    ticket: 'SE-46', // SE-46 (D1 – Giao diện)
     path: '/bac-si/ho-so',
     title: 'Hồ sơ bác sĩ',
     isPublic: false,
@@ -178,6 +190,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'D2',
+    ticket: 'SE-48', // SE-48 (D2 – Giao diện)
     path: '/bac-si/lich-lam-viec',
     title: 'Lịch làm việc',
     isPublic: false,
@@ -187,6 +200,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'D3/D4',
+    ticket: 'SE-50', // SE-50, SE-66 (D3/D4 – Giao diện; hỗ trợ query ?date=YYYY-MM-DD từ D2 theo Q4)
     path: '/bac-si/lich-hen',
     title: 'Lịch hẹn hôm nay',
     isPublic: false,
@@ -196,6 +210,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'D5',
+    ticket: 'SE-68', // SE-68 (D5 – Giao diện)
     path: '/bac-si/nhap-ket-qua/:id',
     title: 'Nhập kết quả khám',
     isPublic: false,
@@ -205,6 +220,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'D5b',
+    ticket: 'SE-82', // SE-82 (D5b – Giao diện)
     path: '/bac-si/don-thuoc',
     title: 'Đơn thuốc đã kê',
     isPublic: false,
@@ -214,6 +230,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'D5c',
+    ticket: 'SE-84', // SE-84 (D5c – Giao diện)
     path: '/bac-si/can-lam-sang',
     title: 'Kết quả cận lâm sàng',
     isPublic: false,
@@ -223,6 +240,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'D6a',
+    ticket: 'SE-80', // SE-80 (D6a – Giao diện; hỗ trợ query ?q= từ thanh tìm kiếm trên cùng)
     path: '/bac-si/benh-nhan',
     title: 'Danh sách bệnh nhân',
     isPublic: false,
@@ -232,6 +250,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'D6',
+    ticket: 'SE-70', // SE-70 (D6 – Giao diện)
     path: '/bac-si/benh-nhan/:patientId',
     title: 'Hồ sơ bệnh nhân',
     isPublic: false,
@@ -259,7 +278,7 @@ export function RouteGuard({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center text-[14px] text-ink-secondary">
+      <div className="flex min-h-[240px] items-center justify-center text-body-14 text-ink-secondary">
         Đang tải...
       </div>
     );

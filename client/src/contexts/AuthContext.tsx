@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, useCallback, useContext } from 'react';
 import { ApiError, authApi, type AuthUser } from '../api/client';
 
 export const AUTH_QUERY_KEY = ['auth', 'me'] as const;
@@ -8,6 +8,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   setUser: (user: AuthUser | null) => void;
+  clearSession: () => void;
   logout: () => Promise<void>;
 }
 
@@ -33,18 +34,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 60_000,
   });
 
-  const setUser = (nextUser: AuthUser | null) => {
-    queryClient.setQueryData(AUTH_QUERY_KEY, nextUser);
-  };
+  const setUser = useCallback(
+    (nextUser: AuthUser | null) => {
+      queryClient.setQueryData(AUTH_QUERY_KEY, nextUser);
+    },
+    [queryClient],
+  );
 
-  const logout = async () => {
-    await authApi.logout();
+  const clearSession = useCallback(() => {
     queryClient.setQueryData(AUTH_QUERY_KEY, null);
-    queryClient.clear();
-  };
+    queryClient.removeQueries({
+      predicate: (query) => query.queryKey[0] !== 'auth',
+    });
+  }, [queryClient]);
+
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } finally {
+      // Đặt lại cache sau khi API đăng xuất hoàn tất để tránh ngắt request (ERR_ABORTED)
+      // và không xóa khóa ['auth', 'me'] khiến useQuery gọi lại /api/auth/me ngay lập tức.
+      clearSession();
+    }
+  }, [clearSession]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, clearSession, logout }}>
       {children}
     </AuthContext.Provider>
   );

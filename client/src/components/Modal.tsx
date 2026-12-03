@@ -35,7 +35,7 @@ export function Modal({
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E2621]/45 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-scrim p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}

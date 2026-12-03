@@ -27,12 +27,21 @@ export class ApiError extends Error {
   }
 }
 
+type UnauthorizedListener = () => void;
+let unauthorizedListener: UnauthorizedListener | null = null;
+
+export function setOnUnauthorized(listener: UnauthorizedListener | null): void {
+  unauthorizedListener = listener;
+}
+
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
+  /** Bỏ qua thông báo phiên hết hạn toàn cục (dùng cho các request nền tùy chọn). */
+  skipAuthRedirect?: boolean;
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, headers, ...rest } = options;
+  const { body, headers, skipAuthRedirect = false, ...rest } = options;
   const method = (rest.method ?? 'GET').toUpperCase();
 
   if (USE_MOCKS) {
@@ -63,6 +72,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     const payload = data as ApiErrorPayload | null;
+    const isAuthEndpoint = path.startsWith('/api/auth/');
+    if (response.status === 401 && !isAuthEndpoint && !skipAuthRedirect && unauthorizedListener) {
+      unauthorizedListener();
+    }
+
     if (payload?.error?.code) {
       throw new ApiError(
         response.status,
