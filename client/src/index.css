@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Bộ màu Men ngọc — trùng tên và mã màu với Figma Foundations & Components */
+  --color-forest: #14392c;
+  --color-forest-hover: #0e2c22;
+  --color-forest-raised: #24503f;
+  --color-sage: #d3e2d6;
+  --color-sage-50: #e3ece4;
+  --color-jade: #2e6b57;
+  --color-jade-soft: #d5e7de;
+  --color-jade-text: #23584a;
+
+  --color-canvas: #ecf1ea;
+  --color-surface: #fafcf8;
+  --color-mist: #e1e9df;
+
+  --color-line: #d3ddd0;
+  --color-line-strong: #7f907c;
+
+  --color-ink: #1e2621;
+  --color-ink-secondary: #56625a;
+  --color-ink-muted: #5c685f;
+  --color-ink-on-brand: #fafcf8;
+  --color-ink-on-brand-muted: #b7c9bb;
+
+  --color-success-text: #2e6a4c;
+  --color-success-bg: #e2eee4;
+  --color-warning-text: #7e5300;
+  --color-warning-bg: #f5e8cc;
+  --color-danger-text: #9b3426;
+  --color-danger-bg: #f6e0da;
+  --color-progress-text: #5a3d6b;
+  --color-progress-bg: #ece3f0;
+
+  /* Kiểu chữ */
+  --font-display: 'Fraunces', serif;
+  --font-sans: 'Be Vietnam Pro', sans-serif;
+
+  /* Bo góc */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
