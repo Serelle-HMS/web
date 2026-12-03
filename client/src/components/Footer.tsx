@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Logo } from './Logo';
 
 export interface FooterProps {
   /** Hiện dải tranh hàng cây màu nước phía trên khối xanh rừng (mặc định có). */
@@ -23,9 +24,7 @@ export function Footer({ showTreeline = true }: FooterProps) {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-[120px] py-16 max-xl:px-10">
           <div className="flex items-start justify-between gap-12">
             <div className="flex max-w-[340px] flex-col gap-4">
-              <span className="font-display text-[22px] leading-[28px] font-semibold tracking-[2.64px] text-ink-on-brand">
-                SERELLE
-              </span>
+              <Logo tone="ivory" />
               <p className="text-body-14 text-ink-on-brand-muted">
                 Đặt lịch khám trực tuyến và lưu hồ sơ sức khỏe ở một nơi.
               </p>

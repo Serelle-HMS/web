@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './Button';
+import { Logo } from './Logo';
 
 const GUEST_LINKS = [
   { to: '/huong-dan-dat-lich', label: 'Hướng dẫn đặt lịch' },
@@ -63,10 +64,8 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
   return (
     <header className="sticky top-0 z-30 h-20 border-b border-line bg-canvas">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-[120px] max-xl:px-10">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="font-display text-[22px] leading-[28px] font-semibold tracking-[2.64px] text-forest">
-            SERELLE
-          </span>
+        <Link to="/" className="flex items-center">
+          <Logo tone="forest" />
         </Link>
 
         <nav className={['flex items-center', isPatient ? 'gap-6' : 'gap-8'].join(' ')}>

@@ -2,6 +2,7 @@ import { Calendar, ClipboardList, Clock, LogOut, Pill, Users } from 'lucide-reac
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { Logo } from './Logo';
 
 export interface DoctorSidebarProps {
   todayCount?: number;
@@ -49,9 +50,7 @@ export function DoctorSidebar({ todayCount, specialtyName }: DoctorSidebarProps)
     <aside className="flex min-h-screen w-[264px] shrink-0 flex-col justify-between bg-forest px-4 py-6 text-ink-on-brand">
       <div className="flex flex-col gap-6">
         <div className="px-3">
-          <span className="font-display text-[22px] leading-[28px] font-semibold tracking-[2.64px] text-ink-on-brand">
-            SERELLE
-          </span>
+          <Logo tone="ivory" />
         </div>
 
         <nav className="flex flex-col gap-6">
