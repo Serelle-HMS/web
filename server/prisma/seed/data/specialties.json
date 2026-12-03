@@ -3,9 +3,13 @@
     "code": "tieuhoa",
     "name": "Tiêu hóa",
     "price": 150000,
-    "shortDescription": "",
-    "scope": [],
-    "note": ""
+    "shortDescription": "[Mẫu] Khám dạ dày, đại tràng, gan mật và các rối loạn tiêu hóa thường gặp.",
+    "scope": [
+      "[Mẫu] Đau thượng vị, trào ngược dạ dày thực quản",
+      "[Mẫu] Rối loạn tiêu hóa kéo dài, đầy bụng khó tiêu",
+      "[Mẫu] Tư vấn xét nghiệm vi khuẩn HP và theo dõi gan mật"
+    ],
+    "note": "[Mẫu] Nhịn ăn ít nhất 6 giờ nếu dự kiến xét nghiệm máu hoặc siêu âm bụng."
   },
   {
     "code": "noitiet",
