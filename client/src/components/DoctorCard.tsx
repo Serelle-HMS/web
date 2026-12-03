@@ -62,7 +62,7 @@ export function DoctorCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
           {selected ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3.5 py-1.5 text-caption-12-medium text-forest">
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-forest text-ink-on-brand">

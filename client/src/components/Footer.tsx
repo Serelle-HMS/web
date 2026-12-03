@@ -10,12 +10,16 @@ export function Footer({ showTreeline = true }: FooterProps) {
   return (
     <footer className="mt-auto flex w-full flex-col bg-canvas">
       {showTreeline && (
-        <div className="h-[300px] w-full overflow-hidden">
+        <div className="relative h-[300px] w-full overflow-hidden">
           <img
             src="/images/illustrations/hang-cay-footer.png"
             alt=""
             aria-hidden="true"
             className="h-full w-full object-cover mix-blend-multiply"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-canvas via-canvas/45 to-transparent"
           />
         </div>
       )}

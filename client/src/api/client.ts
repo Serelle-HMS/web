@@ -71,6 +71,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   });
 
   if (response.status === 204) {
+    await response.arrayBuffer().catch(() => {});
     return undefined as T;
   }
 

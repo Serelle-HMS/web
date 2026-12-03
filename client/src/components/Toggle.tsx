@@ -31,7 +31,7 @@ export function Toggle({
         onClick={() => onChange(!checked)}
         className={[
           'relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest',
-          checked ? 'bg-forest' : 'border border-line-strong bg-mist',
+          checked ? 'bg-forest' : 'bg-line-strong',
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
         ].join(' ')}
       >
@@ -39,7 +39,7 @@ export function Toggle({
           aria-hidden="true"
           className={[
             'pointer-events-none block h-[18px] w-[18px] rounded-full bg-surface shadow-xs transition-transform',
-            checked ? 'translate-x-[19px]' : 'translate-x-[2px]',
+            checked ? 'translate-x-[19px]' : 'translate-x-[3px]',
           ].join(' ')}
         />
       </button>

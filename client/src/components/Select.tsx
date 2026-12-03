@@ -48,7 +48,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           disabled={disabled}
           aria-invalid={Boolean(error)}
           className={[
-            'h-12 w-full appearance-none rounded-md border bg-surface pl-4 pr-10 text-body-14 text-ink outline-none transition-colors',
+            'h-12 w-full appearance-none [-webkit-appearance:none] [-moz-appearance:none] whitespace-nowrap truncate rounded-md border bg-surface pl-4 pr-10 text-body-14 text-ink outline-none transition-colors',
             error
               ? 'border-danger-text focus:border-[1.5px] focus:border-danger-text'
               : 'border-line focus:border-[1.5px] focus:border-forest',

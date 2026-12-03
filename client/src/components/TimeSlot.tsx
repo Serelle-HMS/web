@@ -47,7 +47,7 @@ export function TimeSlot({ timeRange, state, subtitle, onClick, className = '' }
       aria-pressed={state === 'selected'}
       onClick={isDisabled ? undefined : onClick}
       className={[
-        'relative flex h-16 min-w-[160px] flex-col justify-center gap-0.5 rounded-md px-3.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest',
+        'relative flex h-16 w-full min-w-0 flex-col justify-center gap-0.5 rounded-md px-3.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest',
         containerStyle,
         className,
       ]
