@@ -1,4 +1,6 @@
-export const DEFAULT_PAGE_SIZE = 10;
+import { PAGE_SIZE } from '../config/rules.js';
+
+export const DEFAULT_PAGE_SIZE = PAGE_SIZE;
 
 export interface PaginatedResult<T> {
   items: T[];
@@ -35,3 +37,5 @@ export function paginateResponse<T>(
     total,
   };
 }
+
+export const paginate = paginateResponse;
