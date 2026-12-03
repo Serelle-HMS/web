@@ -1,13 +1,19 @@
-import { CheckCircle2, Info, X, XCircle } from 'lucide-react';
+import { AlertTriangle, Check, Info, X } from 'lucide-react';
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
 
 export type ToastTone = 'success' | 'info' | 'error';
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
 
 export interface ToastItem {
   id: number;
   title: string;
   description?: string;
   tone: ToastTone;
+  action?: ToastAction;
 }
 
 interface ToastContextValue {
@@ -16,43 +22,57 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-const TONE_STYLES: Record<ToastTone, { border: string; icon: ReactNode }> = {
+const TONE_BADGES: Record<ToastTone, { bg: string; icon: ReactNode }> = {
   success: {
-    border: 'border-success-text/30',
-    icon: <CheckCircle2 size={20} strokeWidth={1.75} className="shrink-0 text-success-text" />,
+    bg: 'bg-success-bg text-success-text',
+    icon: <Check size={18} strokeWidth={1.75} />,
   },
   info: {
-    border: 'border-jade/30',
-    icon: <Info size={20} strokeWidth={1.75} className="shrink-0 text-jade" />,
+    bg: 'bg-sage text-forest',
+    icon: <Info size={18} strokeWidth={1.75} />,
   },
   error: {
-    border: 'border-danger-text/30',
-    icon: <XCircle size={20} strokeWidth={1.75} className="shrink-0 text-danger-text" />,
+    bg: 'bg-danger-bg text-danger-text',
+    icon: <AlertTriangle size={18} strokeWidth={1.75} />,
   },
 };
 
 export function Toast({ item, onClose }: { item: ToastItem; onClose: (id: number) => void }) {
-  const style = TONE_STYLES[item.tone];
+  const badge = TONE_BADGES[item.tone];
   return (
     <div
       role="status"
-      className={[
-        'flex w-[380px] items-start gap-3 rounded-lg border bg-surface p-4 shadow-md',
-        style.border,
-      ].join(' ')}
+      className="flex w-[420px] items-start gap-3 rounded-lg border border-line bg-surface p-4 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]"
     >
-      {style.icon}
-      <div className="min-w-0 flex-1">
-        <p className="text-[14px] leading-[22px] font-semibold text-ink">{item.title}</p>
-        {item.description && (
-          <p className="mt-0.5 text-[14px] leading-[22px] text-ink-secondary">{item.description}</p>
+      <div
+        className={[
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+          badge.bg,
+        ].join(' ')}
+      >
+        {badge.icon}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <p className="text-title-16 text-ink">{item.title}</p>
+        {item.description && <p className="text-body-14 text-ink-secondary">{item.description}</p>}
+        {item.action && (
+          <button
+            type="button"
+            onClick={() => {
+              item.action?.onClick();
+              onClose(item.id);
+            }}
+            className="inline-flex h-8 w-fit items-center pr-1 text-body-14-medium text-forest hover:underline cursor-pointer"
+          >
+            {item.action.label}
+          </button>
         )}
       </div>
       <button
         type="button"
         onClick={() => onClose(item.id)}
         aria-label="Đóng thông báo"
-        className="text-ink-muted hover:text-ink cursor-pointer"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-mist hover:text-ink cursor-pointer"
       >
         <X size={16} strokeWidth={1.75} />
       </button>
@@ -71,7 +91,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (toast: Omit<ToastItem, 'id'>) => {
       const id = Date.now() + Math.floor(Math.random() * 1000);
       setItems((prev) => [...prev, { ...toast, id }]);
-      window.setTimeout(() => dismiss(id), 4000);
+      window.setTimeout(() => dismiss(id), 4500);
     },
     [dismiss],
   );

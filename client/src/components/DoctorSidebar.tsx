@@ -1,4 +1,5 @@
-import { Calendar, ClipboardList, FileText, LogOut, Pill, Stethoscope, Users } from 'lucide-react';
+import { Calendar, ClipboardList, Clock, LogOut, Pill, Users } from 'lucide-react';
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -8,101 +9,130 @@ export interface DoctorSidebarProps {
 }
 
 const PRIMARY_ITEMS = [
-  { to: '/bac-si/lich-hen', label: 'Lịch hẹn hôm nay', icon: ClipboardList, showBadge: true },
-  { to: '/bac-si/lich-lam-viec', label: 'Lịch làm việc', icon: Calendar, showBadge: false },
+  { to: '/bac-si/lich-hen', label: 'Lịch hẹn hôm nay', icon: Calendar, showBadge: true },
+  { to: '/bac-si/lich-lam-viec', label: 'Lịch làm việc', icon: Clock, showBadge: false },
 ];
 
 const SECONDARY_ITEMS = [
   { to: '/bac-si/benh-nhan', label: 'Danh sách bệnh nhân', icon: Users },
   { to: '/bac-si/don-thuoc', label: 'Đơn thuốc đã kê', icon: Pill },
-  { to: '/bac-si/can-lam-sang', label: 'Kết quả cận lâm sàng', icon: FileText },
+  { to: '/bac-si/can-lam-sang', label: 'Kết quả cận lâm sàng', icon: ClipboardList },
 ];
+
+function getInitials(name: string | null, email: string): string {
+  if (name && name.trim()) {
+    const parts = name.trim().split(/\s+/);
+    const first = parts[0]?.[0] ?? '';
+    const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
+    return (first + last).toUpperCase();
+  }
+  return email.slice(0, 2).toUpperCase();
+}
 
 export function DoctorSidebar({ todayCount, specialtyName }: DoctorSidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/dang-nhap');
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      navigate('/dang-nhap', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
-    <aside className="flex min-h-screen w-[264px] shrink-0 flex-col bg-forest text-ink-on-brand">
-      <div className="border-b border-forest-raised px-6 py-6">
-        <span className="font-display text-[22px] leading-[28px] font-semibold tracking-wider text-ink-on-brand">
-          SERELLE
-        </span>
-        <p className="mt-1 text-[12px] leading-[18px] text-ink-on-brand-muted">Cổng bác sĩ</p>
+    <aside className="flex min-h-screen w-[264px] shrink-0 flex-col justify-between bg-forest px-4 py-6 text-ink-on-brand">
+      <div className="flex flex-col gap-6">
+        <div className="px-3">
+          <span className="font-display text-[22px] leading-[28px] font-semibold tracking-[2.64px] text-ink-on-brand">
+            SERELLE
+          </span>
+        </div>
+
+        <nav className="flex flex-col gap-6">
+          <div className="flex flex-col gap-1">
+            {PRIMARY_ITEMS.map(({ to, label, icon: Icon, showBadge }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  [
+                    'flex items-center justify-between rounded-md px-3 py-2.5 transition-colors',
+                    isActive
+                      ? 'bg-forest-raised text-body-14-semibold text-ink-on-brand'
+                      : 'text-body-14-medium text-ink-on-brand-muted hover:bg-forest-raised/60 hover:text-ink-on-brand',
+                  ].join(' ')
+                }
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon size={20} strokeWidth={1.75} className="shrink-0" />
+                  <span>{label}</span>
+                </span>
+                {showBadge && typeof todayCount === 'number' && (
+                  <span className="rounded-full bg-jade px-2 py-0.5 text-caption-12-medium text-ink-on-brand">
+                    {todayCount}
+                  </span>
+                )}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="h-px w-full bg-forest-raised" />
+
+          <div className="flex flex-col gap-1">
+            {SECONDARY_ITEMS.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  [
+                    'flex items-center gap-2.5 rounded-md px-3 py-2.5 transition-colors',
+                    isActive
+                      ? 'bg-forest-raised text-body-14-semibold text-ink-on-brand'
+                      : 'text-body-14-medium text-ink-on-brand-muted hover:bg-forest-raised/60 hover:text-ink-on-brand',
+                  ].join(' ')
+                }
+              >
+                <Icon size={20} strokeWidth={1.75} className="shrink-0" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </nav>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-6 px-3 py-6">
-        <div className="flex flex-col gap-1">
-          {PRIMARY_ITEMS.map(({ to, label, icon: Icon, showBadge }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                [
-                  'flex items-center justify-between rounded-md px-3 py-2.5 text-[14px] leading-[22px] font-medium transition-colors',
-                  isActive
-                    ? 'bg-forest-raised text-ink-on-brand'
-                    : 'text-ink-on-brand-muted hover:bg-forest-raised/60 hover:text-ink-on-brand',
-                ].join(' ')
-              }
-            >
-              <span className="flex items-center gap-3">
-                <Icon size={18} strokeWidth={1.75} />
-                <span>{label}</span>
-              </span>
-              {showBadge && typeof todayCount === 'number' && (
-                <span className="rounded-full bg-jade px-2 py-0.5 text-[12px] font-medium text-ink-on-brand">
-                  {todayCount}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </div>
-
-        <div className="border-t border-forest-raised pt-4 flex flex-col gap-1">
-          {SECONDARY_ITEMS.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                [
-                  'flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] leading-[22px] font-medium transition-colors',
-                  isActive
-                    ? 'bg-forest-raised text-ink-on-brand'
-                    : 'text-ink-on-brand-muted hover:bg-forest-raised/60 hover:text-ink-on-brand',
-                ].join(' ')
-              }
-            >
-              <Icon size={18} strokeWidth={1.75} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </div>
-      </nav>
-
-      <div className="border-t border-forest-raised p-4">
+      <div className="flex flex-col gap-2">
+        <div className="h-px w-full bg-forest-raised" />
         <NavLink
           to="/bac-si/ho-so"
           className={({ isActive }) =>
             [
-              'flex items-center gap-3 rounded-md p-2.5 transition-colors',
+              'flex items-center gap-2.5 rounded-md p-2.5 transition-colors',
               isActive ? 'bg-forest-raised' : 'hover:bg-forest-raised/60',
             ].join(' ')
           }
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest-raised text-ink-on-brand">
-            <Stethoscope size={18} strokeWidth={1.75} />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-[14px] font-semibold text-ink-on-brand">
+          {user?.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt={user.fullName ?? 'Bác sĩ'}
+              className="h-9 w-9 shrink-0 rounded-full bg-mist object-cover object-top"
+            />
+          ) : (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-forest">
+              {getInitials(user?.fullName ?? null, user?.email ?? 'BS')}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-body-14-semibold text-ink-on-brand">
               {user?.fullName ?? 'Bác sĩ'}
             </p>
-            <p className="truncate text-[12px] text-ink-on-brand-muted">
+            <p className="truncate text-caption-12 text-ink-on-brand-muted">
               {specialtyName ?? user?.email ?? 'Hồ sơ bác sĩ'}
             </p>
           </div>
@@ -110,10 +140,11 @@ export function DoctorSidebar({ todayCount, specialtyName }: DoctorSidebarProps)
 
         <button
           type="button"
+          disabled={loggingOut}
           onClick={handleLogout}
-          className="mt-2 flex w-full items-center gap-3 rounded-md px-3 py-2 text-[14px] text-ink-on-brand-muted hover:bg-forest-raised/60 hover:text-ink-on-brand cursor-pointer"
+          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-body-14-medium text-ink-on-brand-muted transition-colors hover:bg-forest-raised/60 hover:text-ink-on-brand cursor-pointer disabled:opacity-50"
         >
-          <LogOut size={16} strokeWidth={1.75} />
+          <LogOut size={20} strokeWidth={1.75} className="shrink-0" />
           <span>Đăng xuất</span>
         </button>
       </div>
