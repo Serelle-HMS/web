@@ -8,7 +8,8 @@
     "start": "node --env-file-if-exists=../.env dist/index.js",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "seed": "tsx --env-file-if-exists=../.env prisma/seed/index.ts"
+    "seed": "tsx --env-file-if-exists=../.env prisma/seed/index.ts",
+    "mail:test": "tsx --env-file-if-exists=../.env src/scripts/testMail.ts"
   },
   "prisma": {
     "seed": "tsx --env-file-if-exists=../.env prisma/seed/index.ts"
