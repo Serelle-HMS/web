@@ -4,6 +4,10 @@ import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import type { LoginInput, RegisterInput, ResetPasswordInput } from './schema.js';
 
+// Hash giả cùng cost 10 với BCRYPT_ROUNDS để thời gian phản hồi khi email không tồn tại
+// tương đương với khi sai mật khẩu (chống dò email qua timing).
+const DUMMY_PASSWORD_HASH = '$2b$10$O1/8I6bIKN7cPx2rUiw.dezJklpUkj2KcKJTtp0urokao/1Z/yBQe';
+
 export interface PublicUser {
   id: number;
   email: string;
@@ -64,12 +68,9 @@ export async function loginUser(input: LoginInput): Promise<{ user: PublicUser; 
     },
   });
 
-  if (!user) {
-    throw new AppError('INVALID_CREDENTIALS');
-  }
-
-  const valid = await verifyPassword(input.password, user.passwordHash);
-  if (!valid) {
+  const passwordHash = user ? user.passwordHash : DUMMY_PASSWORD_HASH;
+  const valid = await verifyPassword(input.password, passwordHash);
+  if (!user || !valid) {
     throw new AppError('INVALID_CREDENTIALS');
   }
 

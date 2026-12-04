@@ -2,38 +2,29 @@
      <loại>(<phạm vi>): <mô tả> [<mã Jira>]
      Ví dụ: feat(booking): add booking by date [SE-34] -->
 
-## Mã Jira
+## Ticket Jira (SE-xx)
 
 SE-
 
-## What changed
+## Đã làm
 
-<!-- Liệt kê ngắn những gì đã thay đổi. -->
+<!-- Liệt kê ngắn gọn các thay đổi. Nếu có sửa file dùng chung (rules.ts, types.ts, app.ts, schema.prisma), ghi rõ ở đây. -->
 
 -
 
-## Why
+## Cách thử
 
-<!-- Lý do cần thay đổi này. -->
+<!-- Ghi các bước để người duyệt chạy thử trực tiếp trên máy (tài khoản demo, đường dẫn, thao tác kiểm tra). -->
 
-## How to review
+1.
 
-<!-- Người duyệt nên xem file nào trước, phần nào cần chú ý. -->
+## Checklist
 
-## Testing
-
-- Đã kiểm thử trên máy cá nhân.
-- Không có lỗi nghiêm trọng trong Console.
-- Đã kiểm tra các trường hợp chính.
-- Đã kiểm tra các trường hợp lỗi liên quan.
-
-## Reviewer checklist
-
-- [ ] Đúng phạm vi Issue.
-- [ ] Tuân thủ quy ước code.
-- [ ] Không thay đổi module ngoài phạm vi mà thiếu giải thích.
-- [ ] Có xử lý lỗi cần thiết.
-- [ ] Không chứa thông tin bí mật.
-- [ ] Có bằng chứng kiểm thử phù hợp.
+- [ ] Đúng Danh sách API (đường dẫn, tên trường, enum, mã lỗi)
+- [ ] Đúng khung Figma ở 1440 px và 1280 px (nếu là giao diện)
+- [ ] Đã chạy `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` không lỗi
+- [ ] Không commit `.env` hay file bí mật
+- [ ] Đã bỏ comment dòng đăng ký router trong `server/src/app.ts` đúng tiền tố (nếu là máy chủ)
+- [ ] Đã ghi rõ nếu có sửa file dùng chung (`rules.ts`, `types.ts`, `app.ts`, `schema.prisma`)
 
 <!-- Chưa xong mà cần góp ý sớm: mở Draft và ghi rõ phần còn thiếu ở đây. -->

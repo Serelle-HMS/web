@@ -1,0 +1,27 @@
+// Hai file rules.ts phía server và client phải giống nhau. Sửa một bên thì sửa cả bên kia.
+
+export const SLOT_CAPACITY = 15;
+export const ALMOST_FULL_THRESHOLD = 3;
+
+export const TIME_SLOTS = ['07:00', '09:00', '13:00', '15:00'] as const;
+export type TimeSlot = (typeof TIME_SLOTS)[number];
+
+export const SLOT_END: Record<TimeSlot, string> = {
+  '07:00': '09:00',
+  '09:00': '11:00',
+  '13:00': '15:00',
+  '15:00': '17:00',
+};
+
+export const BOOKING_WINDOW_DAYS = 30;
+export const MAX_PENDING_PER_PATIENT = 1;
+export const PAGE_SIZE = 10;
+
+export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGES_PER_VISIT = 10;
+export const ALLOWED_IMAGE_TYPES = ['image/jpeg'] as const;
+
+export const FOLLOW_UP_MAX_DAYS = 180;
+export const NOTIFICATION_PAGE_LIMIT = 20;
+export const SUMMARY_MAX_LENGTH = 80;
+export const REMINDER_SEND_HOUR = '08:00';

@@ -33,6 +33,8 @@
   --color-progress-text: #5a3d6b;
   --color-progress-bg: #ece3f0;
 
+  --color-overlay-scrim: rgb(30 38 33 / 0.45);
+
   /* Kiểu chữ */
   --font-display: 'Fraunces', serif;
   --font-sans: 'Be Vietnam Pro', sans-serif;
@@ -42,6 +44,7 @@
   --radius-md: 10px;
   --radius-lg: 16px;
   --radius-xl: 24px;
+  --radius-pill: 999px;
 }
 
 @layer base {
@@ -58,4 +61,110 @@
   h3 {
     font-family: var(--font-display);
   }
+}
+
+/* 15 kiểu chữ theo wiki Thiết kế giao diện mục 3 và Figma Foundations */
+@utility text-display-56 {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 64px;
+  font-weight: 300;
+}
+
+@utility text-heading-40 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 400;
+}
+
+@utility text-heading-32 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+}
+
+@utility text-heading-24 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+}
+
+@utility text-heading-20 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+@utility text-number-36 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 400;
+}
+
+@utility text-title-18 {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+@utility text-title-16 {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+@utility text-body-16 {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+}
+
+@utility text-body-16-medium {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 500;
+}
+
+@utility text-body-14 {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+@utility text-body-14-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+@utility text-body-14-semibold {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+@utility text-caption-12 {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+@utility text-caption-12-medium {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
 }

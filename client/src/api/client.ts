@@ -1,25 +1,14 @@
-export type ErrorCode =
-  | 'VALIDATION_ERROR'
-  | 'DATE_NOT_ALLOWED'
-  | 'SLOT_PASSED'
-  | 'FILE_INVALID'
-  | 'UNAUTHENTICATED'
-  | 'INVALID_CREDENTIALS'
-  | 'FORBIDDEN'
-  | 'PROFILE_REQUIRED'
-  | 'NOT_FOUND'
-  | 'EMAIL_TAKEN'
-  | 'SLOT_FULL'
-  | 'DUPLICATE_BOOKING'
-  | 'NOT_PENDING_PAYMENT'
-  | 'TOO_MANY_PENDING'
-  | 'NOT_CANCELLABLE'
-  | 'INTERNAL_ERROR';
+import { getErrorMessage } from '../lib/errorMessages';
+import { isMockApiError, resolveMockResponse, USE_MOCKS } from './mocks';
+import type { ErrorCode, Role, User } from './types';
+
+export type { ErrorCode, Role, User };
+export type AuthUser = User;
 
 export interface ApiErrorPayload {
   error: {
     code: ErrorCode;
-    message: string;
+    message?: string;
     fields?: Record<string, string>;
   };
 }
@@ -29,8 +18,8 @@ export class ApiError extends Error {
   public readonly code: ErrorCode;
   public readonly fields?: Record<string, string>;
 
-  constructor(status: number, code: ErrorCode, message: string, fields?: Record<string, string>) {
-    super(message);
+  constructor(status: number, code: ErrorCode, message?: string, fields?: Record<string, string>) {
+    super(getErrorMessage(code, message));
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
@@ -38,23 +27,37 @@ export class ApiError extends Error {
   }
 }
 
-export type Role = 'PATIENT' | 'DOCTOR';
+type UnauthorizedListener = () => void;
+let unauthorizedListener: UnauthorizedListener | null = null;
 
-export interface AuthUser {
-  id: number;
-  email: string;
-  role: Role;
-  fullName: string | null;
-  avatarUrl: string | null;
-  hasProfile: boolean;
+export function setOnUnauthorized(listener: UnauthorizedListener | null): void {
+  unauthorizedListener = listener;
 }
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
+  /** Bỏ qua thông báo phiên hết hạn toàn cục (dùng cho các request nền tùy chọn). */
+  skipAuthRedirect?: boolean;
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, headers, ...rest } = options;
+  const { body, headers, skipAuthRedirect = false, ...rest } = options;
+  const method = (rest.method ?? 'GET').toUpperCase();
+
+  if (USE_MOCKS) {
+    try {
+      const mocked = await resolveMockResponse<T>(method, path, body);
+      if (mocked !== undefined) {
+        return mocked;
+      }
+    } catch (err) {
+      if (isMockApiError(err)) {
+        throw new ApiError(err.status, err.code, err.message, err.fields);
+      }
+      throw err;
+    }
+  }
+
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
   const response = await fetch(path, {
@@ -68,6 +71,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   });
 
   if (response.status === 204) {
+    await response.arrayBuffer().catch(() => {});
     return undefined as T;
   }
 
@@ -76,6 +80,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     const payload = data as ApiErrorPayload | null;
+    const isAuthEndpoint = path.startsWith('/api/auth/');
+    if (response.status === 401 && !isAuthEndpoint && !skipAuthRedirect && unauthorizedListener) {
+      unauthorizedListener();
+    }
+
     if (payload?.error?.code) {
       throw new ApiError(
         response.status,
@@ -107,12 +116,14 @@ export const api = {
     apiRequest<T>(path, { ...options, method: 'DELETE' }),
 };
 
+export const apiClient = api;
+
 export const authApi = {
-  me: () => api.get<{ user: AuthUser }>('/api/auth/me'),
+  me: () => api.get<{ user: User }>('/api/auth/me'),
   login: (payload: { email: string; password: string }) =>
-    api.post<{ user: AuthUser }>('/api/auth/login', payload),
+    api.post<{ user: User }>('/api/auth/login', payload),
   register: (payload: { email: string; password: string }) =>
-    api.post<{ user: AuthUser }>('/api/auth/register', payload),
+    api.post<{ user: User }>('/api/auth/register', payload),
   logout: () => api.post<void>('/api/auth/logout'),
   resetPassword: (payload: { email: string; newPassword: string }) =>
     api.post<{ message: string }>('/api/auth/reset-password', payload),

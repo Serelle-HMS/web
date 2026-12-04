@@ -1,0 +1,61 @@
+[
+  {
+    "patientEmail": "benhnhan@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -7,
+    "timeSlot": "09:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "[Mẫu] Viêm dạ dày nhẹ do trào ngược. Người bệnh ăn uống điều độ, tránh thức ăn cay nóng và cà phê khi đói, tái khám sau 2 tuần.",
+      "labResults": "[Mẫu] Test hơi thở HP âm tính (0,8 DOB, ngưỡng bình thường dưới 4,0 DOB). Công thức máu trong giới hạn bình thường.",
+      "followUpDayOffset": 14,
+      "prescription": [
+        {
+          "name": "Esomeprazole 20mg",
+          "dosage": "1 viên/ngày",
+          "instructions": "Uống trước bữa sáng 30 phút"
+        },
+        {
+          "name": "Phosphalugel",
+          "dosage": "1 gói khi đau",
+          "instructions": "Uống sau ăn 1 giờ hoặc khi có cảm giác nóng rát thượng vị"
+        }
+      ],
+      "images": ["phieu-xet-nghiem-mau.jpg"]
+    }
+  },
+  {
+    "patientEmail": "benhnhan@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": 0,
+    "timeSlot": "09:00",
+    "status": "PAID",
+    "visitStatus": "WAITING",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": null
+  },
+  {
+    "patientEmail": "benhnhan@serelle.test",
+    "doctorEmail": "bs.noitiet1@serelle.test",
+    "dayOffset": 3,
+    "timeSlot": "13:00",
+    "status": "PAID",
+    "visitStatus": "WAITING",
+    "hasInsurance": false,
+    "payment": {
+      "method": "EWALLET",
+      "status": "PAID"
+    },
+    "examResult": null
+  }
+]

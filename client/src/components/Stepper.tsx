@@ -14,32 +14,44 @@ export interface StepperProps {
 
 export function Stepper({ currentStep, className = '' }: StepperProps) {
   return (
-    <ol className={['flex items-center gap-4', className].join(' ')}>
+    <ol className={['flex h-10 w-full items-center gap-3', className].join(' ')}>
       {BOOKING_STEPS.map(({ step, label }, index) => {
         const isDone = step < currentStep;
         const isActive = step === currentStep;
         return (
-          <li key={step} className="flex flex-1 items-center gap-3">
-            <span
-              className={[
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold',
-                isDone
-                  ? 'bg-forest text-ink-on-brand'
-                  : isActive
-                    ? 'bg-jade text-ink-on-brand'
-                    : 'bg-mist text-ink-secondary',
-              ].join(' ')}
-            >
-              {isDone ? <Check size={16} strokeWidth={1.75} /> : `0${step}`}
-            </span>
-            <span
-              className={[
-                'text-[14px] leading-[22px] whitespace-nowrap',
-                isActive || isDone ? 'font-semibold text-forest' : 'text-ink-secondary',
-              ].join(' ')}
-            >
-              {label}
-            </span>
+          <li
+            key={step}
+            className={[
+              'flex items-center gap-3',
+              index < BOOKING_STEPS.length - 1 ? 'flex-1' : 'shrink-0',
+            ].join(' ')}
+          >
+            <div className="flex shrink-0 items-center gap-2.5">
+              <span
+                className={[
+                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+                  isDone
+                    ? 'bg-forest text-ink-on-brand'
+                    : isActive
+                      ? 'border-[1.5px] border-forest bg-surface text-body-14-semibold text-forest'
+                      : 'border border-line-strong bg-surface text-body-14-medium text-ink-secondary',
+                ].join(' ')}
+              >
+                {isDone ? <Check size={15} strokeWidth={1.75} /> : step}
+              </span>
+              <span
+                className={[
+                  'whitespace-nowrap',
+                  isActive
+                    ? 'text-title-16 text-forest'
+                    : isDone
+                      ? 'text-body-14-medium text-forest'
+                      : 'text-body-14 text-ink-secondary',
+                ].join(' ')}
+              >
+                {label}
+              </span>
+            </div>
             {index < BOOKING_STEPS.length - 1 && (
               <span
                 className={['h-px flex-1', isDone ? 'bg-forest' : 'bg-line'].join(' ')}

@@ -35,7 +35,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={selectId} className="text-[14px] leading-[22px] font-medium text-ink">
+        <label htmlFor={selectId} className="text-body-14-medium text-ink">
           {label}
           {required && <span className="ml-1 text-danger-text">*</span>}
         </label>
@@ -48,11 +48,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           disabled={disabled}
           aria-invalid={Boolean(error)}
           className={[
-            'h-12 w-full appearance-none rounded-md border bg-surface pl-4 pr-10 text-[16px] leading-[26px] text-ink outline-none transition-colors',
+            'h-12 w-full appearance-none [-webkit-appearance:none] [-moz-appearance:none] whitespace-nowrap truncate rounded-md border bg-surface pl-4 pr-10 text-body-14 text-ink outline-none transition-colors',
             error
-              ? 'border-danger-text focus:border-danger-text'
-              : 'border-line-strong focus:border-forest',
-            disabled ? 'bg-mist text-ink-muted cursor-not-allowed' : 'cursor-pointer',
+              ? 'border-danger-text focus:border-[1.5px] focus:border-danger-text'
+              : 'border-line focus:border-[1.5px] focus:border-forest',
+            disabled ? 'bg-mist text-ink-secondary cursor-not-allowed' : 'cursor-pointer',
             className,
           ].join(' ')}
           {...props}
@@ -71,13 +71,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         <ChevronDown
           size={18}
           strokeWidth={1.75}
-          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary"
+          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-secondary"
         />
       </div>
       {error ? (
-        <p className="text-[12px] leading-[18px] text-danger-text">{error}</p>
+        <p className="text-caption-12 text-danger-text">{error}</p>
       ) : helperText ? (
-        <p className="text-[12px] leading-[18px] text-ink-secondary">{helperText}</p>
+        <p className="text-caption-12 text-ink-secondary">{helperText}</p>
       ) : null}
     </div>
   );

@@ -1,7 +1,7 @@
 import { Prisma, type AllergyStatus, type Gender, type Patient } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
-import { fromDateOnly, toDateOnly } from '../../lib/time.js';
+import { fromDbDate, toDbDate } from '../../lib/time.js';
 import { getProvinceName, PROVINCES, type Province } from './provinces.js';
 import type { UpsertProfileInput } from './schema.js';
 
@@ -27,7 +27,7 @@ function toPatientProfileDto(patient: Patient, email: string): PatientProfileDto
     patientCode: patient.patientCode,
     email,
     fullName: patient.fullName,
-    dateOfBirth: fromDateOnly(patient.dateOfBirth),
+    dateOfBirth: fromDbDate(patient.dateOfBirth),
     gender: patient.gender,
     phone: patient.phone,
     provinceCode: patient.provinceCode,
@@ -71,7 +71,7 @@ export async function upsertPatientProfile(
 ): Promise<PatientProfileDto> {
   const data = {
     fullName: input.fullName,
-    dateOfBirth: toDateOnly(input.dateOfBirth),
+    dateOfBirth: toDbDate(input.dateOfBirth),
     gender: input.gender,
     phone: input.phone,
     provinceCode: input.provinceCode,
