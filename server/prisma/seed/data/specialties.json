@@ -3,52 +3,52 @@
     "code": "tieuhoa",
     "name": "Tiêu hóa",
     "price": 150000,
-    "shortDescription": "[Mẫu] Khám dạ dày, đại tràng, gan mật và các rối loạn tiêu hóa thường gặp.",
+    "shortDescription": "Khám dạ dày, đại tràng, gan mật và các rối loạn tiêu hóa thường gặp.",
     "scope": [
-      "[Mẫu] Đau thượng vị, trào ngược dạ dày thực quản",
-      "[Mẫu] Rối loạn tiêu hóa kéo dài, đầy bụng khó tiêu",
-      "[Mẫu] Tư vấn xét nghiệm vi khuẩn HP và theo dõi gan mật"
+      "Đau thượng vị, trào ngược dạ dày thực quản",
+      "Rối loạn tiêu hóa kéo dài, đầy bụng khó tiêu",
+      "Tư vấn xét nghiệm vi khuẩn HP và theo dõi gan mật"
     ],
-    "note": "[Mẫu] Nhịn ăn ít nhất 6 giờ nếu dự kiến xét nghiệm máu hoặc siêu âm bụng."
+    "note": "Nhịn ăn ít nhất 6 giờ nếu dự kiến xét nghiệm máu hoặc siêu âm bụng."
   },
   {
     "code": "noitiet",
     "name": "Nội tiết",
     "price": 150000,
-    "shortDescription": "",
-    "scope": [],
-    "note": ""
+    "shortDescription": "Theo dõi đái tháo đường, tuyến giáp và rối loạn chuyển hóa.",
+    "scope": ["Đái tháo đường tuýp 1, 2", "Bệnh lý tuyến giáp", "Rối loạn mỡ máu"],
+    "note": "Mang theo kết quả xét nghiệm đường huyết gần nhất nếu có."
   },
   {
     "code": "dalieu",
     "name": "Da liễu",
     "price": 150000,
-    "shortDescription": "",
-    "scope": [],
-    "note": ""
+    "shortDescription": "Điều trị viêm da, dị ứng da, mụn trứng cá và bệnh lý tóc móng.",
+    "scope": ["Viêm da cơ địa, mề đay", "Mụn trứng cá, nấm da", "Tư vấn chăm sóc da bệnh lý"],
+    "note": "Không bôi thuốc ngoài da ít nhất 4 giờ trước khi khám."
   },
   {
     "code": "taimuihong",
     "name": "Tai mũi họng",
     "price": 150000,
-    "shortDescription": "",
-    "scope": [],
-    "note": ""
+    "shortDescription": "Khám viêm xoang, viêm họng, viêm tai giữa và rối loạn thính lực.",
+    "scope": ["Viêm mũi xoang mạn tính", "Viêm amidan, khàn tiếng", "Ù tai, viêm tai giữa"],
+    "note": "Hạn chế dùng thuốc xịt co mạch mũi ngay trước giờ khám."
   },
   {
     "code": "mat",
     "name": "Mắt",
     "price": 150000,
-    "shortDescription": "",
-    "scope": [],
-    "note": ""
+    "shortDescription": "Khám khúc xạ, khô mắt, viêm kết mạc và tầm soát bệnh lý đáy mắt.",
+    "scope": ["Cận, viễn, loạn thị", "Viêm kết mạc, khô mắt", "Tầm soát tăng nhãn áp"],
+    "note": "Mang theo kính đang đeo hoặc toa kính cũ để bác sĩ đối chiếu."
   },
   {
     "code": "thankinh",
     "name": "Thần kinh",
     "price": 300000,
-    "shortDescription": "",
-    "scope": [],
-    "note": ""
+    "shortDescription": "Khám đau đầu, rối loạn giấc ngủ, chóng mặt và tê bì tay chân.",
+    "scope": ["Đau đầu, đau nửa đầu", "Mất ngủ kéo dài, rối loạn tiền đình", "Đau dây thần kinh"],
+    "note": "Ghi chú lại các thuốc đang sử dụng hằng ngày trước khi đến khám."
   }
 ]
