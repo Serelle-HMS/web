@@ -25,3 +25,5 @@ export const FOLLOW_UP_MAX_DAYS = 180;
 export const NOTIFICATION_PAGE_LIMIT = 20;
 export const SUMMARY_MAX_LENGTH = 80;
 export const REMINDER_SEND_HOUR = '08:00';
+
+export const PASSWORD_MIN_LENGTH = 6;
