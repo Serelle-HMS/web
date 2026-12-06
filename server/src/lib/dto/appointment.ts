@@ -151,3 +151,26 @@ export function toAppointmentDto(row: AppointmentWithRelations): Appointment {
     createdAt: row.createdAt.toISOString(),
   };
 }
+
+export async function assignTicketNumber(
+  tx: Prisma.TransactionClient,
+  doctorId: number,
+  date: Date,
+  timeSlot: TimeSlot,
+): Promise<number> {
+  const dateKey = fromDbDate(date);
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`p9:ticket:${doctorId}:${dateKey}:${timeSlot}`}))`;
+
+  // Mục 5.2: số thứ tự của phiếu đã hủy không được cấp lại.
+  const agg = await tx.appointment.aggregate({
+    where: {
+      doctorId,
+      date,
+      timeSlot,
+      ticketNumber: { not: null },
+    },
+    _max: { ticketNumber: true },
+  });
+
+  return (agg._max.ticketNumber ?? 0) + 1;
+}
