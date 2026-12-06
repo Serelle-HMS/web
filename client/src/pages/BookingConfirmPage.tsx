@@ -305,7 +305,9 @@ export function BookingConfirmPage() {
               )}
               {submitError.code && RESELECT_CODES.has(submitError.code) && (
                 <Button variant="danger-soft" size="sm" className="shrink-0" onClick={goToBooking}>
-                  Chọn khung giờ khác
+                  {submitError.code === 'DATE_NOT_ALLOWED'
+                    ? 'Chọn ngày khác'
+                    : 'Chọn khung giờ khác'}
                 </Button>
               )}
             </ErrorBox>

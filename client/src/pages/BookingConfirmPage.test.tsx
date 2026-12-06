@@ -67,6 +67,7 @@ describe('client/src/pages/BookingConfirmPage.tsx', () => {
   it.each<[ErrorCode, number, string]>([
     ['SLOT_FULL', 409, 'Chọn khung giờ khác'],
     ['SLOT_PASSED', 400, 'Chọn khung giờ khác'],
+    ['DATE_NOT_ALLOWED', 400, 'Chọn ngày khác'],
     ['DUPLICATE_BOOKING', 409, 'Bạn đã có phiếu còn hiệu lực trùng ngày và khung giờ này.'],
     ['TOO_MANY_PENDING', 409, 'Xem lịch hẹn'],
   ])('hiện hộp cảnh báo cho lỗi %s', async (code, status, expected) => {
@@ -108,9 +109,18 @@ describe('client/src/pages/BookingConfirmPage.tsx', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Không thể kết nối máy chủ');
   });
 
-  it('chưa chọn lịch khám thì hiện màn trống', () => {
-    renderPage({}, '/dat-lich/xac-nhan');
+  it.each([
+    ['thiếu hết tham số', '/dat-lich/xac-nhan'],
+    ['thiếu timeSlot', '/dat-lich/xac-nhan?doctorId=1&date=2026-12-04'],
+    ['doctorId không phải số', '/dat-lich/xac-nhan?doctorId=abc&date=2026-12-04&timeSlot=09:00'],
+    ['ngày sai định dạng', '/dat-lich/xac-nhan?doctorId=1&date=04-12-2026&timeSlot=09:00'],
+    ['khung giờ không hợp lệ', '/dat-lich/xac-nhan?doctorId=1&date=2026-12-04&timeSlot=10:30'],
+  ])('URL %s thì hiện màn trống và không gọi API', (_label, route) => {
+    const { fetchMock } = renderPage({}, route);
     expect(screen.getByText('Chưa có lịch khám để xác nhận')).toBeInTheDocument();
+    // AuthProvider vẫn gọi /api/auth/me; trang không được gọi API nào khác.
+    const urls = fetchMock.mock.calls.map(([input]) => String(input));
+    expect(urls.filter((url) => !url.includes('/api/auth/me'))).toEqual([]);
   });
 
   it('lỗi tải API hiện khung lỗi và nút Thử lại', async () => {
