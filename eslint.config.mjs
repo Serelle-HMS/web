@@ -41,5 +41,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['client/src/test/**/*.{ts,tsx}', 'client/**/*.test.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
   prettierConfig,
 );
