@@ -39,7 +39,11 @@ export default defineConfig({
           name: 'unit',
           include: ['src/**/*.test.ts'],
           exclude: ['src/**/*.api.test.ts'],
-          env: sharedEnv,
+          // Unit test không được dùng database; truy vấn nhầm sẽ lỗi ngay thay vì chạm vào database thật.
+          env: {
+            ...sharedEnv,
+            DATABASE_URL: 'postgresql://unit-test@127.0.0.1:1/unit_test_khong_dung_database',
+          },
         },
       },
       {

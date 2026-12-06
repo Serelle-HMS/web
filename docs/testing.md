@@ -95,14 +95,22 @@ npm run test:watch -w client
   const { user, doctor, specialty } = await createDoctor({ room: 'P.305' });
   ```
 
-- `createAppointment(overrides)`: tạo phiếu khám theo ngày `YYYY-MM-DD` ở trạng thái `PENDING_PAYMENT`, `PAID` (tự tăng `ticketNumber`, gán `visitStatus: 'WAITING'` và tạo `Payment`) hoặc `CANCELLED`.
+- `createAppointment(overrides)`: tạo phiếu khám theo ngày `YYYY-MM-DD` ở trạng thái `PENDING_PAYMENT`, `PAID` (mặc định `paid = true`, tự tăng `ticketNumber` theo số phiếu đã có số trong cùng bác sĩ/ngày/khung giờ, gán `visitStatus: 'WAITING'` và tạo `Payment`) hoặc `CANCELLED` (mặc định `paid = false`; truyền `paid: true` khi cần phiếu hủy sau thanh toán để giữ `ticketNumber`, tạo `Payment` trạng thái `REFUNDED` với `refundedAt = cancelledAt` và giữ `visitStatus: null`).
 
   ```ts
-  const appointment = await createAppointment({
+  const paidAppointment = await createAppointment({
     patient,
     doctor,
     date: '2026-12-07',
     status: 'PAID',
+  });
+
+  const refundedAppointment = await createAppointment({
+    patient,
+    doctor,
+    date: '2026-12-07',
+    status: 'CANCELLED',
+    paid: true,
   });
   ```
 

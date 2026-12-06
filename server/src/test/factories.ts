@@ -182,6 +182,7 @@ export interface CreateAppointmentOverrides {
   date: string;
   timeSlot?: TimeSlot;
   status?: AppointmentStatus;
+  paid?: boolean;
   visitStatus?: VisitStatus | null;
   hasInsurance?: boolean;
   price?: number;
@@ -202,6 +203,7 @@ export async function createAppointment(overrides: CreateAppointmentOverrides) {
     date,
     timeSlot = '07:00',
     status = 'PENDING_PAYMENT',
+    paid = status === 'PAID',
     hasInsurance = false,
     price = 300_000,
   } = overrides;
@@ -212,35 +214,44 @@ export async function createAppointment(overrides: CreateAppointmentOverrides) {
   let cancelledAt: Date | null = overrides.cancelledAt ?? null;
   let paymentCreate: Prisma.PaymentCreateWithoutAppointmentInput | undefined;
 
-  if (status === 'PAID') {
+  if (status === 'CANCELLED' && overrides.cancelledAt === undefined) {
+    cancelledAt = new Date();
+  }
+
+  const shouldIssueTicketAndPayment = status === 'PAID' || (status === 'CANCELLED' && paid);
+  if (shouldIssueTicketAndPayment) {
     if (overrides.ticketNumber === undefined) {
-      const paidCount = await prisma.appointment.count({
+      // Đếm mọi phiếu đã cấp số trong cùng bác sĩ, ngày, khung giờ (kể cả phiếu hủy sau thanh toán).
+      const ticketedCount = await prisma.appointment.count({
         where: {
           doctorId: doctor.id,
           date: dbDate,
           timeSlot,
-          status: 'PAID',
+          ticketNumber: { not: null },
         },
       });
-      ticketNumber = paidCount + 1;
+      ticketNumber = ticketedCount + 1;
     }
-    if (overrides.visitStatus === undefined) {
+
+    if (status === 'PAID' && overrides.visitStatus === undefined) {
       visitStatus = 'WAITING';
     }
+
     const n = nextSeq();
     const year = date.slice(0, 4);
+    const isRefunded = status === 'CANCELLED';
     paymentCreate = {
       method: overrides.paymentMethod ?? 'QR',
-      status: overrides.paymentStatus ?? 'PAID',
+      status: overrides.paymentStatus ?? (isRefunded ? 'REFUNDED' : 'PAID'),
       amount: price,
       invoiceNumber: overrides.invoiceNumber ?? `HD-${year}-${String(n).padStart(6, '0')}`,
       ...(overrides.paidAt !== undefined ? { paidAt: overrides.paidAt } : {}),
-      ...(overrides.refundedAt !== undefined ? { refundedAt: overrides.refundedAt } : {}),
+      ...(overrides.refundedAt !== undefined
+        ? { refundedAt: overrides.refundedAt }
+        : isRefunded
+          ? { refundedAt: cancelledAt }
+          : {}),
     };
-  } else if (status === 'CANCELLED') {
-    if (overrides.cancelledAt === undefined) {
-      cancelledAt = new Date();
-    }
   }
 
   return prisma.appointment.create({
