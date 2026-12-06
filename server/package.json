@@ -11,7 +11,10 @@
     "db:reset": "prisma migrate reset",
     "seed": "tsx --env-file-if-exists=../.env prisma/seed/index.ts",
     "mail:test": "tsx --env-file-if-exists=../.env src/scripts/testMail.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:api": "vitest run --project api",
+    "test:watch": "vitest"
   },
   "prisma": {
     "seed": "tsx --env-file-if-exists=../.env prisma/seed/index.ts"
@@ -35,7 +38,9 @@
     "@types/node": "^26.0.0",
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^8.0.2",
+    "@types/supertest": "^7.2.1",
     "prisma": "^6.6.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.3",
     "vitest": "^5.1.2"
   }

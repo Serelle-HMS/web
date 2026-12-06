@@ -8,5 +8,6 @@
 6. Luôn dùng hằng số từ `config/rules.ts`, ngày giờ từ `lib/time.ts` (`toDbDate`/`fromDbDate`), và hàm dùng chung (`toAppointmentDto`, `createNotification`, `sendEmail`, `toSummary`, `isDoctorsPatient`).
 7. Mở `server/src/app.ts`, bỏ comment đúng 2 dòng (import và `app.use`) của module mình theo đúng tiền tố `/api`, `/api/me` hoặc `/api/doctor`. Nhiều module dùng chung tiền tố `/api/appointments` và `/api/doctor/appointments`; mỗi module chỉ khai báo đúng đường dẫn đầy đủ của mình (vd `'/:id/pay'`), không dùng route bắt tất cả.
 8. Không tự sửa dòng đăng ký của module khác để tránh xung đột khi gộp PR.
-9. Chạy `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` và kiểm tra trực tiếp bằng tài khoản demo trước khi mở PR.
-10. Đối chiếu kỹ đường dẫn, tên trường và mã lỗi với wiki "Danh sách API" trước khi đẩy code.
+9. Viết test API trong file `<tên-thư-mục>.api.test.ts` đặt trong thư mục module (ví dụ `p5-booking/p5-booking.api.test.ts`), theo hướng dẫn ở `docs/testing.md`.
+10. Chạy `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` và kiểm tra trực tiếp bằng tài khoản demo trước khi mở PR.
+11. Đối chiếu kỹ đường dẫn, tên trường và mã lỗi với wiki "Danh sách API" trước khi đẩy code.
