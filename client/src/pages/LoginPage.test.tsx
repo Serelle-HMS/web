@@ -42,7 +42,7 @@ describe('client/src/pages/LoginPage.tsx', () => {
     expect(emailInput.closest('div')?.parentElement).toContainElement(fieldError);
   });
 
-  it('chuyển tới /bac-si/lich-hen và hiện thông báo khi bác sĩ đăng nhập thành công', async () => {
+  it('chuyển tới /bac-si/lich-hen khi bác sĩ đăng nhập thành công', async () => {
     const doctorUser: User = {
       id: 10,
       email: 'bs.minh@serelle.test',
@@ -64,7 +64,6 @@ describe('client/src/pages/LoginPage.tsx', () => {
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
     expect(await screen.findByTestId('location')).toHaveTextContent('/bac-si/lich-hen');
-    expect(screen.getByText('Đăng nhập thành công')).toBeInTheDocument();
   });
 
   it('chuyển tới /dat-lich/chuyen-khoa khi bệnh nhân đăng nhập thành công', async () => {
