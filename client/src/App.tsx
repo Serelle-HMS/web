@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-route
 import { setOnUnauthorized } from './api/client';
 import { ToastProvider, useToast } from './components';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { DoctorLayout, PublicOrPatientLayout } from './pages/Layouts';
+import { AuthRouteLayout, DoctorLayout, PublicOrPatientLayout } from './pages/Layouts';
 import { APP_ROUTES, RouteGuard } from './routes';
 
 const queryClient = new QueryClient({
@@ -79,7 +79,7 @@ export default function App() {
                 ))}
               </Route>
 
-              <Route element={<PublicOrPatientLayout fullBleed showFooter={false} />}>
+              <Route element={<AuthRouteLayout />}>
                 {authRoutes.map((route) => (
                   <Route
                     key={`${route.code}-${route.path}`}

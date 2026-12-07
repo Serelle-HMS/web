@@ -1,12 +1,14 @@
+import { LockKeyhole, Mail } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, authApi } from '../api/client';
-import { Button, DemoChip, Input } from '../components';
+import { Button, Input } from '../components';
 import { useAuth } from '../contexts/AuthContext';
 import { NETWORK_ERROR_MESSAGE, validateEmail } from '../lib/authValidation';
-import { AuthHeading, AuthShell, FormError, PasswordInput } from './AuthShell';
+import { AuthLayout } from './AuthLayout';
+import { FormError, PasswordInput } from './AuthShell';
 
-// P1 · Đăng nhập, dùng chung cho bệnh nhân và bác sĩ (Figma 286:489).
+// P1 · Đăng nhập dùng chung cho bệnh nhân và bác sĩ.
 export function LoginPage() {
   const { setUser } = useAuth();
   const navigate = useNavigate();
@@ -48,63 +50,59 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell>
-      <div className="flex w-[400px] flex-col gap-5">
-        <AuthHeading
-          title="Chào mừng trở lại"
-          subtitle="Dùng chung cho bệnh nhân và bác sĩ. Tài khoản bác sĩ do phòng khám cấp sẵn."
+    <AuthLayout>
+      <div className="auth-login__heading">
+        <h1 id="login-title">Đăng nhập</h1>
+        <p>Chào mừng bạn quay lại với SERELLE.</p>
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-labelledby="login-title"
+        aria-busy={submitting}
+        className="auth-login__form"
+      >
+        <Input
+          id="login-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          required
+          leadingIcon={<Mail size={20} strokeWidth={1.65} />}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Nhập email"
+          error={fieldErrors.email}
         />
+        <PasswordInput
+          id="login-password"
+          label="Mật khẩu"
+          autoComplete="current-password"
+          required
+          leadingIcon={<LockKeyhole size={20} strokeWidth={1.65} />}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Nhập mật khẩu"
+          error={fieldErrors.password}
+        />
+        <Link to="/quen-mat-khau" className="auth-login__link auth-login__forgot">
+          Quên mật khẩu?
+        </Link>
+        <FormError message={formError} />
+        <Button type="submit" size="lg" isLoading={submitting} className="auth-login__submit">
+          Đăng nhập
+        </Button>
+      </form>
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="ban@example.com"
-            error={fieldErrors.email}
-          />
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <label htmlFor="login-password" className="text-body-14-medium text-ink">
-                Mật khẩu
-              </label>
-              <Link to="/quen-mat-khau" className="text-body-14-medium text-forest underline">
-                Quên mật khẩu?
-              </Link>
-            </div>
-            <PasswordInput
-              id="login-password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Nhập mật khẩu"
-              error={fieldErrors.password}
-            />
-          </div>
-
-          <FormError message={formError} />
-
-          <Button type="submit" size="lg" isLoading={submitting} className="w-full">
-            Đăng nhập
-          </Button>
-        </form>
-
-        <p className="flex items-center justify-center gap-1.5 text-body-14 text-ink-secondary">
-          Chưa có tài khoản?
-          <Link to="/dang-ky" className="text-body-14-semibold text-forest underline">
-            Đăng ký
+      <div className="auth-login__footer">
+        <p>
+          Chưa có tài khoản?{' '}
+          <Link to="/dang-ky" className="auth-login__link">
+            Đăng ký ngay
           </Link>
         </p>
       </div>
-
-      <div className="flex w-[400px] items-start justify-center gap-2.5">
-        <DemoChip />
-        <p className="min-w-0 flex-1 text-caption-12 text-ink-secondary">
-          Tài khoản dùng thử: benhnhan@serelle.test hoặc bs.tieuhoa1@serelle.test
-        </p>
-      </div>
-    </AuthShell>
+    </AuthLayout>
   );
 }
