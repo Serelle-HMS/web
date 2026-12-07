@@ -45,6 +45,15 @@ describe('client/src/components/Header.tsx', () => {
     expect(screen.queryByText(/^Đặt lịch (khám|ngay)$/)).not.toBeInTheDocument();
   });
 
+  it('đánh dấu mục Đội ngũ bác sĩ khi đang ở trang riêng', () => {
+    renderWithProviders(<Header />, { route: '/doi-ngu-bac-si' });
+
+    const link = screen.getByRole('link', { name: 'Đội ngũ bác sĩ' });
+    expect(link).toHaveAttribute('href', '/doi-ngu-bac-si');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Chuyên khoa' })).not.toHaveAttribute('aria-current');
+  });
+
   it('hiển thị bản Bệnh nhân với số thông báo chưa đọc, mở menu tài khoản và gọi đăng xuất', async () => {
     const patientUser: User = {
       id: 3,

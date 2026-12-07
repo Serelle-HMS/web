@@ -83,7 +83,10 @@ describe('client/src/pages/HomePage.tsx', () => {
     const team = within(screen.getByRole('region', { name: /Vững chuyên môn/ }));
     const doctorCards = team.getAllByRole('article');
     expect(doctorCards).toHaveLength(expectedDoctors.length);
-    expect(team.queryByText('Xem toàn bộ đội ngũ')).not.toBeInTheDocument();
+    expect(team.getByRole('link', { name: 'Xem toàn bộ đội ngũ' })).toHaveAttribute(
+      'href',
+      '/doi-ngu-bac-si',
+    );
     expect(team.queryByRole('group', { name: 'Lọc theo chuyên khoa' })).not.toBeInTheDocument();
     expect(team.queryByText(/phòng \d+/i)).not.toBeInTheDocument();
 

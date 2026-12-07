@@ -9,7 +9,7 @@ import './Header.css';
 
 const HOME_SECTIONS = [
   { id: 'chuyen-khoa', label: 'Chuyên khoa' },
-  { id: 'bac-si', label: 'Đội ngũ bác sĩ' },
+  { id: 'bac-si', label: 'Đội ngũ bác sĩ', page: '/doi-ngu-bac-si' },
 ];
 
 function isUnmodifiedPrimaryClick(event: ReactMouseEvent<HTMLAnchorElement>) {
@@ -112,7 +112,21 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
         </Link>
 
         <nav aria-label="Điều hướng chính" className="serelle-header__nav">
-          {HOME_SECTIONS.map(({ id, label }) => {
+          {HOME_SECTIONS.map(({ id, label, page }) => {
+            if (page && !isHomePage) {
+              return (
+                <NavLink
+                  key={id}
+                  to={page}
+                  end
+                  className="serelle-header__control"
+                  onClick={scrollToTop}
+                >
+                  {label}
+                </NavLink>
+              );
+            }
+
             const currentSpecialty = id === 'chuyen-khoa' && pathname.startsWith('/chuyen-khoa/');
             return (
               <Link

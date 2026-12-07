@@ -4,6 +4,7 @@ import type { Role } from './api/client';
 import { MOCK_SPECIALTIES } from './api/mocks/specialties.mock';
 import { useAuth } from './contexts/AuthContext';
 import { SPECIALTY_PATHS } from './lib/specialty-paths';
+import { DoctorTeamPage } from './pages/DoctorTeamPage';
 import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -44,6 +45,15 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: true,
     layout: 'public-full',
     element: <GuidePage />,
+  },
+  {
+    code: 'P0',
+    ticket: 'SE-74',
+    path: '/doi-ngu-bac-si',
+    title: 'Đội ngũ bác sĩ',
+    isPublic: true,
+    layout: 'public-full',
+    element: <DoctorTeamPage />,
   },
   ...MOCK_SPECIALTIES.map<AppRouteConfig>(({ id, name }) => ({
     code: 'P0',

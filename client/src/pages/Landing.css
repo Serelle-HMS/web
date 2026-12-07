@@ -428,6 +428,10 @@
   margin-top: 12px;
 }
 
+.home-team__intro .outline-link:hover {
+  background-color: var(--color-sage-50);
+}
+
 .home-doctors {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

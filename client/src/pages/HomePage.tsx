@@ -398,6 +398,9 @@ export function HomePage() {
               tận tâm đồng hành
             </h2>
             <p className="home-lead">Gặp các bác sĩ phụ trách thăm khám tại SERELLE.</p>
+            <Link to="/doi-ngu-bac-si" className="outline-link">
+              Xem toàn bộ đội ngũ
+            </Link>
           </div>
           <div className="home-doctors">
             {FEATURED_DOCTORS.map((doctor) => (
