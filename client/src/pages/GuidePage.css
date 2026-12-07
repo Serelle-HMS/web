@@ -1,0 +1,353 @@
+/* Art direction đồng bộ hoàn toàn với Landing SERELLE (Quiet Luxury · Editorial · Organic Minimalism) */
+
+.guide-page {
+  overflow-x: clip;
+}
+
+/* 1. Compact Cinematic Hero + Forest Scrim + Organic Wave */
+.guide-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-forest);
+  color: var(--color-ink-on-brand);
+  padding-bottom: clamp(56px, 5vw, 80px);
+}
+
+.guide-hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.guide-hero__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      95deg,
+      rgb(11 36 25 / 0.9) 0%,
+      rgb(14 43 30 / 0.72) 44%,
+      rgb(21 50 36 / 0.28) 76%,
+      rgb(13 37 27 / 0.42) 100%
+    ),
+    linear-gradient(180deg, rgb(13 37 27 / 0.65) 0%, transparent 45%, rgb(13 39 27 / 0.55) 100%);
+}
+
+.guide-hero__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.guide-hero__content {
+  padding-block: 112px clamp(44px, 4.4vw, 66px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.guide-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(250 252 248 / 0.78);
+  margin-bottom: 4px;
+}
+
+.guide-breadcrumb a {
+  transition: color 180ms ease;
+}
+
+.guide-breadcrumb a:hover {
+  color: var(--color-ink-on-brand);
+}
+
+.guide-hero .landing-eyebrow {
+  margin-bottom: 2px;
+}
+
+.guide-hero h1 {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(38px, 3.85vw, 58px);
+  font-weight: 300;
+  line-height: 1.07;
+  letter-spacing: -0.032em;
+  color: var(--color-ink-on-brand);
+}
+
+.guide-hero h1 em {
+  font-style: italic;
+  font-weight: 300;
+}
+
+.guide-hero__lead {
+  max-width: 50ch;
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.68;
+  color: rgb(250 252 248 / 0.88);
+}
+
+.guide-hero > .landing-wave {
+  height: clamp(46px, 5.2vw, 78px);
+}
+
+/* 2. Horizontal 4-Step Editorial Journey */
+.guide-journey {
+  padding-block: clamp(48px, 5.5vw, 84px) clamp(56px, 6vw, 96px);
+}
+
+.guide-section-header {
+  margin-bottom: clamp(32px, 4vw, 52px);
+}
+
+.guide-journey__track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-step__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 63px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.guide-step__number {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 2.8vw, 42px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-jade);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-step__top > .medical-icon {
+  width: clamp(34px, 2.9vw, 42px);
+  height: auto;
+}
+
+.guide-step__meta {
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: var(--color-jade-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-step__title {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.55vw, 23px);
+  font-weight: 400;
+  line-height: 1.28;
+  color: var(--color-forest);
+}
+
+.guide-step__desc {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-ink-secondary);
+}
+
+/* 3. Preparation Strip ("Cần chuẩn bị trước buổi khám" — 3 Columns in Textured Glass Wave Band) */
+.guide-prep .journey-glass {
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 2.25fr);
+  gap: 28px clamp(24px, 3vw, 44px);
+}
+
+.guide-prep__intro h2 {
+  font-size: clamp(26px, 2.4vw, 38px);
+  line-height: 1.12;
+  color: var(--color-ink-on-brand);
+}
+
+.guide-prep__lead {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgb(250 252 248 / 0.8);
+  max-width: 30ch;
+}
+
+.guide-prep__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px clamp(16px, 2vw, 28px);
+  margin: 0;
+  padding: 0 0 0 clamp(20px, 2.4vw, 34px);
+  border-left: 1px solid rgb(255 255 255 / 0.35);
+  list-style: none;
+}
+
+.guide-prep__item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-prep__item > .medical-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.guide-prep__item h3 {
+  margin: 2px 0 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink-on-brand);
+}
+
+.guide-prep__item p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: rgb(250 252 248 / 0.84);
+}
+
+/* 4. Editorial Notes Split ("Lưu ý nhanh" + Clinic Photography) */
+.guide-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(32px, 4.8vw, 76px);
+  padding-block: clamp(56px, 6vw, 96px);
+}
+
+.guide-notes__frame {
+  margin: 0;
+}
+
+.guide-notes__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  border-radius: 18px;
+  background: var(--color-mist);
+  object-fit: cover;
+  object-position: 58% center;
+}
+
+.guide-notes__list {
+  margin-top: 26px;
+  border-top: 1px solid var(--color-line);
+}
+
+.guide-notes__row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.guide-notes__row > .medical-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.guide-notes__row h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-forest);
+}
+
+.guide-notes__row p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--color-ink-secondary);
+}
+
+/* 5. Single Pre-Footer Banner CTA */
+.guide-end {
+  margin-block: 0 46px;
+}
+
+.guide-end__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guide-end__copy .landing-eyebrow {
+  margin-bottom: 6px;
+}
+
+.guide-end__sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgb(250 252 248 / 0.82);
+}
+
+/* Responsive Breakpoints (1280px, Tablet <= 1024px, Mobile <= 760px) */
+@media (max-width: 1024px) {
+  .guide-journey__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .guide-prep .journey-glass {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-prep__grid {
+    padding-left: 0;
+    padding-top: 22px;
+    border-left: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+  }
+
+  .guide-notes {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
+@media (max-width: 760px) {
+  .guide-hero__content {
+    padding-block: 136px 34px;
+  }
+
+  .guide-journey__track,
+  .guide-prep__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-notes__frame img {
+    aspect-ratio: 4 / 3;
+  }
+}

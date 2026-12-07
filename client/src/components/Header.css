@@ -1,0 +1,227 @@
+.serelle-header {
+  --header-ivory: #f7f4ed;
+  --header-hover: color-mix(in srgb, var(--color-jade-soft) 9%, transparent);
+  --header-active: color-mix(in srgb, var(--color-sage) 18%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  color: var(--header-ivory);
+  background-color: var(--color-forest);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 275ms ease,
+    border-color 275ms ease,
+    backdrop-filter 275ms ease;
+}
+
+.serelle-header--overlay {
+  position: fixed;
+  inset: 0 0 auto;
+  background-color: transparent;
+}
+
+.serelle-header--overlay.is-scrolled {
+  background-color: rgb(18 44 33 / 0.87);
+  border-bottom-color: rgb(211 226 214 / 0.16);
+  backdrop-filter: blur(16px) saturate(1.13);
+}
+
+.serelle-header__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 clamp(8px, 1.3vw, 20px);
+  width: min(90%, 1280px);
+  min-height: 72px;
+  margin-inline: auto;
+}
+
+.serelle-header__logo {
+  display: inline-flex;
+  justify-self: start;
+}
+
+.serelle-header__nav,
+.serelle-header__actions {
+  display: flex;
+  align-items: center;
+}
+
+.serelle-header__nav {
+  gap: clamp(2px, 0.6vw, 9px);
+}
+
+.serelle-header__actions {
+  gap: clamp(3px, 0.55vw, 8px);
+  justify-self: end;
+}
+
+.serelle-header__control,
+.serelle-header__login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding-inline: clamp(8px, 1vw, 15px);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: inherit;
+  transition:
+    background-color 275ms ease,
+    border-color 275ms ease,
+    box-shadow 275ms ease;
+}
+
+.serelle-header__control:hover,
+.serelle-header__control:focus-visible {
+  background-color: var(--header-hover);
+}
+
+.serelle-header__control[aria-current],
+.serelle-header__control[aria-expanded='true'] {
+  background-color: var(--header-active);
+  border-color: rgb(211 226 214 / 0.23);
+  box-shadow: inset 0 1px rgb(247 244 237 / 0.12);
+}
+
+.serelle-header :is(a, button):focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 3px;
+}
+
+.serelle-header__login {
+  padding-inline: 23px;
+  border-radius: var(--radius-pill);
+  background-color: var(--header-ivory);
+  color: var(--color-forest);
+}
+
+.serelle-header__login:hover {
+  background-color: var(--color-sage-50);
+}
+
+.serelle-header__bell,
+.serelle-header__account {
+  position: relative;
+  width: 42px;
+  padding-inline: 0;
+}
+
+.serelle-header__account {
+  cursor: pointer;
+}
+
+.serelle-header__avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgb(211 226 214 / 0.35);
+  border-radius: 50%;
+  background-color: rgb(211 226 214 / 0.18);
+  font-weight: 600;
+}
+
+.serelle-header__avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.serelle-header__unread {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 16px;
+  padding: 2px 3px;
+  border: 1px solid rgb(211 226 214 / 0.26);
+  border-radius: var(--radius-pill);
+  background: var(--color-jade);
+  font-size: 9px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.serelle-header__account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  min-width: 194px;
+  padding: 6px;
+  border: 1px solid rgb(211 226 214 / 0.22);
+  border-radius: var(--radius-lg);
+  background: rgb(20 57 44 / 0.96);
+  backdrop-filter: blur(16px);
+}
+
+.serelle-header__account-menu .serelle-header__control {
+  justify-content: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .serelle-header__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 6px;
+  }
+
+  .serelle-header__nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+  }
+
+  .serelle-header__nav .serelle-header__control {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+
+  .serelle-header--overlay {
+    background-color: rgb(18 44 33 / 0.72);
+    backdrop-filter: blur(12px);
+  }
+}
+
+@media (max-width: 380px) {
+  .serelle-header__logo > span {
+    gap: 6px;
+  }
+
+  .serelle-header__logo img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .serelle-header__logo .font-display {
+    font-size: 17px;
+  }
+
+  .serelle-header__nav .serelle-header__control {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+
+  .serelle-header__bell,
+  .serelle-header__account {
+    width: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serelle-header,
+  .serelle-header__control,
+  .serelle-header__login {
+    transition: none;
+  }
+}

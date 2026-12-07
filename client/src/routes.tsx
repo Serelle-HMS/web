@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
+import { MOCK_SPECIALTIES } from './api/mocks/specialties.mock';
 import { useAuth } from './contexts/AuthContext';
+import { SPECIALTY_PATHS } from './lib/specialty-paths';
+import { GuidePage } from './pages/GuidePage';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { SpecialtyPage } from './pages/SpecialtyPage';
 
 export type RouteLayoutKind = 'public-full' | 'auth' | 'patient' | 'doctor';
 
@@ -29,7 +34,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Trang chủ',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P0" title="Trang chủ" />,
+    element: <HomePage />,
   },
   {
     code: 'P0b',
@@ -38,8 +43,17 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Hướng dẫn đặt lịch',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P0b" title="Hướng dẫn đặt lịch" />,
+    element: <GuidePage />,
   },
+  ...MOCK_SPECIALTIES.map<AppRouteConfig>(({ id, name }) => ({
+    code: 'P0',
+    ticket: 'SE-74',
+    path: SPECIALTY_PATHS[id],
+    title: `Chuyên khoa ${name}`,
+    isPublic: true,
+    layout: 'public-full',
+    element: <SpecialtyPage name={name} />,
+  })),
   {
     code: 'P1',
     ticket: 'SE-30', // SE-30 (P1 – Giao diện)

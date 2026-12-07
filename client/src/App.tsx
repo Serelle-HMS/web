@@ -93,7 +93,7 @@ export default function App() {
                 ))}
               </Route>
 
-              <Route element={<PublicOrPatientLayout fullBleed={false} showFooter={false} />}>
+              <Route element={<PublicOrPatientLayout fullBleed={false} />}>
                 {patientRoutes.map((route) => (
                   <Route
                     key={`${route.code}-${route.path}`}
