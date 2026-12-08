@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { AppError } from './lib/errors.js';
@@ -77,6 +78,15 @@ app.use('/api/auth', authRouter);
 app.use('/api', (_req, _res, next) => {
   next(new AppError('NOT_FOUND'));
 });
+
+// Bản production: phục vụ giao diện đã build, mọi đường dẫn không phải /api trả về index.html
+if (process.env.NODE_ENV === 'production') {
+  const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
+  app.use(express.static(clientDist));
+  app.get('/{*splat}', (_req, res) => {
+    res.sendFile('index.html', { root: clientDist });
+  });
+}
 
 app.use(errorHandler);
 
