@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import type { DoctorMe, UnreadCountResponse } from '../api/types';
 import { DoctorSidebar, Footer, Header } from '../components';
@@ -20,7 +20,10 @@ export function PublicOrPatientLayout({
   showFooter = true,
 }: PublicOrPatientLayoutProps) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const isPatient = user?.role === 'PATIENT';
+  // Trang chủ (P0) dùng chế độ Light của Figma; các trang còn lại dùng chế độ Sáng.
+  const colorMode = pathname === '/' ? 'light' : undefined;
 
   const { data: unreadData } = useQuery<UnreadCountResponse | null>({
     queryKey: ['notifications', 'unread-count'],
@@ -40,7 +43,7 @@ export function PublicOrPatientLayout({
   });
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div data-mode={colorMode} className="flex min-h-screen flex-col bg-canvas">
       <Header unreadCount={unreadData?.count ?? 0} />
       <main
         className={fullBleed ? 'w-full flex-1' : 'mx-auto w-full max-w-[1200px] flex-1 px-6 py-10'}

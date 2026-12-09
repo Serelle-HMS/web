@@ -1,28 +1,33 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Bộ màu Men ngọc — trùng tên và mã màu với Figma Foundations & Components */
-  --color-forest: #14392c;
-  --color-forest-hover: #0e2c22;
-  --color-forest-raised: #24503f;
-  --color-sage: #d3e2d6;
-  --color-sage-50: #e3ece4;
-  --color-jade: #2e6b57;
-  --color-jade-soft: #d5e7de;
-  --color-jade-text: #23584a;
+  /*
+   * Bộ màu "Giấy và mực" (rulebook v4) — trùng tên và mã màu với bộ biến SERELLE Tokens
+   * trong Figma. Giá trị dưới đây là chế độ Sáng, dùng cho các trang chức năng.
+   * Trang chủ dùng chế độ Light, xem khối [data-mode='light'] bên dưới.
+   * Tên token giữ nguyên từ bản Men ngọc để các component không phải đổi class.
+   */
+  --color-forest: #111111;
+  --color-forest-hover: #2b2b29;
+  --color-forest-raised: #2b2b29;
+  --color-sage: #f8f9ff;
+  --color-sage-50: #f8f9ff;
+  --color-jade: #111111;
+  --color-jade-soft: #f8f9ff;
+  --color-jade-text: #111111;
 
-  --color-canvas: #ecf1ea;
-  --color-surface: #fafcf8;
-  --color-mist: #e1e9df;
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-mist: #eaeae7;
 
-  --color-line: #d3ddd0;
-  --color-line-strong: #7f907c;
+  --color-line: #d2d2ce;
+  --color-line-strong: #858580;
 
-  --color-ink: #1e2621;
-  --color-ink-secondary: #56625a;
-  --color-ink-muted: #5c685f;
-  --color-ink-on-brand: #fafcf8;
-  --color-ink-on-brand-muted: #b7c9bb;
+  --color-ink: #111111;
+  --color-ink-secondary: #555551;
+  --color-ink-muted: #5a5a56;
+  --color-ink-on-brand: #f7f7f5;
+  --color-ink-on-brand-muted: #b5b5b0;
 
   --color-success-text: #2e6a4c;
   --color-success-bg: #e2eee4;
@@ -33,11 +38,12 @@
   --color-progress-text: #5a3d6b;
   --color-progress-bg: #ece3f0;
 
-  --color-overlay-scrim: rgb(30 38 33 / 0.45);
+  --color-overlay-scrim: rgb(17 17 17 / 0.45);
 
-  /* Kiểu chữ */
-  --font-display: 'Fraunces', serif;
-  --font-sans: 'Be Vietnam Pro', sans-serif;
+  /* Kiểu chữ: một họ Plus Jakarta Sans cho cả tiêu đề lẫn nội dung.
+     --font-display giữ lại để class font-display đang dùng không bị vỡ. */
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
 
   /* Bo góc */
   --radius-sm: 6px;
@@ -45,6 +51,15 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-pill: 999px;
+}
+
+/* Chế độ Light của Figma, chỉ dùng cho Trang chủ (P0): nền xám ấm thay cho trắng. */
+[data-mode='light'] {
+  --color-canvas: #e8e8e6;
+  --color-surface: #f7f7f5;
+  --color-mist: #dededb;
+  --color-sage: #dcdcd8;
+  --color-sage-50: #ededea;
 }
 
 @layer base {
@@ -63,33 +78,38 @@
   }
 }
 
-/* 15 kiểu chữ theo wiki Thiết kế giao diện mục 3 và Figma Foundations */
+/* 15 kiểu chữ theo wiki Thiết kế giao diện mục 3 và Figma Foundations,
+   cộng Overline/12 và Logo/20 của bộ v3. */
 @utility text-display-56 {
   font-family: var(--font-display);
   font-size: 56px;
   line-height: 64px;
-  font-weight: 300;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 @utility text-heading-40 {
   font-family: var(--font-display);
   font-size: 40px;
   line-height: 48px;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 @utility text-heading-32 {
   font-family: var(--font-display);
   font-size: 32px;
   line-height: 40px;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 @utility text-heading-24 {
   font-family: var(--font-display);
   font-size: 24px;
   line-height: 32px;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 @utility text-heading-20 {
@@ -97,13 +117,14 @@
   font-size: 20px;
   line-height: 28px;
   font-weight: 600;
+  letter-spacing: -0.005em;
 }
 
 @utility text-number-36 {
   font-family: var(--font-display);
   font-size: 36px;
   line-height: 40px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 @utility text-title-18 {
@@ -167,4 +188,23 @@
   font-size: 12px;
   line-height: 18px;
   font-weight: 500;
+}
+
+/* Overline/12 và v3/Pill/12: chữ hoa nhỏ, giãn chữ 6%, dùng cho thanh điều hướng. */
+@utility text-overline-12 {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* v3/Logo/20: chữ SERELLE ở Header. */
+@utility text-logo-20 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
