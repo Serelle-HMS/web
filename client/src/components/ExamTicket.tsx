@@ -26,11 +26,12 @@ function TicketField({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-caption-12 text-ink-secondary">{label}</span>
-      <span className="text-body-14-medium text-ink">{value}</span>
+      <span className="text-body-14-semibold text-ink">{value}</span>
     </div>
   );
 }
 
+/* Cuống trái dùng màu #E6EAFF đặt trực tiếp trong Figma (không có biến), nên giữ nguyên mã màu. */
 export function ExamTicket({
   queueNumber,
   room,
@@ -54,12 +55,12 @@ export function ExamTicket({
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="flex w-[184px] shrink-0 flex-col items-center justify-center gap-2 bg-forest px-4 py-7 text-center">
-        <span className="text-caption-12-medium text-ink-on-brand-muted">Số thứ tự</span>
-        <span className="font-display text-[96px] leading-[96px] font-light tracking-[-0.02em] text-ink-on-brand tabular-nums">
+      <div className="flex w-[184px] shrink-0 flex-col items-center justify-center gap-2 bg-[#e6eaff] px-4 py-7 text-center text-ink">
+        <span className="text-body-14-semibold">Số thứ tự</span>
+        <span className="text-[96px] leading-[96px] font-medium tracking-[-0.01em] tabular-nums">
           {queueNumber}
         </span>
-        <span className="text-caption-12 text-ink-on-brand-muted">{room}</span>
+        <span className="text-body-14-semibold">{room}</span>
       </div>
 
       <div aria-hidden="true" className="w-0 shrink-0 border-l border-dashed border-line-strong" />
