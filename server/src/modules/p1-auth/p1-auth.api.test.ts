@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AUTH_COOKIE_NAME } from '../../lib/auth.js';
 import { prisma } from '../../lib/prisma.js';
+import * as mailer from '../../lib/mailer.js';
+import { outbox } from '../../test/mail.js';
 import { api, apiAs, expectApiError } from '../../test/api.js';
 import {
   createDoctor,
@@ -206,50 +208,137 @@ describe('server/src/modules/p1-auth — API xác thực', () => {
     });
   });
 
-  describe('POST /api/auth/reset-password', () => {
-    it('đặt lại mật khẩu bệnh nhân thành công, đăng nhập được bằng mật khẩu mới và từ chối mật khẩu cũ', async () => {
-      const { user } = await createPatient({ email: 'bn.quenmk@serelle.test' });
-      const newPassword = 'matkhaumoi123';
+  describe('OTP đặt lại mật khẩu', () => {
+    async function requestCode(email: string) {
+      const res = await api().post('/api/auth/reset-password/request').send({ email });
+      expect(res.status).toBe(200);
+      const otp = outbox.at(-1)!.text.match(/\b\d{6}\b/)![0];
+      return { challengeId: res.body.challengeId as string, otp };
+    }
 
-      const resetRes = await api().post('/api/auth/reset-password').send({
-        email: user.email,
-        newPassword,
-      });
-
-      expect(resetRes.status).toBe(200);
-
-      const newLoginRes = await api().post('/api/auth/login').send({
-        email: user.email,
-        password: newPassword,
-      });
-      expect(newLoginRes.status).toBe(200);
-
-      const oldLoginRes = await api().post('/api/auth/login').send({
-        email: user.email,
-        password: TEST_PASSWORD,
-      });
-      expectApiError(oldLoginRes, 401, 'INVALID_CREDENTIALS');
+    it('yêu cầu, xác minh, đổi mật khẩu một lần và từ chối mật khẩu cũ', async () => {
+      const { user } = await createPatient();
+      const code = await requestCode(user.email);
+      const verified = await api().post('/api/auth/reset-password/verify').send(code);
+      expect(verified.status).toBe(200);
+      const payload = { resetToken: verified.body.resetToken, newPassword: 'matkhaumoi123' };
+      const results = await Promise.all([
+        api().post('/api/auth/reset-password').send(payload),
+        api().post('/api/auth/reset-password').send(payload),
+      ]);
+      expect(results.map((r) => r.status).sort()).toEqual([200, 400]);
+      expect(
+        (
+          await api()
+            .post('/api/auth/login')
+            .send({ email: user.email, password: payload.newPassword })
+        ).status,
+      ).toBe(200);
+      expect(
+        (await api().post('/api/auth/login').send({ email: user.email, password: TEST_PASSWORD }))
+          .status,
+      ).toBe(401);
+      expect((await api().post('/api/auth/reset-password/verify').send(code)).status).toBe(400);
     });
 
-    it('trả 404 NOT_FOUND khi đặt lại mật khẩu cho email của bác sĩ', async () => {
-      const { user } = await createDoctor({ email: 'bs.quenmk@serelle.test' });
-
-      const res = await api().post('/api/auth/reset-password').send({
-        email: user.email,
-        newPassword: 'matkhaumoi123',
-      });
-
-      expectApiError(res, 404, 'NOT_FOUND');
-      expect(res.body.error.message).toBe('Email này chưa được đăng ký.');
+    it('không cho đổi mật khẩu trực tiếp chỉ với email', async () => {
+      const { user } = await createPatient();
+      const res = await api()
+        .post('/api/auth/reset-password')
+        .send({ email: user.email, newPassword: 'new123456' });
+      expectApiError(res, 400, 'VALIDATION_ERROR', ['resetToken']);
     });
 
-    it('trả 404 NOT_FOUND khi email chưa được đăng ký', async () => {
-      const res = await api().post('/api/auth/reset-password').send({
-        email: 'chuadangky@serelle.test',
-        newPassword: 'matkhaumoi123',
+    it('giới hạn gửi lại, vô hiệu mã cũ sau gửi lại và giới hạn năm email mỗi giờ', async () => {
+      const { user } = await createPatient();
+      const old = await requestCode(user.email);
+      expect(
+        (await api().post('/api/auth/reset-password/request').send({ email: user.email })).status,
+      ).toBe(429);
+      for (let i = 0; i < 4; i++) {
+        await prisma.passwordReset.update({
+          where: { userId: user.id },
+          data: { requestedAt: new Date(Date.now() - 61_000) },
+        });
+        await requestCode(user.email);
+      }
+      expect((await api().post('/api/auth/reset-password/verify').send(old)).status).toBe(400);
+      await prisma.passwordReset.update({
+        where: { userId: user.id },
+        data: { requestedAt: new Date(Date.now() - 61_000) },
       });
+      expect(
+        (await api().post('/api/auth/reset-password/request').send({ email: user.email })).status,
+      ).toBe(429);
+    });
 
-      expectApiError(res, 404, 'NOT_FOUND');
+    it('khóa mã sau năm lần nhập sai', async () => {
+      const { user } = await createPatient();
+      const code = await requestCode(user.email);
+      const wrong = code.otp === '000000' ? '000001' : '000000';
+      for (let i = 0; i < 5; i++) {
+        expect(
+          (
+            await api()
+              .post('/api/auth/reset-password/verify')
+              .send({ ...code, otp: wrong })
+          ).status,
+        ).toBe(400);
+      }
+      expect((await api().post('/api/auth/reset-password/verify').send(code)).status).toBe(400);
+    });
+
+    it('từ chối OTP và token hết hạn', async () => {
+      const { user } = await createPatient();
+      const code = await requestCode(user.email);
+      await prisma.passwordReset.update({
+        where: { id: code.challengeId },
+        data: { expiresAt: new Date(0) },
+      });
+      expect((await api().post('/api/auth/reset-password/verify').send(code)).status).toBe(400);
+      await prisma.passwordReset.update({
+        where: { id: code.challengeId },
+        data: { expiresAt: new Date(Date.now() + 60_000) },
+      });
+      const verified = await api().post('/api/auth/reset-password/verify').send(code);
+      expect(verified.status).toBe(200);
+      expect((await api().post('/api/auth/reset-password/verify').send(code)).status).toBe(400);
+      await prisma.passwordReset.update({
+        where: { id: code.challengeId },
+        data: { tokenExpiresAt: new Date(0) },
+      });
+      expect(
+        (
+          await api()
+            .post('/api/auth/reset-password')
+            .send({ resetToken: verified.body.resetToken, newPassword: 'new123456' })
+        ).status,
+      ).toBe(400);
+    });
+
+    it('cho phép thử lại khi SMTP gửi thất bại', async () => {
+      const { user } = await createPatient();
+      const spy = vi.spyOn(mailer, 'sendMail').mockRejectedValueOnce(new Error('SMTP unavailable'));
+      try {
+        const failed = await api()
+          .post('/api/auth/reset-password/request')
+          .send({ email: user.email });
+        expectApiError(failed, 503, 'MAIL_UNAVAILABLE');
+        expect(await prisma.passwordReset.findUnique({ where: { userId: user.id } })).toBeNull();
+      } finally {
+        spy.mockRestore();
+      }
+      await requestCode(user.email);
+    });
+
+    it('từ chối email chưa đăng ký và tài khoản bác sĩ', async () => {
+      const { user } = await createDoctor();
+      for (const email of [user.email, 'missing@serelle.test']) {
+        expect((await api().post('/api/auth/reset-password/request').send({ email })).status).toBe(
+          404,
+        );
+      }
+      expect(outbox).toHaveLength(0);
     });
   });
 });

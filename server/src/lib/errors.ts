@@ -16,9 +16,15 @@ export type ErrorCode =
   | 'NOT_PENDING_PAYMENT'
   | 'TOO_MANY_PENDING'
   | 'NOT_CANCELLABLE'
+  | 'RESET_INVALID'
+  | 'RESET_RATE_LIMITED'
+  | 'MAIL_UNAVAILABLE'
   | 'INTERNAL_ERROR';
 
 export const ERROR_HTTP_STATUS: Record<ErrorCode, number> = {
+  RESET_INVALID: 400,
+  RESET_RATE_LIMITED: 429,
+  MAIL_UNAVAILABLE: 503,
   VALIDATION_ERROR: 400,
   DATE_NOT_ALLOWED: 400,
   SLOT_PASSED: 400,
@@ -38,6 +44,9 @@ export const ERROR_HTTP_STATUS: Record<ErrorCode, number> = {
 };
 
 export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
+  RESET_INVALID: 'Phiên đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu mã mới.',
+  RESET_RATE_LIMITED: 'Bạn đã yêu cầu quá nhiều mã. Vui lòng thử lại sau.',
+  MAIL_UNAVAILABLE: 'Chưa gửi được email. Vui lòng thử lại sau.',
   VALIDATION_ERROR: 'Dữ liệu gửi lên không hợp lệ.',
   DATE_NOT_ALLOWED: 'Ngày khám không hợp lệ.',
   SLOT_PASSED: 'Khung giờ hôm nay đã kết thúc.',

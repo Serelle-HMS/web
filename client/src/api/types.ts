@@ -22,6 +22,9 @@ export type ErrorCode =
   | 'NOT_PENDING_PAYMENT'
   | 'TOO_MANY_PENDING'
   | 'NOT_CANCELLABLE'
+  | 'RESET_INVALID'
+  | 'RESET_RATE_LIMITED'
+  | 'MAIL_UNAVAILABLE'
   | 'INTERNAL_ERROR';
 
 export type Role = 'PATIENT' | 'DOCTOR';

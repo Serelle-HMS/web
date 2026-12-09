@@ -18,6 +18,9 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   TOO_MANY_PENDING: 'Bạn còn một phiếu chờ thanh toán. Hãy thanh toán hoặc hủy phiếu đó trước.',
   NOT_CANCELLABLE: 'Phiếu khám không thuộc trường hợp được hủy.',
   INTERNAL_ERROR: 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
+  RESET_INVALID: 'Phiên đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu mã mới.',
+  RESET_RATE_LIMITED: 'Vui lòng chờ trước khi yêu cầu mã mới.',
+  MAIL_UNAVAILABLE: 'Chưa gửi được email. Vui lòng thử lại sau.',
 };
 
 export function getErrorMessage(code: ErrorCode, serverMessage?: string | null): string {

@@ -1,3 +1,4 @@
+import { LockKeyhole, Mail } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, authApi } from '../api/client';
@@ -10,7 +11,8 @@ import {
   validateNewPassword,
 } from '../lib/authValidation';
 import { PASSWORD_MIN_LENGTH } from '../lib/rules';
-import { AuthHeading, AuthShell, FormError, PasswordInput } from './AuthShell';
+import { AuthLayout } from './AuthLayout';
+import { FormError, PasswordInput } from './AuthShell';
 
 // P1a · Đăng ký tài khoản bệnh nhân (Figma 286:547). Đăng ký xong server tự đăng nhập (mục 5.12).
 export function RegisterPage() {
@@ -56,58 +58,67 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthShell>
-      <div className="flex w-[400px] flex-col gap-5">
-        <AuthHeading
-          title="Tạo tài khoản bệnh nhân"
-          subtitle="Tài khoản bác sĩ do phòng khám cấp, không tự đăng ký."
+    <AuthLayout>
+      <div className="auth-form__heading">
+        <h1 id="register-title">Đăng ký tài khoản</h1>
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-labelledby="register-title"
+        aria-busy={submitting}
+        className="auth-form"
+      >
+        <Input
+          id="register-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          required
+          leadingIcon={<Mail size={20} strokeWidth={1.65} />}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Nhập email của bạn"
+          error={fieldErrors.email}
         />
+        <PasswordInput
+          id="register-password"
+          label="Mật khẩu"
+          autoComplete="new-password"
+          required
+          leadingIcon={<LockKeyhole size={20} strokeWidth={1.65} />}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Nhập mật khẩu"
+          helperText={`Tối thiểu ${PASSWORD_MIN_LENGTH} ký tự`}
+          error={fieldErrors.password}
+        />
+        <PasswordInput
+          id="register-confirm"
+          label="Nhập lại mật khẩu"
+          autoComplete="new-password"
+          required
+          leadingIcon={<LockKeyhole size={20} strokeWidth={1.65} />}
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          placeholder="Nhập lại mật khẩu"
+          error={fieldErrors.confirm}
+        />
+        <FormError message={formError} />
+        <Button type="submit" size="lg" isLoading={submitting} className="auth-form__submit">
+          Đăng ký
+        </Button>
+      </form>
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="ban@example.com"
-            error={fieldErrors.email}
-          />
-          <PasswordInput
-            label="Mật khẩu"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Nhập mật khẩu"
-            helperText={`Tối thiểu ${PASSWORD_MIN_LENGTH} ký tự`}
-            error={fieldErrors.password}
-          />
-          <PasswordInput
-            label="Nhập lại mật khẩu"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            placeholder="Nhập lại mật khẩu"
-            error={fieldErrors.confirm}
-          />
-
-          <FormError message={formError} />
-
-          <Button type="submit" size="lg" isLoading={submitting} className="w-full">
-            Đăng ký
-          </Button>
-        </form>
-
-        <p className="text-center text-caption-12 text-ink-secondary">
-          Sau khi đăng ký, bạn điền hồ sơ bệnh nhân để đặt khám.
-        </p>
-        <p className="flex items-center justify-center gap-1.5 text-body-14 text-ink-secondary">
-          Đã có tài khoản?
-          <Link to="/dang-nhap" className="text-body-14-semibold text-forest underline">
+      <div className="auth-form__footer">
+        <p>
+          Đã có tài khoản?{' '}
+          <Link to="/dang-nhap" className="auth-form__link">
             Đăng nhập
           </Link>
         </p>
       </div>
-    </AuthShell>
+    </AuthLayout>
   );
 }

@@ -125,6 +125,13 @@ export const authApi = {
   register: (payload: { email: string; password: string }) =>
     api.post<{ user: User }>('/api/auth/register', payload),
   logout: () => api.post<void>('/api/auth/logout'),
-  resetPassword: (payload: { email: string; newPassword: string }) =>
+  requestPasswordReset: (email: string) =>
+    api.post<{ challengeId: string; expiresIn: number; resendAfter: number }>(
+      '/api/auth/reset-password/request',
+      { email },
+    ),
+  verifyPasswordReset: (payload: { challengeId: string; otp: string }) =>
+    api.post<{ resetToken: string }>('/api/auth/reset-password/verify', payload),
+  resetPassword: (payload: { resetToken: string; newPassword: string }) =>
     api.post<{ message: string }>('/api/auth/reset-password', payload),
 };

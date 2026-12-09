@@ -2,8 +2,19 @@ import { Router } from 'express';
 import { clearAuthCookie, setAuthCookie } from '../../lib/auth.js';
 import { requireAuth } from '../../middlewares/auth.js';
 import { validate } from '../../middlewares/validate.js';
-import { loginSchema, registerSchema, resetPasswordSchema } from './schema.js';
-import { loginUser, registerPatient, resetPatientPassword } from './service.js';
+import {
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  requestResetSchema,
+  verifyResetSchema,
+} from './schema.js';
+import { loginUser, registerPatient } from './service.js';
+import {
+  requestPasswordReset,
+  verifyPasswordReset,
+  completePasswordReset,
+} from './password-reset.js';
 
 export const authRouter = Router();
 
@@ -32,6 +43,14 @@ authRouter.get('/me', requireAuth, (req, res) => {
 });
 
 authRouter.post('/reset-password', validate(resetPasswordSchema), async (req, res) => {
-  await resetPatientPassword(req.body);
+  await completePasswordReset(req.body.resetToken, req.body.newPassword);
   res.status(200).json({ message: 'Đã cập nhật mật khẩu.' });
+});
+
+authRouter.post('/reset-password/request', validate(requestResetSchema), async (req, res) => {
+  res.json(await requestPasswordReset(req.body.email));
+});
+
+authRouter.post('/reset-password/verify', validate(verifyResetSchema), async (req, res) => {
+  res.json(await verifyPasswordReset(req.body.challengeId, req.body.otp));
 });

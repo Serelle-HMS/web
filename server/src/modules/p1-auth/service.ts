@@ -2,7 +2,7 @@ import type { Role } from '@prisma/client';
 import { hashPassword, signAuthToken, verifyPassword } from '../../lib/auth.js';
 import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
-import type { LoginInput, RegisterInput, ResetPasswordInput } from './schema.js';
+import type { LoginInput, RegisterInput } from './schema.js';
 
 // Hash giả cùng cost 10 với BCRYPT_ROUNDS để thời gian phản hồi khi email không tồn tại
 // tương đương với khi sai mật khẩu (chống dò email qua timing).
@@ -79,18 +79,4 @@ export async function loginUser(input: LoginInput): Promise<{ user: PublicUser; 
     user: toPublicUser(user),
     token,
   };
-}
-
-export async function resetPatientPassword(input: ResetPasswordInput): Promise<void> {
-  const user = await prisma.user.findUnique({ where: { email: input.email } });
-  // Theo mục 5.13: Quên mật khẩu chỉ áp dụng cho tài khoản bệnh nhân.
-  if (!user || user.role !== 'PATIENT') {
-    throw new AppError('NOT_FOUND', 'Email này chưa được đăng ký.');
-  }
-
-  const passwordHash = await hashPassword(input.newPassword);
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { passwordHash },
-  });
 }

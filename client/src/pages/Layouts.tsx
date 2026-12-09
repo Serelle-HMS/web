@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { Outlet, useMatch, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import type { DoctorMe, UnreadCountResponse } from '../api/types';
 import { DoctorSidebar, Footer, Header } from '../components';
@@ -53,17 +53,11 @@ export function PublicOrPatientLayout({
 }
 
 export function AuthRouteLayout() {
-  const isLogin = useMatch('/dang-nhap');
-
-  if (isLogin) {
-    return (
-      <main>
-        <Outlet />
-      </main>
-    );
-  }
-
-  return <PublicOrPatientLayout fullBleed showFooter={false} />;
+  return (
+    <main>
+      <Outlet />
+    </main>
+  );
 }
 
 export function DoctorLayout() {

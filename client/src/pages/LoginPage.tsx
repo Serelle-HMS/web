@@ -51,9 +51,8 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
-      <div className="auth-login__heading">
+      <div className="auth-form__heading">
         <h1 id="login-title">Đăng nhập</h1>
-        <p>Chào mừng bạn quay lại với SERELLE.</p>
       </div>
 
       <form
@@ -61,7 +60,7 @@ export function LoginPage() {
         noValidate
         aria-labelledby="login-title"
         aria-busy={submitting}
-        className="auth-login__form"
+        className="auth-form"
       >
         <Input
           id="login-email"
@@ -86,19 +85,19 @@ export function LoginPage() {
           placeholder="Nhập mật khẩu"
           error={fieldErrors.password}
         />
-        <Link to="/quen-mat-khau" className="auth-login__link auth-login__forgot">
+        <Link to="/quen-mat-khau" className="auth-form__link auth-login__forgot">
           Quên mật khẩu?
         </Link>
         <FormError message={formError} />
-        <Button type="submit" size="lg" isLoading={submitting} className="auth-login__submit">
+        <Button type="submit" size="lg" isLoading={submitting} className="auth-form__submit">
           Đăng nhập
         </Button>
       </form>
 
-      <div className="auth-login__footer">
+      <div className="auth-form__footer">
         <p>
           Chưa có tài khoản?{' '}
-          <Link to="/dang-ky" className="auth-login__link">
+          <Link to="/dang-ky" className="auth-form__link">
             Đăng ký ngay
           </Link>
         </p>

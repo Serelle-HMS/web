@@ -76,8 +76,23 @@ model User {
   role         Role
   createdAt    DateTime @default(now())
 
-  patient Patient?
-  doctor  Doctor?
+  patient       Patient?
+  doctor        Doctor?
+  passwordReset PasswordReset?
+}
+
+model PasswordReset {
+  id             String    @id
+  userId         Int       @unique
+  otpHash        String
+  expiresAt      DateTime
+  attempts       Int       @default(0)
+  requestedAt    DateTime  @default(now())
+  windowStart    DateTime  @default(now())
+  sendCount      Int       @default(1)
+  tokenHash      String?   @unique
+  tokenExpiresAt DateTime?
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Patient {

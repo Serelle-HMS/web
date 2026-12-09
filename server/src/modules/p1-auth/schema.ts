@@ -21,10 +21,16 @@ export const loginSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-  email: emailSchema,
+  resetToken: z.string().regex(/^[a-f0-9]{64}$/, 'Phiên đặt lại mật khẩu không hợp lệ.'),
   newPassword: z
     .string('Vui lòng nhập mật khẩu mới.')
     .min(6, 'Mật khẩu mới phải có ít nhất 6 ký tự.'),
+});
+
+export const requestResetSchema = z.object({ email: emailSchema });
+export const verifyResetSchema = z.object({
+  challengeId: z.string().uuid(),
+  otp: z.string().regex(/^\d{6}$/, 'Vui lòng nhập đủ 6 chữ số.'),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
