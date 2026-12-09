@@ -6,7 +6,7 @@ import { errorHandler } from './middlewares/errorHandler.js';
 
 // --- Nhóm /api (công khai & nghiệp vụ chung) ---
 import { authRouter } from './modules/p1-auth/routes.js';
-// import { locationsRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET /api/locations/provinces)
+import { locationsRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET /api/locations/provinces)
 // import { datesRouter } from './modules/p4-dates/routes.js'; // SE-35 (GET /api/doctors/:doctorId/dates)
 // import { bookingRouter } from './modules/p5-booking/routes.js'; // SE-37, SE-39 (/api/specialties, /api/doctors/:doctorId/slots, POST /api/appointments)
 // import { appointmentsListRouter } from './modules/p10-appointments/routes.js'; // SE-53 (GET /api/appointments)
@@ -19,7 +19,7 @@ import { authRouter } from './modules/p1-auth/routes.js';
 // import { articlesRouter } from './modules/p18-articles/routes.js'; // SE-65 (GET /api/articles, /:slug)
 
 // --- Nhóm /api/me (bệnh nhân về chính mình) ---
-// import { profileRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET, PUT /api/me/profile)
+import { profileRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET, PUT /api/me/profile)
 // import { notificationsRouter } from './modules/p12-notifications/routes.js'; // SE-76 (/api/me/notifications)
 // import { examResultsRouter } from './modules/p13-exam-results/routes.js'; // SE-59 (/api/me/exam-results)
 // import { remindersRouter } from './modules/p15-reminders/routes.js'; // SE-61 (/api/me/medication-reminders)
@@ -46,7 +46,7 @@ app.get('/api/health', (_req, res) => {
 
 // --- Nhóm /api ---
 app.use('/api/auth', authRouter);
-// app.use('/api/locations', locationsRouter); // SE-33
+app.use('/api/locations', locationsRouter); // SE-33
 // app.use('/api', datesRouter); // SE-35
 // app.use('/api', bookingRouter); // SE-37, SE-39
 // app.use('/api/appointments', appointmentsListRouter); // SE-53
@@ -59,7 +59,7 @@ app.use('/api/auth', authRouter);
 // app.use('/api/articles', articlesRouter); // SE-65
 
 // --- Nhóm /api/me ---
-// app.use('/api/me/profile', profileRouter); // SE-33
+app.use('/api/me/profile', profileRouter); // SE-33
 // app.use('/api/me/notifications', notificationsRouter); // SE-76
 // app.use('/api/me/exam-results', examResultsRouter); // SE-59
 // app.use('/api/me/medication-reminders', remindersRouter); // SE-61
