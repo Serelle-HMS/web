@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { AppError } from './lib/errors.js';
@@ -5,7 +6,7 @@ import { errorHandler } from './middlewares/errorHandler.js';
 
 // --- Nhóm /api (công khai & nghiệp vụ chung) ---
 import { authRouter } from './modules/p1-auth/routes.js';
-// import { locationsRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET /api/locations/provinces)
+import { locationsRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET /api/locations/provinces)
 // import { datesRouter } from './modules/p4-dates/routes.js'; // SE-35 (GET /api/doctors/:doctorId/dates)
 import { bookingRouter } from './modules/p5-booking/routes.js'; // SE-37, SE-39 (/api/specialties, /api/doctors/:doctorId/slots, POST /api/appointments)
 // import { appointmentsListRouter } from './modules/p10-appointments/routes.js'; // SE-53 (GET /api/appointments)
@@ -18,7 +19,7 @@ import { bookingRouter } from './modules/p5-booking/routes.js'; // SE-37, SE-39 
 // import { articlesRouter } from './modules/p18-articles/routes.js'; // SE-65 (GET /api/articles, /:slug)
 
 // --- Nhóm /api/me (bệnh nhân về chính mình) ---
-// import { profileRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET, PUT /api/me/profile)
+import { profileRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET, PUT /api/me/profile)
 // import { notificationsRouter } from './modules/p12-notifications/routes.js'; // SE-76 (/api/me/notifications)
 // import { examResultsRouter } from './modules/p13-exam-results/routes.js'; // SE-59 (/api/me/exam-results)
 // import { remindersRouter } from './modules/p15-reminders/routes.js'; // SE-61 (/api/me/medication-reminders)
@@ -26,7 +27,7 @@ import { bookingRouter } from './modules/p5-booking/routes.js'; // SE-37, SE-39 
 // --- Nhóm /api/doctor (chỉ dành cho bác sĩ) ---
 // import { doctorProfileRouter } from './modules/d1-profile/routes.js'; // SE-47 (GET /api/doctor/me)
 // import { doctorScheduleRouter } from './modules/d2-schedule/routes.js'; // SE-49 (GET /api/doctor/schedule)
-// import { doctorAppointmentsRouter } from './modules/d3-appointments/routes.js'; // SE-51 (GET /api/doctor/appointments, /:id)
+import { doctorAppointmentsRouter } from './modules/d3-appointments/routes.js'; // SE-51 (GET /api/doctor/appointments, /:id)
 // import { visitStatusRouter } from './modules/d4-visit-status/routes.js'; // SE-67 (PATCH /api/doctor/appointments/:id/visit-status)
 // import { examResultRouter } from './modules/d5-exam-result/routes.js'; // SE-69 (/api/doctor/appointments/:id/exam-result, /images)
 // import { doctorPrescriptionsRouter } from './modules/d5b-prescriptions/routes.js'; // SE-83 (GET /api/doctor/prescriptions)
@@ -45,7 +46,7 @@ app.get('/api/health', (_req, res) => {
 
 // --- Nhóm /api ---
 app.use('/api/auth', authRouter);
-// app.use('/api/locations', locationsRouter); // SE-33
+app.use('/api/locations', locationsRouter); // SE-33
 // app.use('/api', datesRouter); // SE-35
 app.use('/api', bookingRouter); // SE-37, SE-39
 // app.use('/api/appointments', appointmentsListRouter); // SE-53
@@ -58,7 +59,7 @@ app.use('/api', bookingRouter); // SE-37, SE-39
 // app.use('/api/articles', articlesRouter); // SE-65
 
 // --- Nhóm /api/me ---
-// app.use('/api/me/profile', profileRouter); // SE-33
+app.use('/api/me/profile', profileRouter); // SE-33
 // app.use('/api/me/notifications', notificationsRouter); // SE-76
 // app.use('/api/me/exam-results', examResultsRouter); // SE-59
 // app.use('/api/me/medication-reminders', remindersRouter); // SE-61
@@ -66,7 +67,7 @@ app.use('/api', bookingRouter); // SE-37, SE-39
 // --- Nhóm /api/doctor ---
 // app.use('/api/doctor/me', doctorProfileRouter); // SE-47
 // app.use('/api/doctor/schedule', doctorScheduleRouter); // SE-49
-// app.use('/api/doctor/appointments', doctorAppointmentsRouter); // SE-51
+app.use('/api/doctor/appointments', doctorAppointmentsRouter); // SE-51
 // app.use('/api/doctor/appointments', visitStatusRouter); // SE-67
 // app.use('/api/doctor/appointments', examResultRouter); // SE-69
 // app.use('/api/doctor/prescriptions', doctorPrescriptionsRouter); // SE-83
@@ -77,6 +78,15 @@ app.use('/api', bookingRouter); // SE-37, SE-39
 app.use('/api', (_req, _res, next) => {
   next(new AppError('NOT_FOUND'));
 });
+
+// Bản production: phục vụ giao diện đã build, mọi đường dẫn không phải /api trả về index.html
+if (process.env.NODE_ENV === 'production') {
+  const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
+  app.use(express.static(clientDist));
+  app.get('/{*splat}', (_req, res) => {
+    res.sendFile('index.html', { root: clientDist });
+  });
+}
 
 app.use(errorHandler);
 

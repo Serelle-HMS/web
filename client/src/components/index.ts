@@ -8,7 +8,7 @@ export { DoctorCard, type DoctorCardProps } from './DoctorCard';
 export { DoctorSidebar, type DoctorSidebarProps } from './DoctorSidebar';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ExamTicket, type ExamTicketProps } from './ExamTicket';
-export { Footer, type FooterProps } from './Footer';
+export { Footer } from './Footer';
 export { Header } from './Header';
 export { Input, type InputProps } from './Input';
 export { Logo, type LogoProps } from './Logo';

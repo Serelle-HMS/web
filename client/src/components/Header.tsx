@@ -2,7 +2,6 @@ import { Bell, ChevronDown, LogOut, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Button } from './Button';
 import { Logo } from './Logo';
 
 const GUEST_LINKS = [
@@ -62,45 +61,32 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
   const navLinks = isPatient ? PATIENT_LINKS : GUEST_LINKS;
 
   return (
-    <header className="sticky top-0 z-30 h-20 border-b border-line bg-canvas">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-[120px] max-xl:px-10">
-        <Link to="/" className="flex items-center">
+    <header className="sticky top-0 z-30 h-20 bg-canvas">
+      <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10">
+        <Link to="/" className="flex w-fit items-center">
           <Logo tone="forest" />
         </Link>
 
-        <nav className={['flex items-center', isPatient ? 'gap-6' : 'gap-8'].join(' ')}>
+        <nav aria-label="Điều hướng chính" className="flex items-center gap-1.5">
           {navLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              className="group flex h-10 flex-col items-center justify-center gap-1"
+              className={({ isActive }) =>
+                [
+                  'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
+                  isActive
+                    ? 'border-[1.5px] border-ink'
+                    : 'border border-line hover:border-line-strong',
+                ].join(' ')
+              }
             >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={[
-                      'whitespace-nowrap transition-colors',
-                      isActive
-                        ? 'text-body-14-semibold text-forest'
-                        : 'text-body-14-medium text-ink-secondary group-hover:text-forest',
-                    ].join(' ')}
-                  >
-                    {item.label}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={[
-                      'h-[2px] w-full transition-colors',
-                      isActive ? 'bg-forest' : 'bg-transparent',
-                    ].join(' ')}
-                  />
-                </>
-              )}
+              {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-end gap-4">
           {isPatient && user ? (
             <>
               <NavLink
@@ -110,7 +96,7 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
                   [
                     'relative flex h-10 w-10 items-center justify-center rounded-full transition-colors',
                     isActive
-                      ? 'border border-forest bg-sage text-forest'
+                      ? 'border border-forest bg-sage text-ink'
                       : 'text-ink hover:bg-sage-50',
                   ].join(' ')
                 }
@@ -119,7 +105,7 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
                   <>
                     <Bell size={20} strokeWidth={1.75} />
                     {!isActive && unreadCount > 0 && (
-                      <span className="absolute left-[22px] top-[2px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-jade px-1 text-caption-12-medium text-ink-on-brand">
+                      <span className="absolute left-[22px] top-[2px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-forest px-1 text-caption-12-medium text-ink-on-brand">
                         {unreadCount > 99 ? '99+' : unreadCount}
                       </span>
                     )}
@@ -135,7 +121,7 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
                   aria-expanded={menuOpen}
                   className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-sage-50 cursor-pointer"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-forest">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-ink">
                     {getInitials(user.fullName, user.email)}
                   </span>
                   <span className="max-w-[160px] truncate text-body-14-medium text-ink">
@@ -149,7 +135,7 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
                 </button>
 
                 {menuOpen && (
-                  <div className="absolute right-0 mt-2 flex w-[240px] flex-col gap-1 rounded-lg border border-line bg-surface p-2 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]">
+                  <div className="absolute right-0 mt-2 flex w-[240px] flex-col gap-1 rounded-lg border border-line bg-surface p-2 drop-shadow-[0_8px_12px_rgba(17,17,17,0.1)]">
                     <Link
                       to="/ho-so"
                       onClick={() => setMenuOpen(false)}
@@ -174,15 +160,17 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
             </>
           ) : (
             <div className="flex items-center gap-3">
-              <Link to="/dang-nhap">
-                <Button variant="ghost" size="md">
-                  Đăng nhập
-                </Button>
+              <Link
+                to="/dang-nhap"
+                className="inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50"
+              >
+                Đăng nhập
               </Link>
-              <Link to="/dang-nhap">
-                <Button variant="primary" size="md">
-                  Đặt lịch khám
-                </Button>
+              <Link
+                to="/dang-nhap"
+                className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
+              >
+                Đặt lịch khám
               </Link>
             </div>
           )}
