@@ -13,6 +13,10 @@ export const specialtyParamsSchema = z.object({
   id: z.coerce.number().int().positive('Mã chuyên khoa không hợp lệ.'),
 });
 
+export const doctorsQuerySchema = z.object({
+  date: bookingDateSchema.optional(),
+});
+
 export const doctorParamsSchema = z.object({
   doctorId: z.coerce.number().int().positive('Mã bác sĩ không hợp lệ.'),
 });

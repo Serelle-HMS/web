@@ -69,7 +69,7 @@ describe('p5-booking — chuyên khoa, bác sĩ, khung giờ và đặt phiếu 
       ]);
     });
 
-    it('GET /api/specialties/:id/doctors trả 200 kèm giá khám từ chuyên khoa và đúng mã lỗi 400/404', async () => {
+    it('GET /api/specialties/:id/doctors không có date trả 200 đủ bác sĩ công khai và chặn lỗi định dạng / 404', async () => {
       const specialty = await createSpecialty({ name: 'Da liễu', price: 150_000 });
       const { doctor } = await createDoctor({
         specialty,
@@ -103,8 +103,144 @@ describe('p5-booking — chuyên khoa, bác sĩ, khung giờ và đặt phiếu 
       const badIdRes = await api().get('/api/specialties/abc/doctors');
       expectApiError(badIdRes, 400, 'VALIDATION_ERROR', ['id']);
 
+      const badDateRes = await api().get(
+        `/api/specialties/${specialty.id}/doctors?date=2026-02-30`,
+      );
+      expectApiError(badDateRes, 400, 'VALIDATION_ERROR', ['date']);
+
+      const emptyDateRes = await api().get(`/api/specialties/${specialty.id}/doctors?date=`);
+      expectApiError(emptyDateRes, 400, 'VALIDATION_ERROR', ['date']);
+
       const notFoundRes = await api().get('/api/specialties/999999/doctors');
       expectApiError(notFoundRes, 404, 'NOT_FOUND');
+    });
+
+    it('GET /api/specialties/:id/doctors?date= loại bác sĩ kín cả 4 khung nhưng giữ bác sĩ còn khung ALMOST_FULL', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const specialty = await createSpecialty({ name: 'Tim mạch', price: 150_000 });
+      const { doctor: fullDoctor } = await createDoctor({
+        specialty,
+        fullName: 'Nguyễn Hữu Tùng',
+        room: 'Phòng 103',
+      });
+      const { doctor: almostFullDoctor } = await createDoctor({
+        specialty,
+        fullName: 'Lê Ngọc Anh',
+        room: 'Phòng 104',
+      });
+      const { patient: filler } = await createPatient();
+
+      const slots = ['07:00', '09:00', '13:00', '15:00'] as const;
+      for (const timeSlot of slots) {
+        for (let i = 0; i < SLOT_CAPACITY; i += 1) {
+          await createAppointment({
+            patient: filler,
+            doctor: fullDoctor,
+            date: '2026-12-08',
+            timeSlot,
+            status: i % 2 === 0 ? 'PAID' : 'PENDING_PAYMENT',
+          });
+        }
+      }
+
+      for (const timeSlot of ['07:00', '09:00', '13:00'] as const) {
+        for (let i = 0; i < SLOT_CAPACITY; i += 1) {
+          await createAppointment({
+            patient: filler,
+            doctor: almostFullDoctor,
+            date: '2026-12-08',
+            timeSlot,
+            status: 'PAID',
+          });
+        }
+      }
+      for (let i = 0; i < SLOT_CAPACITY - 1; i += 1) {
+        await createAppointment({
+          patient: filler,
+          doctor: almostFullDoctor,
+          date: '2026-12-08',
+          timeSlot: '15:00',
+          status: 'PENDING_PAYMENT',
+        });
+      }
+
+      const res = await api().get(`/api/specialties/${specialty.id}/doctors?date=2026-12-08`);
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0]).toMatchObject({
+        id: almostFullDoctor.id,
+        fullName: 'Lê Ngọc Anh',
+        price: 150_000,
+      });
+    });
+
+    it('GET /api/specialties/:id/doctors?date= hôm nay đã qua hết khung giờ trả về danh sách rỗng', async () => {
+      freezeTime('2026-12-07T17:00:00+07:00');
+      const specialty = await createSpecialty({ name: 'Nội tổng quát', price: 150_000 });
+      await createDoctor({ specialty });
+
+      const res = await api().get(`/api/specialties/${specialty.id}/doctors?date=2026-12-07`);
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual([]);
+    });
+
+    it('GET /api/specialties/:id/doctors?date= trả 400 DATE_NOT_ALLOWED cho cuối tuần, quá khứ và quá 30 ngày', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const specialty = await createSpecialty({ name: 'Tai mũi họng', price: 150_000 });
+      await createDoctor({ specialty });
+
+      for (const disallowedDate of ['2026-12-12', '2026-12-06', '2027-01-07']) {
+        const res = await api().get(
+          `/api/specialties/${specialty.id}/doctors?date=${disallowedDate}`,
+        );
+        expectApiError(res, 400, 'DATE_NOT_ALLOWED');
+      }
+    });
+
+    it('GET /api/specialties/:id/doctors?date= không tính phiếu CANCELLED vào giữ chỗ', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const specialty = await createSpecialty({ name: 'Cơ xương khớp', price: 150_000 });
+      const { doctor } = await createDoctor({
+        specialty,
+        fullName: 'Phạm Minh Tuấn',
+        room: 'Phòng 106',
+      });
+      const { patient: filler } = await createPatient();
+
+      for (const timeSlot of ['07:00', '09:00', '13:00'] as const) {
+        for (let i = 0; i < SLOT_CAPACITY; i += 1) {
+          await createAppointment({
+            patient: filler,
+            doctor,
+            date: '2026-12-08',
+            timeSlot,
+            status: 'PAID',
+          });
+        }
+      }
+      for (let i = 0; i < SLOT_CAPACITY - 1; i += 1) {
+        await createAppointment({
+          patient: filler,
+          doctor,
+          date: '2026-12-08',
+          timeSlot: '15:00',
+          status: 'PAID',
+        });
+      }
+      for (let i = 0; i < 2; i += 1) {
+        await createAppointment({
+          patient: filler,
+          doctor,
+          date: '2026-12-08',
+          timeSlot: '15:00',
+          status: 'CANCELLED',
+        });
+      }
+
+      const res = await api().get(`/api/specialties/${specialty.id}/doctors?date=2026-12-08`);
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0].id).toBe(doctor.id);
     });
   });
 

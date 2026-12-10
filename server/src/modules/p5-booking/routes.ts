@@ -4,6 +4,7 @@ import { validate } from '../../middlewares/validate.js';
 import {
   createAppointmentSchema,
   doctorParamsSchema,
+  doctorsQuerySchema,
   slotsQuerySchema,
   specialtyParamsSchema,
   type CreateAppointmentBody,
@@ -24,9 +25,11 @@ bookingRouter.get('/specialties', async (_req, res) => {
 bookingRouter.get(
   '/specialties/:id/doctors',
   validate(specialtyParamsSchema, 'params'),
+  validate(doctorsQuerySchema, 'query'),
   async (req, res) => {
     const { id } = specialtyParamsSchema.parse(req.params);
-    res.status(200).json(await listSpecialtyDoctors(id));
+    const { date } = doctorsQuerySchema.parse(req.query);
+    res.status(200).json(await listSpecialtyDoctors(id, date));
   },
 );
 

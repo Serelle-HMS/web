@@ -4,6 +4,7 @@ import { appointmentInclude, type AppointmentWithRelations } from '../../lib/dto
 import {
   createAppointmentSchema,
   doctorParamsSchema,
+  doctorsQuerySchema,
   slotsQuerySchema,
   specialtyParamsSchema,
 } from './schema.js';
@@ -73,6 +74,14 @@ describe('booking schemas', () => {
     expect(doctorParamsSchema.parse({ doctorId: '3' })).toEqual({ doctorId: 3 });
   });
 
+  it('allows omitted date and validates optional date on doctorsQuerySchema', () => {
+    expect(doctorsQuerySchema.parse({})).toEqual({});
+    expect(doctorsQuerySchema.parse({ date: '2026-12-08' })).toEqual({ date: '2026-12-08' });
+    for (const invalid of ['', '2026-02-30', '12/08/2026']) {
+      expect(doctorsQuerySchema.safeParse({ date: invalid }).success).toBe(false);
+    }
+  });
+
   it.each([0, -1, 1.5])('rejects invalid IDs (%s)', (id) => {
     expect(specialtyParamsSchema.safeParse({ id: String(id) }).success).toBe(false);
     expect(doctorParamsSchema.safeParse({ doctorId: String(id) }).success).toBe(false);
@@ -128,7 +137,7 @@ describe('listSpecialties', () => {
 });
 
 describe('listSpecialtyDoctors', () => {
-  it('returns doctor cards with the specialty price', async () => {
+  it('returns doctor cards with the specialty price without querying groupBy when date is omitted', async () => {
     prisma.specialty.findUnique.mockResolvedValue({ price: 150000, doctors: [doctorCard] });
 
     await expect(listSpecialtyDoctors(1)).resolves.toEqual([{ ...doctorCard, price: 150000 }]);
@@ -152,11 +161,91 @@ describe('listSpecialtyDoctors', () => {
         },
       },
     });
+    expect(prisma.appointment.groupBy).not.toHaveBeenCalled();
   });
 
   it('rejects a missing specialty', async () => {
     prisma.specialty.findUnique.mockResolvedValue(null);
     await expect(listSpecialtyDoctors(1)).rejects.toMatchObject({ code: 'NOT_FOUND', status: 404 });
+  });
+
+  it.each(['2026-12-12', '2026-12-04', '2027-01-07'])(
+    'rejects disallowed date %s before querying database',
+    async (disallowedDate) => {
+      await expect(listSpecialtyDoctors(1, disallowedDate)).rejects.toMatchObject({
+        code: 'DATE_NOT_ALLOWED',
+        status: 400,
+      });
+      expect(prisma.specialty.findUnique).not.toHaveBeenCalled();
+      expect(prisma.appointment.groupBy).not.toHaveBeenCalled();
+    },
+  );
+
+  it('returns an empty list without groupBy when all slots today have ended', async () => {
+    vi.setSystemTime(new Date(`${today}T17:00:00+07:00`));
+    prisma.specialty.findUnique.mockResolvedValue({ price: 150000, doctors: [doctorCard] });
+
+    await expect(listSpecialtyDoctors(1, today)).resolves.toEqual([]);
+    expect(prisma.appointment.groupBy).not.toHaveBeenCalled();
+  });
+
+  it('filters doctors with a single groupBy query and keeps ALMOST_FULL doctors', async () => {
+    const secondDoctor = {
+      ...doctorCard,
+      id: 2,
+      fullName: 'Trần Thị Bình',
+      room: 'Phòng 102',
+    };
+    prisma.specialty.findUnique.mockResolvedValue({
+      price: 150000,
+      doctors: [doctorCard, secondDoctor],
+    });
+    prisma.appointment.groupBy.mockResolvedValue([
+      { doctorId: 1, timeSlot: '07:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 1, timeSlot: '09:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 1, timeSlot: '13:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 1, timeSlot: '15:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 2, timeSlot: '07:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 2, timeSlot: '09:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 2, timeSlot: '13:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 2, timeSlot: '15:00', _count: { _all: SLOT_CAPACITY - 1 } },
+    ]);
+
+    await expect(listSpecialtyDoctors(1, date)).resolves.toEqual([
+      { ...secondDoctor, price: 150000 },
+    ]);
+    expect(prisma.appointment.groupBy).toHaveBeenCalledTimes(1);
+    expect(prisma.appointment.groupBy).toHaveBeenCalledWith({
+      by: ['doctorId', 'timeSlot'],
+      where: {
+        doctorId: { in: [1, 2] },
+        date: dbDate,
+        timeSlot: { in: ['07:00', '09:00', '13:00', '15:00'] },
+        status: activeStatusFilter,
+      },
+      _count: { _all: true },
+    });
+  });
+
+  it('ignores passed slots today even when passed slots have remaining capacity', async () => {
+    prisma.specialty.findUnique.mockResolvedValue({ price: 150000, doctors: [doctorCard] });
+    prisma.appointment.groupBy.mockResolvedValue([
+      { doctorId: 1, timeSlot: '09:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 1, timeSlot: '13:00', _count: { _all: SLOT_CAPACITY } },
+      { doctorId: 1, timeSlot: '15:00', _count: { _all: SLOT_CAPACITY } },
+    ]);
+
+    await expect(listSpecialtyDoctors(1, today)).resolves.toEqual([]);
+    expect(prisma.appointment.groupBy).toHaveBeenCalledWith({
+      by: ['doctorId', 'timeSlot'],
+      where: {
+        doctorId: { in: [1] },
+        date: new Date(`${today}T00:00:00.000Z`),
+        timeSlot: { in: ['09:00', '13:00', '15:00'] },
+        status: activeStatusFilter,
+      },
+      _count: { _all: true },
+    });
   });
 });
 
