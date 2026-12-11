@@ -2,6 +2,16 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
+import { BookingConfirmPage } from './pages/BookingConfirmPage';
+import { BookingPaymentPage, BookingTicketPage } from './pages/BookingPaymentPages';
+import { BookingSchedulePage } from './pages/BookingSchedulePage';
+import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
+import {
+  PatientAppointmentsPage,
+  PatientNotificationsPage,
+  PatientProfilePage,
+  PatientResultsPage,
+} from './pages/PatientBookingPages';
 import { BookingGuidePage } from './pages/BookingGuidePage';
 import { DoctorDirectoryPage } from './pages/DoctorDirectoryPage';
 import { HomePage } from './pages/HomePage';
@@ -130,7 +140,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P2" title="Hồ sơ bệnh nhân" />,
+    element: <PatientProfilePage />,
   },
   {
     code: 'P5a',
@@ -140,7 +150,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P5a" title="Chọn chuyên khoa" />,
+    element: <BookingSpecialtyPage />,
   },
   {
     code: 'P4/P5b',
@@ -150,7 +160,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P4/P5b" title="Chọn bác sĩ và giờ khám" />,
+    element: <BookingSchedulePage />,
   },
   {
     code: 'P6/P7',
@@ -160,7 +170,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P6/P7" title="Xác nhận đặt khám" />,
+    element: <BookingConfirmPage />,
   },
   {
     code: 'P8',
@@ -170,7 +180,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P8" title="Thanh toán tiền khám" />,
+    element: <BookingPaymentPage />,
   },
   {
     code: 'P9',
@@ -180,7 +190,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P9" title="Phiếu khám điện tử" />,
+    element: <BookingTicketPage />,
   },
   {
     code: 'P10/P11',
@@ -190,7 +200,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P10/P11" title="Lịch hẹn" />,
+    element: <PatientAppointmentsPage />,
   },
   {
     code: 'P12/P15',
@@ -200,7 +210,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P12/P15" title="Thông báo và nhắc uống thuốc" />,
+    element: <PatientNotificationsPage />,
   },
   {
     code: 'P13',
@@ -210,7 +220,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P13" title="Kết quả khám" />,
+    element: <PatientResultsPage />,
   },
 
   // Bác sĩ (cần đăng nhập, vai trò DOCTOR)

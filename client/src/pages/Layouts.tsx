@@ -25,7 +25,10 @@ export function PublicOrPatientLayout({
   // Trang chủ (P0) dùng chế độ Light của Figma; các trang còn lại dùng chế độ Sáng.
   const warmChrome =
     pathname === '/' || pathname === '/doi-ngu-bac-si' || /^\/chuyen-khoa(?:\/|$)/.test(pathname);
-  const colorMode = warmChrome ? 'light' : undefined;
+  const patientChrome =
+    isPatient &&
+    /^\/(?:dat-lich|lich-hen|phieu-kham|ho-so|ket-qua-kham|thong-bao)(?:\/|$)/.test(pathname);
+  const colorMode = warmChrome || patientChrome ? 'light' : undefined;
 
   const { data: unreadData } = useQuery<UnreadCountResponse | null>({
     queryKey: ['notifications', 'unread-count'],
@@ -45,8 +48,15 @@ export function PublicOrPatientLayout({
   });
 
   return (
-    <div data-mode={colorMode} className="flex min-h-screen flex-col bg-canvas">
-      <Header unreadCount={unreadData?.count ?? 0} home={warmChrome} />
+    <div
+      data-mode={colorMode}
+      className={`flex min-h-screen flex-col ${patientChrome ? 'bg-[#f0ece9]' : 'bg-canvas'}`}
+    >
+      <Header
+        unreadCount={unreadData?.count ?? 0}
+        home={warmChrome || patientChrome}
+        patientPage={patientChrome}
+      />
       <main
         className={fullBleed ? 'w-full flex-1' : 'mx-auto w-full max-w-[1200px] flex-1 px-6 py-10'}
       >

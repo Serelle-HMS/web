@@ -40,9 +40,11 @@ function getInitials(name: string | null, email: string): string {
 export function Header({
   unreadCount = 0,
   home = false,
+  patientPage = false,
 }: {
   unreadCount?: number;
   home?: boolean;
+  patientPage?: boolean;
 }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -95,7 +97,11 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className={home ? 'home-v46-header sticky top-0 z-30' : 'sticky top-0 z-30 h-20 bg-canvas'}
+      className={
+        home
+          ? `home-v46-header sticky top-0 z-30 ${patientPage ? 'serelle-patient-header' : ''}`
+          : 'sticky top-0 z-30 h-20 bg-canvas'
+      }
     >
       <div
         className={
