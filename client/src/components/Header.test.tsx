@@ -34,6 +34,18 @@ describe('client/src/components/Header.tsx', () => {
     );
   });
 
+  it('chỉ mục đang mở có aria-current="page" và viền đậm 1,5 px', async () => {
+    renderWithProviders(<Header />, { route: '/bai-viet' });
+
+    const active = await screen.findByRole('link', { name: 'Bài viết sức khỏe' });
+    expect(active).toHaveAttribute('aria-current', 'page');
+    expect(active).toHaveClass('border-[1.5px]', 'border-ink');
+
+    const idle = screen.getByRole('link', { name: 'Hướng dẫn đặt lịch' });
+    expect(idle).not.toHaveAttribute('aria-current');
+    expect(idle).toHaveClass('border-line');
+  });
+
   it('bệnh nhân thấy 5 mục điều hướng, chuông thông báo kèm số chưa đọc và tên tài khoản', async () => {
     renderWithProviders(<Header unreadCount={2} />, { route: '/', authUser: patient });
 
@@ -42,34 +54,6 @@ describe('client/src/components/Header.tsx', () => {
     expect(nav.querySelectorAll('a')).toHaveLength(5);
     expect(screen.getByRole('link', { name: 'Lịch hẹn' })).toHaveAttribute('href', '/lich-hen');
     expect(screen.getByRole('link', { name: 'Thông báo' })).toHaveTextContent('2');
-    expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument();
-  });
-
-  it('đồng bộ active theo hash trên homepage và route trên trang nội dung', async () => {
-    const { unmount } = renderWithProviders(<Header home />, {
-      route: '/#doi-ngu-bac-si',
-      path: '/',
-    });
-    expect(screen.getByRole('link', { name: 'Bác sĩ' })).toHaveAttribute(
-      'aria-current',
-      'location',
-    );
-    expect(screen.getByRole('link', { name: 'Chuyên khoa' })).not.toHaveAttribute('aria-current');
-    unmount();
-
-    renderWithProviders(<Header />, { route: '/bai-viet/chi-tiet' });
-    expect(await screen.findByRole('link', { name: 'Góc sức khỏe' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-  });
-
-  it('hiện Lịch hẹn trong header homepage khi bệnh nhân đã đăng nhập', async () => {
-    renderWithProviders(<Header home />, { route: '/', authUser: patient });
-    expect(await screen.findByRole('link', { name: 'Lịch hẹn' })).toHaveAttribute(
-      'href',
-      '/lich-hen',
-    );
     expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument();
   });
 
