@@ -2,6 +2,10 @@ import { SLOT_CAPACITY } from '../../lib/rules';
 import { addDays, isWeekday, mondayOf, todayVN } from '../../lib/time';
 import type {
   Appointment,
+  AppointmentListResponse,
+  AppointmentStatusFilter,
+  CancelAppointmentResponse,
+  Invoice,
   DateInfo,
   DoctorAppointmentDetail,
   DoctorDayAppointments,
@@ -17,7 +21,7 @@ import type {
   TimeSlot,
 } from '../types';
 import { MOCK_APPOINTMENT } from './appointment.mock';
-import { MOCK_DOCTOR_CARDS_BY_SPECIALTY, MOCK_SPECIALTIES } from './specialties.mock';
+import { findPreviewProvider } from './booking-providers.mock';
 
 export interface MockApiErrorShape {
   __isMockApiError: true;
@@ -188,11 +192,96 @@ export function getDoctorSlotsMock(): SlotInfo[] {
   ];
 }
 
-let nextMockAppointmentId = 100;
+const bookingStorage = 'serelle-preview-appointments';
 const createdAppointments = new Map<number, Appointment>();
+try {
+  const stored = JSON.parse(sessionStorage.getItem(bookingStorage) ?? '[]') as Appointment[];
+  for (const item of stored) createdAppointments.set(item.id, item);
+} catch {
+  // The mock works in memory when session storage is unavailable.
+}
+
+function saveAppointment(appointment: Appointment) {
+  createdAppointments.set(appointment.id, appointment);
+  try {
+    sessionStorage.setItem(bookingStorage, JSON.stringify([...createdAppointments.values()]));
+  } catch {
+    // Storage may be disabled in the preview.
+  }
+}
+
+export function findDemoAppointment(id: number): Appointment {
+  const appointment = createdAppointments.get(id);
+  if (appointment) return appointment;
+  if (id === MOCK_APPOINTMENT.id) return MOCK_APPOINTMENT;
+  throw createMockApiError(404, 'NOT_FOUND');
+}
+
+export function listDemoAppointments(status: AppointmentStatusFilter): AppointmentListResponse {
+  const all = [...createdAppointments.values()];
+  const counts = {
+    ALL: all.length,
+    PENDING_PAYMENT: all.filter((item) => item.status === 'PENDING_PAYMENT').length,
+    PAID: all.filter((item) => item.status === 'PAID').length,
+    CANCELLED: all.filter((item) => item.status === 'CANCELLED').length,
+  };
+  const selected = status === 'ALL' ? all : all.filter((item) => item.status === status);
+  const today = todayVN();
+  const byDate = (a: Appointment, b: Appointment) =>
+    `${a.date} ${a.timeSlot}`.localeCompare(`${b.date} ${b.timeSlot}`);
+  return {
+    counts,
+    today: selected.filter((item) => item.date === today).sort(byDate),
+    upcoming: selected.filter((item) => item.date > today).sort(byDate),
+    past: selected.filter((item) => item.date < today).sort((a, b) => byDate(b, a)),
+  };
+}
+
+export function cancelDemoAppointment(id: number): CancelAppointmentResponse {
+  const existing = findDemoAppointment(id);
+  if (
+    existing.status !== 'PENDING_PAYMENT' &&
+    !(existing.status === 'PAID' && existing.visitStatus === 'WAITING')
+  ) {
+    throw createMockApiError(409, 'NOT_CANCELLABLE');
+  }
+  const refundAmount = existing.status === 'PAID' ? existing.price : 0;
+  const appointment: Appointment = {
+    ...existing,
+    status: 'CANCELLED',
+    payment: existing.payment
+      ? { ...existing.payment, status: 'REFUNDED', refundedAt: new Date().toISOString() }
+      : null,
+  };
+  saveAppointment(appointment);
+  return { appointment, refundAmount };
+}
+
+export function getDemoInvoice(id: number): Invoice {
+  const appointment = findDemoAppointment(id);
+  if (appointment.status !== 'PAID' || !appointment.invoiceNumber || !appointment.payment) {
+    throw createMockApiError(404, 'NOT_FOUND');
+  }
+  return {
+    invoiceNumber: appointment.invoiceNumber,
+    issuedDate: appointment.payment.paidAt,
+    seller: { ...appointment.clinic, email: 'hotro@serelle.vn' },
+    buyer: {
+      fullName: appointment.patient.fullName,
+      patientCode: appointment.patient.patientCode,
+      email: appointment.patient.email,
+    },
+    paymentMethod: appointment.payment.method,
+    items: [{ description: `Khám ${appointment.specialty.name}`, amount: appointment.price }],
+    total: appointment.price,
+  };
+}
 
 export function createAppointmentMock(body: unknown): Appointment {
-  if (MOCK_SPRINT1_FLAGS.tooManyPending) {
+  if (
+    MOCK_SPRINT1_FLAGS.tooManyPending ||
+    [...createdAppointments.values()].some((item) => item.status === 'PENDING_PAYMENT')
+  ) {
     throw createMockApiError(409, 'TOO_MANY_PENDING');
   }
 
@@ -206,15 +295,12 @@ export function createAppointmentMock(body: unknown): Appointment {
         })
       : {};
 
-  const doctorId = payload.doctorId ?? 1;
-  const specialty =
-    MOCK_SPECIALTIES.find((sp) => sp.doctors.some((d) => d.id === doctorId)) ?? MOCK_SPECIALTIES[0];
-  const doctorCard =
-    (MOCK_DOCTOR_CARDS_BY_SPECIALTY[specialty.id] ?? []).find((d) => d.id === doctorId) ??
-    MOCK_DOCTOR_CARDS_BY_SPECIALTY[1][0];
+  const provider =
+    typeof payload.doctorId === 'number' ? findPreviewProvider(payload.doctorId) : undefined;
+  if (!provider) throw createMockApiError(404, 'NOT_FOUND');
+  const { specialty, doctor: doctorCard } = provider;
 
-  const id = nextMockAppointmentId;
-  nextMockAppointmentId += 1;
+  const id = Math.max(99, ...createdAppointments.keys()) + 1;
 
   const appointment: Appointment = {
     id,
@@ -250,12 +336,13 @@ export function createAppointmentMock(body: unknown): Appointment {
     createdAt: new Date().toISOString(),
   };
 
-  createdAppointments.set(id, appointment);
+  saveAppointment(appointment);
   return appointment;
 }
 
 export function getPaymentInfoMock(appointmentId: number): PaymentInfo {
-  const appt = createdAppointments.get(appointmentId) ?? MOCK_APPOINTMENT;
+  const appt = findDemoAppointment(appointmentId);
+  if (appt.status !== 'PENDING_PAYMENT') throw createMockApiError(409, 'NOT_PENDING_PAYMENT');
   return {
     amount: appt.price,
     bankName: 'Vietcombank',
@@ -266,10 +353,8 @@ export function getPaymentInfoMock(appointmentId: number): PaymentInfo {
 }
 
 export function payAppointmentMock(appointmentId: number, body: unknown): Appointment {
-  const existing = createdAppointments.get(appointmentId) ?? {
-    ...MOCK_APPOINTMENT,
-    id: appointmentId,
-  };
+  const existing = findDemoAppointment(appointmentId);
+  if (existing.status !== 'PENDING_PAYMENT') throw createMockApiError(409, 'NOT_PENDING_PAYMENT');
   const method: PaymentMethod =
     typeof body === 'object' &&
     body !== null &&
@@ -282,7 +367,19 @@ export function payAppointmentMock(appointmentId: number, body: unknown): Appoin
     ...existing,
     status: 'PAID',
     visitStatus: 'WAITING',
-    ticketNumber: existing.ticketNumber ?? 4,
+    ticketNumber:
+      existing.ticketNumber ??
+      Math.max(
+        0,
+        ...[...createdAppointments.values()]
+          .filter(
+            (item) =>
+              item.doctor.id === existing.doctor.id &&
+              item.date === existing.date &&
+              item.timeSlot === existing.timeSlot,
+          )
+          .map((item) => item.ticketNumber ?? 0),
+      ) + 1,
     invoiceNumber: existing.invoiceNumber ?? `HD-${year}-${String(appointmentId).padStart(6, '0')}`,
     payment: {
       method,
@@ -291,7 +388,7 @@ export function payAppointmentMock(appointmentId: number, body: unknown): Appoin
       refundedAt: null,
     },
   };
-  createdAppointments.set(appointmentId, paid);
+  saveAppointment(paid);
   return paid;
 }
 
