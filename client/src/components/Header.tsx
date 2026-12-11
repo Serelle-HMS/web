@@ -116,8 +116,14 @@ export function Header({
             <>
               <NavLink to="/chuyen-khoa">Chuyên khoa</NavLink>
               <Link
-                to="/#doi-ngu-bac-si"
-                aria-current={section?.id === 'doi-ngu-bac-si' ? 'location' : undefined}
+                to="/doi-ngu-bac-si"
+                aria-current={
+                  pathname === '/doi-ngu-bac-si'
+                    ? 'page'
+                    : section?.id === 'doi-ngu-bac-si'
+                      ? 'location'
+                      : undefined
+                }
               >
                 Bác sĩ
               </Link>

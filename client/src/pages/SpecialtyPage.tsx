@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, FileText, NotebookPen, Pill } from 'lucide-react';
+import { ClipboardList, FileText, NotebookPen, Pill } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MOCK_SPECIALTIES } from '../api/mocks/specialties.mock';
@@ -16,7 +16,7 @@ const tabs = [
   { id: 'notes', label: 'Lưu ý' },
 ] as const;
 
-function SpecialtyTabs({ specialty, bookingHref }: { specialty: Specialty; bookingHref: string }) {
+function SpecialtyTabs({ specialty }: { specialty: Specialty }) {
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const doctors = SPECIALTY_DOCTOR_PROFILES[specialty.id] ?? [];
@@ -104,14 +104,6 @@ function SpecialtyTabs({ specialty, bookingHref }: { specialty: Specialty; booki
               <li key={doctor.slug}>
                 <div className="specialty-detail__portrait">
                   <img src={`/images/doctors/${doctor.image}.webp`} alt="" loading="lazy" />
-                  <Link
-                    className="specialty-detail__booking"
-                    to={bookingHref}
-                    aria-label={`Đặt lịch hẹn chuyên khoa ${specialty.name} tại SERELLE`}
-                  >
-                    <CalendarDays size={16} aria-hidden="true" />
-                    Đặt lịch hẹn
-                  </Link>
                 </div>
                 <h3>
                   <a href={`https://tamanhhospital.vn/chuyen-gia/${doctor.slug}/`}>{doctor.name}</a>
@@ -197,9 +189,7 @@ export function SpecialtyPage() {
           </div>
           {specialty && <OrganDisplay key={specialty.id} organ={SPECIALTY_ORGANS[specialty.id]} />}
         </div>
-        {specialty && (
-          <SpecialtyTabs key={specialty.id} specialty={specialty} bookingHref={bookingHref} />
-        )}
+        {specialty && <SpecialtyTabs key={specialty.id} specialty={specialty} />}
       </div>
     </section>
   );

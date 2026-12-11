@@ -23,7 +23,8 @@ export function PublicOrPatientLayout({
   const { pathname } = useLocation();
   const isPatient = user?.role === 'PATIENT';
   // Trang chủ (P0) dùng chế độ Light của Figma; các trang còn lại dùng chế độ Sáng.
-  const warmChrome = pathname === '/' || /^\/chuyen-khoa(?:\/|$)/.test(pathname);
+  const warmChrome =
+    pathname === '/' || pathname === '/doi-ngu-bac-si' || /^\/chuyen-khoa(?:\/|$)/.test(pathname);
   const colorMode = warmChrome ? 'light' : undefined;
 
   const { data: unreadData } = useQuery<UnreadCountResponse | null>({

@@ -1,0 +1,135 @@
+.auth-layout {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.auth-layout__header {
+  display: flex;
+  align-items: center;
+  width: min(100%, 1440px);
+  min-height: 64px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
+
+.auth-layout__main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 28px 20px clamp(36px, 7vh, 72px);
+}
+
+.auth-form {
+  width: min(100%, 380px);
+}
+
+.auth-form h1 {
+  margin-bottom: 24px;
+  font-size: clamp(27px, 5.5vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  text-align: center;
+}
+
+.auth-form__fields {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-form input {
+  min-height: 48px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  font-size: 16px;
+}
+
+.auth-form input:hover,
+.auth-form input:focus {
+  border-color: var(--color-line-strong);
+}
+
+.auth-form input[aria-invalid='true'] {
+  border-color: var(--color-danger-text);
+}
+
+.auth-form__forgot {
+  justify-self: end;
+  margin-top: -6px;
+  font-size: 14px;
+}
+
+.auth-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 999px;
+  background: #171717;
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 180ms ease-out;
+}
+
+.auth-form__submit:hover:not(:disabled) {
+  background: #333;
+}
+
+.auth-form__submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-layout :is(a, button, input):focus-visible {
+  outline: 2px solid var(--color-ink-secondary);
+  outline-offset: 3px;
+}
+
+.auth-form__footer,
+.auth-form__description {
+  margin-top: 18px;
+  text-align: center;
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.auth-form__description {
+  margin-top: -10px;
+  margin-bottom: 22px;
+}
+
+.auth-form__footer a,
+.auth-form__forgot {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-form__footer a:hover,
+.auth-form__forgot:hover {
+  color: var(--color-ink-secondary);
+}
+
+.auth-form__error {
+  border-radius: 10px;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form input,
+  .auth-form__submit {
+    transition: none;
+  }
+}

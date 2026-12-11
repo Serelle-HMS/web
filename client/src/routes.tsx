@@ -3,9 +3,12 @@ import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { BookingGuidePage } from './pages/BookingGuidePage';
+import { DoctorDirectoryPage } from './pages/DoctorDirectoryPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SpecialtyDirectoryPage } from './pages/SpecialtyDirectoryPage';
 import { SpecialtyPage } from './pages/SpecialtyPage';
 
@@ -34,6 +37,15 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: true,
     layout: 'public-full',
     element: <HomePage />,
+  },
+  {
+    code: 'P0-doctors',
+    ticket: 'SE-74',
+    path: '/doi-ngu-bac-si',
+    title: 'Đội ngũ bác sĩ',
+    isPublic: true,
+    layout: 'public-full',
+    element: <DoctorDirectoryPage />,
   },
   {
     code: 'P0-specialties',
@@ -78,7 +90,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Đăng ký tài khoản',
     isPublic: true,
     layout: 'auth',
-    element: <PlaceholderPage code="P1a" title="Đăng ký tài khoản" />,
+    element: <RegisterPage />,
   },
   {
     code: 'P1b',
@@ -87,7 +99,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Quên mật khẩu',
     isPublic: true,
     layout: 'auth',
-    element: <PlaceholderPage code="P1b" title="Quên mật khẩu" />,
+    element: <ResetPasswordPage />,
   },
   {
     code: 'P18',

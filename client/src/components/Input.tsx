@@ -13,6 +13,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 ) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const messageId = error || helperText ? `${inputId}-message` : undefined;
+  const describedBy = [props['aria-describedby'], messageId].filter(Boolean).join(' ');
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -39,6 +41,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             className,
           ].join(' ')}
           {...props}
+          aria-describedby={describedBy || undefined}
         />
         {trailingIcon && (
           <div className="absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center text-ink-secondary">
@@ -47,9 +50,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
       </div>
       {error ? (
-        <p className="text-caption-12 text-danger-text">{error}</p>
+        <p id={messageId} className="text-caption-12 text-danger-text">
+          {error}
+        </p>
       ) : helperText ? (
-        <p className="text-caption-12 text-ink-secondary">{helperText}</p>
+        <p id={messageId} className="text-caption-12 text-ink-secondary">
+          {helperText}
+        </p>
       ) : null}
     </div>
   );

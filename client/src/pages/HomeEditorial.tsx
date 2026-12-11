@@ -30,9 +30,9 @@ export function HomeEditorial() {
           <p className="editorial-description">
             Hồ sơ bác sĩ tham khảo từ Bệnh viện Đa khoa Tâm Anh.
           </p>
-          <a className="editorial-link" href="https://tamanhhospital.vn/chuyen-gia/">
+          <Link className="editorial-link" to="/doi-ngu-bac-si">
             Xem tất cả bác sĩ
-          </a>
+          </Link>
         </div>
         <ul className="team-roster">
           {doctors.map(({ name, specialty, portrait }) => (
