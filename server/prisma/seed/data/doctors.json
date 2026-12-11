@@ -7,9 +7,9 @@
     "avatarUrl": "/images/doctors/bs-nguyen-van-an.jpg",
     "room": "Phòng 101",
     "floor": "Tầng 1",
-    "experience": "[Mẫu] Hơn 12 năm kinh nghiệm khám và điều trị bệnh lý tiêu hóa, gan mật.",
-    "scopeText": "[Mẫu] Chuyên sâu bệnh lý dạ dày tá tràng, trào ngược thực quản, hội chứng ruột kích thích và theo dõi viêm gan mạn tính.",
-    "tags": ["[Mẫu] Dạ dày - tá tràng", "[Mẫu] Trào ngược thực quản", "[Mẫu] Gan mật"]
+    "experience": "Hơn 12 năm kinh nghiệm khám và điều trị bệnh lý tiêu hóa, gan mật.",
+    "scopeText": "Chuyên sâu bệnh lý dạ dày tá tràng, trào ngược thực quản, hội chứng ruột kích thích và theo dõi viêm gan mạn tính.",
+    "tags": ["Dạ dày - tá tràng", "Trào ngược thực quản", "Gan mật"]
   },
   {
     "email": "bs.tieuhoa2@serelle.test",
@@ -19,9 +19,9 @@
     "avatarUrl": "/images/doctors/bs-tran-thi-binh.jpg",
     "room": "Phòng 102",
     "floor": "Tầng 1",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 9 năm kinh nghiệm nội khoa tiêu hóa và nội soi chẩn đoán.",
+    "scopeText": "Điều trị viêm đại tràng, rối loạn tiêu hóa kéo dài và tầm soát polyp tiêu hóa.",
+    "tags": ["Đại tràng", "Rối loạn tiêu hóa", "Tầm soát HP"]
   },
   {
     "email": "bs.noitiet1@serelle.test",
@@ -31,9 +31,9 @@
     "avatarUrl": "/images/doctors/bs-le-hoang-cuong.jpg",
     "room": "Phòng 103",
     "floor": "Tầng 1",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 11 năm kinh nghiệm quản lý đái tháo đường và tuyến giáp.",
+    "scopeText": "Theo dõi đường huyết, rối loạn lipid máu và bệnh lý tuyến giáp mạn tính.",
+    "tags": ["Đái tháo đường", "Tuyến giáp", "Chuyển hóa"]
   },
   {
     "email": "bs.noitiet2@serelle.test",
@@ -43,9 +43,9 @@
     "avatarUrl": null,
     "room": "Phòng 104",
     "floor": "Tầng 1",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 8 năm kinh nghiệm chuyên khoa Nội tiết - Chuyển hóa.",
+    "scopeText": "Tư vấn dinh dưỡng cho người bệnh đái tháo đường và suy giáp.",
+    "tags": ["Tuyến giáp", "Rối loạn mỡ máu"]
   },
   {
     "email": "bs.dalieu1@serelle.test",
@@ -55,9 +55,9 @@
     "avatarUrl": "/images/doctors/bs-hoang-minh-duc.jpg",
     "room": "Phòng 105",
     "floor": "Tầng 1",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 10 năm kinh nghiệm điều trị da liễu lâm sàng.",
+    "scopeText": "Điều trị viêm da cơ địa, mề đay mạn tính, nấm da và mụn trứng cá.",
+    "tags": ["Viêm da cơ địa", "Mề đay", "Mụn trứng cá"]
   },
   {
     "email": "bs.dalieu2@serelle.test",
@@ -67,9 +67,9 @@
     "avatarUrl": null,
     "room": "Phòng 106",
     "floor": "Tầng 1",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 7 năm kinh nghiệm khám bệnh lý da, tóc và móng.",
+    "scopeText": "Chẩn đoán dị ứng tiếp xúc, vảy nến và chăm sóc phục hồi hàng rào da.",
+    "tags": ["Dị ứng da", "Tóc - móng"]
   },
   {
     "email": "bs.taimuihong1@serelle.test",
@@ -79,9 +79,9 @@
     "avatarUrl": null,
     "room": "Phòng 201",
     "floor": "Tầng 2",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 10 năm kinh nghiệm khám Tai mũi họng người lớn và trẻ em.",
+    "scopeText": "Điều trị viêm mũi xoang, viêm tai giữa, viêm amidan và rối loạn giọng nói.",
+    "tags": ["Viêm xoang", "Viêm tai giữa", "Amidan"]
   },
   {
     "email": "bs.taimuihong2@serelle.test",
@@ -91,9 +91,9 @@
     "avatarUrl": null,
     "room": "Phòng 202",
     "floor": "Tầng 2",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 8 năm kinh nghiệm nội soi Tai mũi họng.",
+    "scopeText": "Khám viêm mũi dị ứng, ù tai và viêm họng hạt kéo dài.",
+    "tags": ["Viêm mũi dị ứng", "Ù tai"]
   },
   {
     "email": "bs.mat1@serelle.test",
@@ -103,9 +103,9 @@
     "avatarUrl": null,
     "room": "Phòng 203",
     "floor": "Tầng 2",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 12 năm kinh nghiệm nhãn khoa tổng quát.",
+    "scopeText": "Đo khúc xạ, điều trị khô mắt, viêm kết mạc và tầm soát tăng nhãn áp.",
+    "tags": ["Khúc xạ", "Khô mắt", "Tăng nhãn áp"]
   },
   {
     "email": "bs.mat2@serelle.test",
@@ -115,9 +115,9 @@
     "avatarUrl": null,
     "room": "Phòng 204",
     "floor": "Tầng 2",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 7 năm kinh nghiệm khám đáy mắt và bệnh lý giác mạc.",
+    "scopeText": "Theo dõi bệnh võng mạc đái tháo đường và viêm bờ mi.",
+    "tags": ["Đáy mắt", "Giác mạc"]
   },
   {
     "email": "bs.thankinh1@serelle.test",
@@ -127,9 +127,9 @@
     "avatarUrl": null,
     "room": "Phòng 205",
     "floor": "Tầng 2",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 14 năm kinh nghiệm nội thần kinh và rối loạn giấc ngủ.",
+    "scopeText": "Chẩn đoán đau đầu mạn tính, rối loạn tiền đình và đau dây thần kinh ngoại biên.",
+    "tags": ["Đau đầu", "Rối loạn giấc ngủ", "Tiền đình"]
   },
   {
     "email": "bs.thankinh2@serelle.test",
@@ -139,8 +139,8 @@
     "avatarUrl": null,
     "room": "Phòng 206",
     "floor": "Tầng 2",
-    "experience": "",
-    "scopeText": "",
-    "tags": []
+    "experience": "Hơn 9 năm kinh nghiệm nội thần kinh tổng quát.",
+    "scopeText": "Điều trị tê bì tay chân, đau cột sống cổ - thắt lưng và rối loạn lo âu nhẹ.",
+    "tags": ["Tê bì tay chân", "Thần kinh ngoại biên"]
   }
 ]
