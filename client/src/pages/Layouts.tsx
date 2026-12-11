@@ -23,7 +23,8 @@ export function PublicOrPatientLayout({
   const { pathname } = useLocation();
   const isPatient = user?.role === 'PATIENT';
   // Trang chủ (P0) dùng chế độ Light của Figma; các trang còn lại dùng chế độ Sáng.
-  const colorMode = pathname === '/' ? 'light' : undefined;
+  const warmChrome = pathname === '/' || /^\/chuyen-khoa(?:\/|$)/.test(pathname);
+  const colorMode = warmChrome ? 'light' : undefined;
 
   const { data: unreadData } = useQuery<UnreadCountResponse | null>({
     queryKey: ['notifications', 'unread-count'],
@@ -44,13 +45,13 @@ export function PublicOrPatientLayout({
 
   return (
     <div data-mode={colorMode} className="flex min-h-screen flex-col bg-canvas">
-      <Header unreadCount={unreadData?.count ?? 0} />
+      <Header unreadCount={unreadData?.count ?? 0} home={warmChrome} />
       <main
         className={fullBleed ? 'w-full flex-1' : 'mx-auto w-full max-w-[1200px] flex-1 px-6 py-10'}
       >
         <Outlet />
       </main>
-      {showFooter && <Footer />}
+      {showFooter && <Footer home={warmChrome} />}
     </div>
   );
 }
