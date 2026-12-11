@@ -1,12 +1,22 @@
 import { Bell, ChevronDown, LogOut, User } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Logo } from './Logo';
 
 const GUEST_LINKS = [
   { to: '/huong-dan-dat-lich', label: 'Hướng dẫn đặt lịch' },
   { to: '/bai-viet', label: 'Bài viết sức khỏe' },
+];
+
+const HOME_SECTIONS = [
+  { id: 'chuyen-khoa', label: 'Chuyên khoa' },
+  { id: 'doi-ngu-bac-si', label: 'Bác sĩ' },
+];
+
+const HOME_LINKS = [
+  { to: '/huong-dan-dat-lich', label: 'Hướng dẫn' },
+  { to: '/bai-viet', label: 'Góc sức khỏe' },
 ];
 
 const PATIENT_LINKS = [
@@ -27,9 +37,31 @@ function getInitials(name: string | null, email: string): string {
   return email.slice(0, 2).toUpperCase();
 }
 
-export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
+export function Header({
+  unreadCount = 0,
+  home = false,
+}: {
+  unreadCount?: number;
+  home?: boolean;
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname, hash, key } = useLocation();
+  const headerRef = useRef<HTMLElement>(null);
+  const publicNavigation =
+    home || pathname === '/huong-dan-dat-lich' || /^\/bai-viet(?:\/|$)/.test(pathname);
+  const section = pathname === '/' ? HOME_SECTIONS.find(({ id }) => hash === '#' + id) : undefined;
+
+  useLayoutEffect(() => {
+    if (!section) return;
+    const target = document.getElementById(section.id);
+    if (target) {
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + scrollY - (headerRef.current?.clientHeight ?? 0),
+      });
+    }
+  }, [section, key]);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -61,32 +93,78 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
   const navLinks = isPatient ? PATIENT_LINKS : GUEST_LINKS;
 
   return (
-    <header className="sticky top-0 z-30 h-20 bg-canvas">
-      <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10">
+    <header
+      ref={headerRef}
+      className={home ? 'home-v46-header sticky top-0 z-30' : 'sticky top-0 z-30 h-20 bg-canvas'}
+    >
+      <div
+        className={
+          publicNavigation
+            ? 'home-v46-header__inner'
+            : 'mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10'
+        }
+      >
         <Link to="/" className="flex w-fit items-center">
           <Logo tone="forest" />
         </Link>
 
-        <nav aria-label="Điều hướng chính" className="flex items-center gap-1.5">
-          {navLinks.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                [
-                  'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
-                  isActive
-                    ? 'border-[1.5px] border-ink'
-                    : 'border border-line hover:border-line-strong',
-                ].join(' ')
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+        <nav
+          aria-label="Điều hướng chính"
+          className={publicNavigation ? 'serelle-public-nav' : 'flex items-center gap-1.5'}
+        >
+          {publicNavigation && (
+            <>
+              <NavLink to="/chuyen-khoa">Chuyên khoa</NavLink>
+              <Link
+                to="/#doi-ngu-bac-si"
+                aria-current={section?.id === 'doi-ngu-bac-si' ? 'location' : undefined}
+              >
+                Bác sĩ
+              </Link>
+            </>
+          )}
+          {publicNavigation
+            ? HOME_LINKS.map(({ to, label }) => (
+                <NavLink key={to} to={to}>
+                  {label}
+                </NavLink>
+              ))
+            : navLinks.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    [
+                      'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
+                      isActive
+                        ? 'border-[1.5px] border-ink'
+                        : 'border border-line hover:border-line-strong',
+                    ].join(' ')
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
         </nav>
 
-        <div className="flex items-center justify-end gap-4">
+        <div
+          className={
+            publicNavigation ? 'serelle-public-actions' : 'flex items-center justify-end gap-4'
+          }
+        >
+          {publicNavigation &&
+            (user ? (
+              <NavLink
+                className="serelle-nav-link"
+                to={user.role === 'DOCTOR' ? '/bac-si/lich-hen' : '/lich-hen'}
+              >
+                Lịch hẹn
+              </NavLink>
+            ) : (
+              <Link className="serelle-nav-link serelle-nav-login" to="/dang-nhap">
+                Đăng nhập
+              </Link>
+            ))}
           {isPatient && user ? (
             <>
               <NavLink
@@ -159,20 +237,24 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
               </div>
             </>
           ) : (
-            <div className="flex items-center gap-3">
-              <Link
-                to="/dang-nhap"
-                className="inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50"
-              >
-                Đăng nhập
-              </Link>
-              <Link
-                to="/dang-nhap"
-                className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
-              >
-                Đặt lịch khám
-              </Link>
-            </div>
+            !publicNavigation && (
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/dang-nhap"
+                  className="inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50"
+                >
+                  Đăng nhập
+                </Link>
+                {!home && (
+                  <Link
+                    to="/dang-nhap"
+                    className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
+                  >
+                    Đặt lịch khám
+                  </Link>
+                )}
+              </div>
+            )
           )}
         </div>
       </div>

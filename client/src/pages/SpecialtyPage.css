@@ -1,0 +1,303 @@
+.specialty-detail {
+  --detail-ink: #201f1e;
+  --detail-line: #d5cfcb;
+  color: var(--detail-ink);
+  background: #f0ece9;
+  padding: 86px 0 clamp(44px, 5.6vw, 84px);
+}
+
+.specialty-detail__inner {
+  width: min(100% - 2 * clamp(20px, 5vw, 80px), 1440px);
+  margin-inline: auto;
+}
+
+.specialty-detail__breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.specialty-detail__breadcrumb a:hover {
+  text-decoration: underline;
+}
+.specialty-detail__breadcrumb [aria-current] {
+  font-weight: 600;
+}
+
+.specialty-detail__hero {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.specialty-detail__hero {
+  padding-block: clamp(16px, 2vw, 34px);
+}
+
+.specialty-detail__hero h1 {
+  outline: none;
+  font-size: clamp(42px, 4.8vw, 76px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.065em;
+}
+
+.specialty-detail__hero p:not(.specialty-detail__kicker) {
+  max-width: 43ch;
+  margin-top: 14px;
+  font-size: clamp(17px, 1.55vw, 25px);
+  line-height: 1.42;
+}
+
+.specialty-detail__kicker {
+  margin-bottom: 12px;
+}
+
+.specialty-detail__booking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 24px;
+  padding: 0 23px;
+  border-radius: 999px;
+  background: #171717;
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 220ms ease-out;
+}
+
+.specialty-detail__booking:hover {
+  background: #333;
+}
+
+.specialty-detail__hero .specimen {
+  width: min(100%, 350px);
+  max-width: none;
+  margin: auto;
+}
+
+.specialty-detail__tablist {
+  max-width: 1280px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.2vw, 18px);
+  margin-top: clamp(14px, 1.4vw, 24px);
+}
+
+.specialty-detail__tablist::before,
+.specialty-detail__tablist::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--detail-line);
+}
+
+.specialty-detail__tablist button {
+  min-height: 44px;
+  padding: 8px clamp(12px, 1.6vw, 24px);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 220ms ease-out;
+}
+
+.specialty-detail__tablist button:hover {
+  background: #f8f7f5;
+}
+.specialty-detail__tablist button[aria-selected='true'] {
+  background: #fff;
+}
+
+.specialty-detail__tablist button:focus-visible,
+.specialty-detail__booking:focus-visible,
+.specialty-detail__panel:focus-visible {
+  outline: 2px solid #45403c;
+  outline-offset: 3px;
+}
+
+.specialty-detail__panels {
+  margin: clamp(40px, 3.4vw, 48px) auto 0;
+  max-width: 1280px;
+  overflow-anchor: none;
+}
+
+.specialty-detail__panel {
+  min-width: 0;
+}
+
+.specialty-detail__panel-intro {
+  margin-bottom: clamp(16px, 2vw, 28px);
+}
+
+.specialty-detail__panel[hidden] {
+  display: none;
+}
+
+.specialty-detail__panel h2 {
+  font-size: clamp(30px, 2.5vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.specialty-detail__panel p {
+  margin-top: 10px;
+  color: #514c48;
+  line-height: 1.5;
+}
+
+.specialty-detail__grid,
+.specialty-detail__doctors {
+  display: grid;
+  gap: clamp(24px, 2vw, 32px);
+  align-items: start;
+}
+
+.specialty-detail__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.specialty-detail__info {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 20px;
+  padding: clamp(24px, 2.15vw, 32px);
+  border-radius: 16px;
+  background: #f8f6f4;
+}
+
+.specialty-detail__info > div {
+  padding-inline-start: 20px;
+  border-inline-start: 1px solid var(--detail-line);
+}
+
+.specialty-detail__panel h3 {
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.specialty-detail__conditions {
+  margin-top: 6px;
+  padding-inline-start: 1.2em;
+  list-style: disc;
+  line-height: 1.5;
+}
+
+.specialty-detail__conditions li + li {
+  margin-top: 4px;
+}
+
+.specialty-detail__info p,
+.specialty-detail__doctors p {
+  margin-top: 5px;
+}
+
+.specialty-detail__doctors {
+  grid-template-columns: repeat(4, minmax(0, 250px));
+}
+
+.specialty-detail__portrait {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f8f6f4;
+}
+
+.specialty-detail__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.specialty-detail__portrait .specialty-detail__booking {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 12px;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.specialty-detail__portrait .specialty-detail__booking:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+
+.specialty-detail__doctors h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+  .specialty-detail__doctors {
+    grid-template-columns: repeat(2, minmax(0, 250px));
+  }
+}
+
+@media (max-width: 720px) {
+  .specialty-detail {
+    padding-top: 24px;
+  }
+  .specialty-detail__hero,
+  .specialty-detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .specialty-detail__hero {
+    padding-block: 34px 10px;
+  }
+  .specialty-detail__hero .specimen {
+    width: min(72%, 300px);
+  }
+  .specialty-detail__tablist {
+    justify-content: space-between;
+  }
+  .specialty-detail__tablist::before,
+  .specialty-detail__tablist::after {
+    display: none;
+  }
+  .specialty-detail__tablist button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .specialty-detail__doctors {
+    gap: 24px 14px;
+  }
+
+  .specialty-detail__portrait .specialty-detail__booking {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+
+  .specialty-detail__info {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .specialty-detail__info > div {
+    padding-inline-start: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specialty-detail__tablist button,
+  .specialty-detail__booking {
+    transition: none;
+  }
+}
