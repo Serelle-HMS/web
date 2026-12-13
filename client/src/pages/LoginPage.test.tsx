@@ -32,7 +32,7 @@ describe('client/src/pages/LoginPage.tsx', () => {
     });
 
     const emailInput = screen.getByLabelText(/^Email/);
-    await user.type(emailInput, 'khong-hop-le');
+    await user.type(emailInput, 'benhnhan@serelle.test');
     await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 

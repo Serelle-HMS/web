@@ -42,7 +42,7 @@ export function Toast({ item, onClose }: { item: ToastItem; onClose: (id: number
   return (
     <div
       role="status"
-      className="flex w-[420px] items-start gap-3 rounded-lg border border-line bg-surface p-4 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]"
+      className="flex w-[420px] max-w-[calc(100vw-3rem)] items-start gap-3 rounded-lg border border-line bg-surface p-4 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]"
     >
       <div
         className={[
