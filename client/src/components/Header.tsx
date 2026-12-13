@@ -27,7 +27,13 @@ function getInitials(name: string | null, email: string): string {
   return email.slice(0, 2).toUpperCase();
 }
 
-export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
+export function Header({
+  unreadCount = 0,
+  home = false,
+}: {
+  unreadCount?: number;
+  home?: boolean;
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,13 +67,32 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
   const navLinks = isPatient ? PATIENT_LINKS : GUEST_LINKS;
 
   return (
-    <header className="sticky top-0 z-30 h-20 bg-canvas">
-      <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10">
+    <header
+      className={
+        home
+          ? 'sticky top-0 z-30 bg-canvas/70 backdrop-blur-md md:-mb-20'
+          : 'sticky top-0 z-30 bg-canvas'
+      }
+    >
+      <div
+        className={
+          home
+            ? 'mx-auto flex min-h-20 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 md:px-10'
+            : 'mx-auto grid min-h-20 max-w-[1440px] grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-2 xl:grid-cols-[1fr_auto_1fr] xl:px-10'
+        }
+      >
         <Link to="/" className="flex w-fit items-center">
           <Logo tone="forest" />
         </Link>
 
-        <nav aria-label="Điều hướng chính" className="flex items-center gap-1.5">
+        <nav
+          aria-label="Điều hướng chính"
+          className={
+            home
+              ? 'order-last flex w-full flex-wrap items-center gap-1.5 md:order-none md:ml-auto md:w-auto'
+              : 'order-last col-span-full flex flex-wrap items-center gap-1.5 xl:order-none xl:col-span-1'
+          }
+        >
           {navLinks.map((item) => (
             <NavLink
               key={item.to}
@@ -86,7 +111,13 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
           ))}
         </nav>
 
-        <div className="flex items-center justify-end gap-4">
+        <div
+          className={
+            home
+              ? 'ml-auto flex items-center justify-end gap-2 md:ml-0'
+              : 'ml-auto flex items-center justify-end gap-2'
+          }
+        >
           {isPatient && user ? (
             <>
               <NavLink
@@ -162,16 +193,22 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
             <div className="flex items-center gap-3">
               <Link
                 to="/dang-nhap"
-                className="inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50"
+                className={
+                  home
+                    ? 'inline-flex h-9 items-center justify-center rounded-full bg-surface px-4 text-overline-12 text-ink hover:bg-mist'
+                    : 'inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50'
+                }
               >
                 Đăng nhập
               </Link>
-              <Link
-                to="/dang-nhap"
-                className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
-              >
-                Đặt lịch khám
-              </Link>
+              {!home && (
+                <Link
+                  to="/dang-nhap"
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
+                >
+                  Đặt lịch khám
+                </Link>
+              )}
             </div>
           )}
         </div>

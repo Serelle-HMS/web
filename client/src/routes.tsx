@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
+import { BookingGuidePage } from './pages/BookingGuidePage';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
@@ -29,7 +31,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Trang chủ',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P0" title="Trang chủ" />,
+    element: <HomePage />,
   },
   {
     code: 'P0b',
@@ -38,7 +40,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Hướng dẫn đặt lịch',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P0b" title="Hướng dẫn đặt lịch" />,
+    element: <BookingGuidePage />,
   },
   {
     code: 'P1',

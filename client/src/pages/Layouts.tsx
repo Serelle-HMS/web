@@ -44,7 +44,7 @@ export function PublicOrPatientLayout({
 
   return (
     <div data-mode={colorMode} className="flex min-h-screen flex-col bg-canvas">
-      <Header unreadCount={unreadData?.count ?? 0} />
+      <Header unreadCount={unreadData?.count ?? 0} home={pathname === '/'} />
       <main
         className={fullBleed ? 'w-full flex-1' : 'mx-auto w-full max-w-[1200px] flex-1 px-6 py-10'}
       >
