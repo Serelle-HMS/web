@@ -3,12 +3,14 @@ import { formatVND } from '../lib/time';
 
 export interface BookingSummaryProps {
   title?: string;
+  compact?: boolean;
   specialtyName?: string | null;
   doctorName?: string | null;
   dateLabel?: string | null;
   timeSlotLabel?: string | null;
   room?: string | null;
   hasInsurance?: boolean | null;
+  insurancePending?: boolean;
   statusLabel?: string | null;
   price?: number | null;
   priceLabel?: string;
@@ -38,12 +40,14 @@ function SummaryRow({
 
 export function BookingSummary({
   title = 'Lịch khám của bạn',
+  compact = false,
   specialtyName,
   doctorName,
   dateLabel,
   timeSlotLabel,
   room,
   hasInsurance,
+  insurancePending = false,
   statusLabel,
   price,
   priceLabel = 'Giá khám',
@@ -51,7 +55,13 @@ export function BookingSummary({
   className = '',
 }: BookingSummaryProps) {
   const insuranceLabel =
-    hasInsurance === true ? 'Có thẻ BHYT' : hasInsurance === false ? 'Không có thẻ BHYT' : null;
+    hasInsurance === true
+      ? 'Có thẻ BHYT'
+      : hasInsurance === false
+        ? 'Không có thẻ BHYT'
+        : insurancePending
+          ? 'Chọn ở bước 3'
+          : null;
 
   return (
     <aside
@@ -67,11 +77,17 @@ export function BookingSummary({
 
       <div className="flex flex-col gap-3">
         <SummaryRow label="Chuyên khoa" value={specialtyName} />
-        <SummaryRow label="Bác sĩ" value={doctorName} />
-        <SummaryRow label="Ngày khám" value={dateLabel} />
-        <SummaryRow label="Khung giờ" value={timeSlotLabel} />
-        <SummaryRow label="Phòng khám" value={room} />
-        {hasInsurance !== undefined && <SummaryRow label="Bảo hiểm y tế" value={insuranceLabel} />}
+        {!compact && (
+          <>
+            <SummaryRow label="Bác sĩ" value={doctorName} />
+            <SummaryRow label="Ngày khám" value={dateLabel} />
+            <SummaryRow label="Khung giờ" value={timeSlotLabel} />
+            <SummaryRow label="Phòng khám" value={room} />
+            {(hasInsurance !== undefined || insurancePending) && (
+              <SummaryRow label="Bảo hiểm y tế" value={insuranceLabel} />
+            )}
+          </>
+        )}
         {statusLabel && (
           <SummaryRow
             label="Trạng thái"

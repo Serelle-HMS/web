@@ -10,9 +10,10 @@ const BOOKING_STEPS = [
 export interface StepperProps {
   currentStep: 1 | 2 | 3 | 4;
   className?: string;
+  scheduleLabel?: string;
 }
 
-export function Stepper({ currentStep, className = '' }: StepperProps) {
+export function Stepper({ currentStep, className = '', scheduleLabel }: StepperProps) {
   return (
     <ol className={['flex h-10 w-full items-center gap-3', className].join(' ')}>
       {BOOKING_STEPS.map(({ step, label }, index) => {
@@ -49,7 +50,7 @@ export function Stepper({ currentStep, className = '' }: StepperProps) {
                       : 'text-body-14 text-ink-secondary',
                 ].join(' ')}
               >
-                {label}
+                {step === 2 ? (scheduleLabel ?? label) : label}
               </span>
             </div>
             {index < BOOKING_STEPS.length - 1 && (
