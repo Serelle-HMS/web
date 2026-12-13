@@ -92,11 +92,11 @@ export function DoctorLayout() {
     : undefined;
 
   return (
-    <div className="flex min-h-screen bg-canvas">
+    <div className="flex min-h-screen flex-col bg-canvas lg:flex-row">
       <DoctorSidebar todayCount={doctorMe?.todayCount} specialtyName={specialtySummary} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-line bg-canvas px-10">
-          <form onSubmit={handleSearch} className="w-[360px]">
+        <header className="flex min-h-[72px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-canvas px-4 py-2 sm:px-10">
+          <form onSubmit={handleSearch} className="w-full max-w-[360px]">
             <label className="flex h-10 w-full items-center gap-2.5 rounded-md border border-line bg-surface px-3.5 transition-colors focus-within:border-forest">
               <Search size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
               <input
@@ -111,7 +111,7 @@ export function DoctorLayout() {
           </form>
           <p className="text-body-14-medium text-ink-secondary">{todayLabel}</p>
         </header>
-        <main className="flex-1 px-10 py-8">
+        <main className="flex-1 px-4 py-8 sm:px-10">
           <Outlet />
         </main>
       </div>

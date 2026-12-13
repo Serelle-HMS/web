@@ -47,7 +47,7 @@ export function DoctorSidebar({ todayCount, specialtyName }: DoctorSidebarProps)
   };
 
   return (
-    <aside className="flex min-h-screen w-[264px] shrink-0 flex-col justify-between bg-forest px-4 py-6 text-ink-on-brand">
+    <aside className="flex shrink-0 flex-col justify-between gap-6 bg-forest px-4 py-6 text-ink-on-brand lg:min-h-screen lg:w-[264px]">
       <div className="flex flex-col gap-6">
         <div className="px-3">
           <Logo tone="ivory" />
