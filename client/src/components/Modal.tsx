@@ -5,6 +5,7 @@ export interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  hideTitle?: boolean;
   children: ReactNode;
   actions?: ReactNode;
   maxWidthClass?: string;
@@ -14,6 +15,7 @@ export function Modal({
   open,
   onClose,
   title,
+  hideTitle = false,
   children,
   actions,
   maxWidthClass = 'max-w-[520px]',
@@ -40,17 +42,17 @@ export function Modal({
       <div
         onClick={(e) => e.stopPropagation()}
         className={[
-          'flex w-full flex-col gap-5 rounded-xl border border-line bg-surface p-8 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]',
+          'flex max-h-[calc(100dvh-3rem)] w-full flex-col gap-5 overflow-y-auto rounded-xl border border-line bg-surface p-5 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)] sm:p-8',
           maxWidthClass,
         ].join(' ')}
       >
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-heading-24 text-forest">{title}</h2>
+          <h2 className={hideTitle ? 'sr-only' : 'text-heading-24 text-forest'}>{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thoại"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-sage cursor-pointer"
+            className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-sage cursor-pointer"
           >
             <X size={20} strokeWidth={1.75} />
           </button>

@@ -4,6 +4,7 @@ import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { TicketPage } from './pages/TicketPage';
 
 export type RouteLayoutKind = 'public-full' | 'auth' | 'patient' | 'doctor';
 
@@ -146,7 +147,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P9" title="Phiếu khám điện tử" />,
+    element: <TicketPage />,
   },
   {
     code: 'P10/P11',

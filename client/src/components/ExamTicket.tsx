@@ -51,11 +51,14 @@ export function ExamTicket({
 }: ExamTicketProps) {
   return (
     <section
-      className={['flex overflow-hidden rounded-lg border border-line bg-surface', className]
+      className={[
+        'flex flex-col overflow-hidden rounded-lg border border-line bg-surface sm:flex-row',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="flex w-[184px] shrink-0 flex-col items-center justify-center gap-2 bg-[#e6eaff] px-4 py-7 text-center text-ink">
+      <div className="flex shrink-0 flex-col items-center justify-center gap-2 bg-[#e6eaff] px-4 py-7 text-center text-ink sm:w-[184px]">
         <span className="text-body-14-semibold">Số thứ tự</span>
         <span className="text-[96px] leading-[96px] font-medium tracking-[-0.01em] tabular-nums">
           {queueNumber}
@@ -63,7 +66,10 @@ export function ExamTicket({
         <span className="text-body-14-semibold">{room}</span>
       </div>
 
-      <div aria-hidden="true" className="w-0 shrink-0 border-l border-dashed border-line-strong" />
+      <div
+        aria-hidden="true"
+        className="shrink-0 border-t border-dashed border-line-strong sm:w-0 sm:border-t-0 sm:border-l"
+      />
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -80,7 +86,7 @@ export function ExamTicket({
 
         <div className="h-px w-full bg-line" />
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 break-words sm:gap-x-6">
           <TicketField label="Chuyên khoa" value={specialtyName} />
           <TicketField label="Bác sĩ" value={doctorName} />
           <TicketField label="Ngày khám" value={dateLabel} />
