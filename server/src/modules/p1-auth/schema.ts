@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PASSWORD_MIN_LENGTH } from '../../config/rules.js';
 
 const emailSchema = z
   .string('Vui lòng nhập email.')
@@ -8,7 +9,7 @@ const emailSchema = z
 
 const passwordSchema = z
   .string('Vui lòng nhập mật khẩu.')
-  .min(6, 'Mật khẩu phải có ít nhất 6 ký tự.');
+  .min(PASSWORD_MIN_LENGTH, `Mật khẩu phải có ít nhất ${PASSWORD_MIN_LENGTH} ký tự.`);
 
 export const registerSchema = z.object({
   email: emailSchema,
@@ -24,7 +25,7 @@ export const resetPasswordSchema = z.object({
   email: emailSchema,
   newPassword: z
     .string('Vui lòng nhập mật khẩu mới.')
-    .min(6, 'Mật khẩu mới phải có ít nhất 6 ký tự.'),
+    .min(PASSWORD_MIN_LENGTH, `Mật khẩu mới phải có ít nhất ${PASSWORD_MIN_LENGTH} ký tự.`),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
