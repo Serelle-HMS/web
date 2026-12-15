@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 
 const BOOKING_STEPS = [
   { step: 1, label: 'Chuyên khoa' },
-  { step: 2, label: 'Bác sĩ và giờ khám' },
+  { step: 2, label: 'Lịch khám' },
   { step: 3, label: 'Xác nhận' },
   { step: 4, label: 'Thanh toán' },
 ] as const;
@@ -10,10 +10,9 @@ const BOOKING_STEPS = [
 export interface StepperProps {
   currentStep: 1 | 2 | 3 | 4;
   className?: string;
-  scheduleLabel?: string;
 }
 
-export function Stepper({ currentStep, className = '', scheduleLabel }: StepperProps) {
+export function Stepper({ currentStep, className = '' }: StepperProps) {
   return (
     <ol className={['flex h-10 w-full items-center gap-3', className].join(' ')}>
       {BOOKING_STEPS.map(({ step, label }, index) => {
@@ -50,7 +49,7 @@ export function Stepper({ currentStep, className = '', scheduleLabel }: StepperP
                       : 'text-body-14 text-ink-secondary',
                 ].join(' ')}
               >
-                {step === 2 ? (scheduleLabel ?? label) : label}
+                {label}
               </span>
             </div>
             {index < BOOKING_STEPS.length - 1 && (

@@ -1,16 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/client';
 import type { Specialty } from '../api/types';
 import { BookingSummary, Button, EmptyState, Modal, Stepper } from '../components';
+import { useAuth } from '../contexts/AuthContext';
 import { formatVND } from '../lib/time';
+import { useBookingProfileRedirect } from './useBookingProfileRedirect';
 
 export function BookingSpecialtyPage() {
   const [params, setParams] = useSearchParams();
   const [details, setDetails] = useState<Specialty>();
   const detailsTrigger = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const { user } = useAuth();
+  const needsProfile = user?.hasProfile === false;
+  useBookingProfileRedirect(needsProfile, pathname + search);
   const specialties = useQuery({
     queryKey: ['specialties'],
     queryFn: async ({ signal }) => {
@@ -18,6 +24,7 @@ export function BookingSpecialtyPage() {
       if (!Array.isArray(response)) throw new Error('Invalid specialty list');
       return response;
     },
+    enabled: !needsProfile,
     retry: false,
   });
   const list = specialties.data ?? [];
@@ -32,11 +39,12 @@ export function BookingSpecialtyPage() {
     detailsTrigger.current?.focus();
   }
 
+  if (needsProfile) return null;
+
   return (
     <section aria-labelledby="booking-specialty-title" className="min-[1250px]:-mx-6">
-      <Stepper currentStep={1} scheduleLabel="Lịch khám" className="hidden sm:flex" />
-      <p className="text-body-14-medium sm:hidden">Bước 1/4 · Chuyên khoa</p>
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:mt-12">
+      <Stepper currentStep={1} />
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)_360px] items-start gap-8">
         <div>
           <h1 id="booking-specialty-title" className="text-heading-32 text-forest">
             Bạn muốn khám chuyên khoa nào?
@@ -74,7 +82,7 @@ export function BookingSpecialtyPage() {
             />
           ) : (
             <>
-              <fieldset className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              <fieldset className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6">
                 <legend className="sr-only">Chuyên khoa khám</legend>
                 {list.map((specialty) => {
                   const { id, name, shortDescription, price } = specialty;
