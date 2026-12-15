@@ -46,7 +46,7 @@ export function BookingGuidePage() {
   const bookingPath = user?.role === 'PATIENT' ? '/dat-lich/chuyen-khoa' : '/dang-nhap';
 
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-6 py-12 md:px-12 xl:px-[120px] xl:py-16">
+    <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-[120px] py-16">
       <div className="flex flex-col gap-3">
         <h1 className="text-heading-40">Đặt lịch khám trong 4 bước</h1>
         <p className="text-ink-secondary">
@@ -55,11 +55,8 @@ export function BookingGuidePage() {
       </div>
       <ol className="divide-y divide-line" role="list">
         {steps.map(({ title, description }, index) => (
-          <li
-            key={title}
-            className="grid grid-cols-[3rem_1fr] gap-4 py-6 sm:grid-cols-[88px_1fr] sm:gap-12 sm:py-8"
-          >
-            <span aria-hidden="true" className="text-heading-32 sm:text-[48px] sm:leading-[56px]">
+          <li key={title} className="grid grid-cols-[88px_1fr] gap-12 py-8">
+            <span aria-hidden="true" className="text-[48px] leading-[56px]">
               {String(index + 1).padStart(2, '0')}
             </span>
             <div className="flex max-w-[680px] flex-col gap-2">
@@ -70,13 +67,13 @@ export function BookingGuidePage() {
         ))}
       </ol>
       <section
-        className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-6 sm:p-8"
+        className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-8"
         aria-labelledby="guide-notes"
       >
         <h2 id="guide-notes" className="text-heading-20">
           Lưu ý nhanh
         </h2>
-        <dl className="grid gap-8 md:grid-cols-3">
+        <dl className="grid grid-cols-3 gap-8">
           {notes.map(({ title, description }) => (
             <div key={title} className="flex flex-col gap-1.5">
               <dt className="text-title-16">{title}</dt>

@@ -17,6 +17,9 @@ const PATIENT_LINKS = [
   { to: '/huong-dan-dat-lich', label: 'Hướng dẫn' },
 ];
 
+const HOME_PILL =
+  'inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface/75 text-overline-12 text-ink backdrop-blur-md hover:bg-surface';
+
 function getInitials(name: string | null, email: string): string {
   if (name && name.trim()) {
     const parts = name.trim().split(/\s+/);
@@ -64,21 +67,15 @@ export function Header({
   };
 
   const isPatient = user?.role === 'PATIENT';
-  const navLinks = isPatient ? PATIENT_LINKS : GUEST_LINKS;
+  const navLinks = isPatient ? (home ? PATIENT_LINKS.slice(0, 4) : PATIENT_LINKS) : GUEST_LINKS;
 
   return (
-    <header
-      className={
-        home
-          ? 'sticky top-0 z-30 bg-canvas/70 backdrop-blur-md md:-mb-20'
-          : 'sticky top-0 z-30 bg-canvas'
-      }
-    >
+    <header className={`sticky top-0 z-30 h-20 ${home ? '-mb-20' : 'bg-canvas'}`}>
       <div
         className={
           home
-            ? 'mx-auto flex min-h-20 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 md:px-10'
-            : 'mx-auto grid min-h-20 max-w-[1440px] grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-2 xl:grid-cols-[1fr_auto_1fr] xl:px-10'
+            ? 'mx-auto flex h-full max-w-[1440px] items-center gap-1.5 px-10'
+            : 'mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10'
         }
       >
         <Link to="/" className="flex w-fit items-center">
@@ -87,37 +84,29 @@ export function Header({
 
         <nav
           aria-label="Điều hướng chính"
-          className={
-            home
-              ? 'order-last flex w-full flex-wrap items-center gap-1.5 md:order-none md:ml-auto md:w-auto'
-              : 'order-last col-span-full flex flex-wrap items-center gap-1.5 xl:order-none xl:col-span-1'
-          }
+          className={`flex items-center gap-1.5 ${home ? 'ml-auto' : ''}`}
         >
           {navLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                [
-                  'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
-                  isActive
-                    ? 'border-[1.5px] border-ink'
-                    : 'border border-line hover:border-line-strong',
-                ].join(' ')
+                home
+                  ? `${HOME_PILL} px-4`
+                  : [
+                      'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
+                      isActive
+                        ? 'border-[1.5px] border-ink'
+                        : 'border border-line hover:border-line-strong',
+                    ].join(' ')
               }
             >
-              {item.label}
+              {home && isPatient && item.to === '/bai-viet' ? 'Bài viết' : item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div
-          className={
-            home
-              ? 'ml-auto flex items-center justify-end gap-2 md:ml-0'
-              : 'ml-auto flex items-center justify-end gap-2'
-          }
-        >
+        <div className={`flex items-center justify-end ${home ? 'gap-1.5' : 'gap-4'}`}>
           {isPatient && user ? (
             <>
               <NavLink
@@ -150,14 +139,26 @@ export function Header({
                   onClick={() => setMenuOpen((prev) => !prev)}
                   aria-label="Menu tài khoản"
                   aria-expanded={menuOpen}
-                  className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-sage-50 cursor-pointer"
+                  className={
+                    home
+                      ? `${HOME_PILL} gap-2 px-2 cursor-pointer`
+                      : 'flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-sage-50 cursor-pointer'
+                  }
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-ink">
+                  <span
+                    className={
+                      home
+                        ? 'flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-caption-12-medium text-ink-on-brand'
+                        : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-ink'
+                    }
+                  >
                     {getInitials(user.fullName, user.email)}
                   </span>
-                  <span className="max-w-[160px] truncate text-body-14-medium text-ink">
-                    {user.fullName ?? user.email}
-                  </span>
+                  {!home && (
+                    <span className="max-w-[160px] truncate text-body-14-medium text-ink">
+                      {user.fullName ?? user.email}
+                    </span>
+                  )}
                   <ChevronDown
                     size={16}
                     strokeWidth={1.75}
@@ -195,7 +196,7 @@ export function Header({
                 to="/dang-nhap"
                 className={
                   home
-                    ? 'inline-flex h-9 items-center justify-center rounded-full bg-surface px-4 text-overline-12 text-ink hover:bg-mist'
+                    ? `${HOME_PILL} px-4`
                     : 'inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50'
                 }
               >
