@@ -5,22 +5,43 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
   error?: string;
   trailingIcon?: ReactNode;
+  labelAction?: ReactNode;
+  showRequiredMarker?: boolean;
+  strongBorder?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, helperText, error, trailingIcon, id, className = '', required, disabled, ...props },
+  {
+    label,
+    helperText,
+    error,
+    trailingIcon,
+    labelAction,
+    showRequiredMarker = true,
+    strongBorder = false,
+    id,
+    className = '',
+    required,
+    disabled,
+    'aria-describedby': describedBy,
+    ...props
+  },
   ref,
 ) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const messageId = error || helperText ? `${inputId}-message` : undefined;
 
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-body-14-medium text-ink">
-          {label}
-          {required && <span className="ml-1 text-danger-text">*</span>}
-        </label>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+          <label htmlFor={inputId} className="text-body-14-medium text-ink">
+            {label}
+            {required && showRequiredMarker && <span className="ml-1 text-danger-text">*</span>}
+          </label>
+          {labelAction}
+        </div>
       )}
       <div className="relative">
         <input
@@ -29,12 +50,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           required={required}
           disabled={disabled}
           aria-invalid={Boolean(error)}
+          aria-describedby={[describedBy, messageId].filter(Boolean).join(' ') || undefined}
           className={[
             'h-12 w-full rounded-md border bg-surface px-4 text-body-14 text-ink placeholder:text-ink-muted outline-none transition-colors',
             trailingIcon ? 'pr-11' : '',
             error
               ? 'border-danger-text focus:border-[1.5px] focus:border-danger-text'
-              : 'border-line focus:border-[1.5px] focus:border-forest',
+              : `${strongBorder ? 'border-line-strong' : 'border-line'} focus:border-[1.5px] focus:border-forest`,
             disabled ? 'bg-mist text-ink-secondary cursor-not-allowed' : '',
             className,
           ].join(' ')}
@@ -47,9 +69,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
       </div>
       {error ? (
-        <p className="text-caption-12 text-danger-text">{error}</p>
+        <p id={messageId} role="alert" className="text-caption-12 text-danger-text">
+          {error}
+        </p>
       ) : helperText ? (
-        <p className="text-caption-12 text-ink-secondary">{helperText}</p>
+        <p id={messageId} className="text-caption-12 text-ink-secondary">
+          {helperText}
+        </p>
       ) : null}
     </div>
   );

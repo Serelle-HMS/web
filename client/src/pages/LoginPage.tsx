@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, authApi } from '../api/client';
 import { Button, DemoChip, Input, useToast } from '../components';
 import { useAuth } from '../contexts/AuthContext';
+import { NETWORK_ERROR_MESSAGE, validateEmail } from '../lib/authValidation';
+import { AuthFormError, AuthPanel, PasswordInput } from './AuthFields';
 
 export function LoginPage() {
   const { setUser } = useAuth();
@@ -11,35 +13,40 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [errorMessage, setErrorMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setFieldErrors({});
-    setSubmitting(true);
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+    setErrorMessage('');
+    const errors = {
+      email: validateEmail(email),
+      password: password ? undefined : 'Vui lòng nhập mật khẩu.',
+    };
+    setFieldErrors(errors);
+    if (errors.email || errors.password) return;
 
+    setSubmitting(true);
     try {
-      const { user } = await authApi.login({ email, password });
+      const { user } = await authApi.login({ email: email.trim(), password });
       setUser(user);
       showToast({
         tone: 'success',
         title: 'Đăng nhập thành công',
         description: `Xin chào ${user.fullName ?? user.email}.`,
       });
-      if (user.role === 'DOCTOR') {
-        navigate('/bac-si/lich-hen', { replace: true });
+      navigate(user.role === 'DOCTOR' ? '/bac-si/lich-hen' : '/dat-lich/chuyen-khoa', {
+        replace: true,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'INVALID_CREDENTIALS') {
+        setFieldErrors({ password: error.message });
+      } else if (error instanceof ApiError && error.fields) {
+        setFieldErrors(error.fields);
       } else {
-        navigate('/dat-lich/chuyen-khoa', { replace: true });
-      }
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setErrorMessage(err.message);
-        if (err.fields) setFieldErrors(err.fields);
-      } else {
-        setErrorMessage('Không thể đăng nhập. Vui lòng thử lại.');
+        setErrorMessage(error instanceof ApiError ? error.message : NETWORK_ERROR_MESSAGE);
       }
     } finally {
       setSubmitting(false);
@@ -47,62 +54,55 @@ export function LoginPage() {
   };
 
   return (
-    <div className="px-6 py-12">
-      <section className="mx-auto max-w-[460px] rounded-lg border border-line bg-surface p-8">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex h-6 items-center rounded-full bg-jade-soft px-2.5 text-[12px] font-medium text-jade-text">
-            P1
-          </span>
+    <AuthPanel
+      title="Chào mừng trở lại"
+      description="Dùng chung cho bệnh nhân và bác sĩ. Tài khoản bác sĩ do phòng khám cấp sẵn."
+      footer={
+        <div className="flex flex-wrap items-center justify-center gap-2.5 text-center text-caption-12 text-ink-secondary">
           <DemoChip />
+          <span>Tài khoản dùng thử: benhnhan@serelle.test hoặc bs.tieuhoa1@serelle.test</span>
         </div>
-
-        <h1 className="mt-3 font-display text-[32px] leading-[40px] font-normal text-forest">
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="benhnhan@serelle.test"
+          error={fieldErrors.email}
+          strongBorder
+          required
+          showRequiredMarker={false}
+        />
+        <PasswordInput
+          label="Mật khẩu"
+          labelAction={
+            <Link className="text-body-14 underline" to="/quen-mat-khau">
+              Quên mật khẩu?
+            </Link>
+          }
+          eyeSrc="/images/auth/eye-login.svg"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={fieldErrors.password}
+          required
+          showRequiredMarker={false}
+        />
+        <AuthFormError>{errorMessage}</AuthFormError>
+        <Button type="submit" size="lg" className="min-h-13" isLoading={submitting}>
           Đăng nhập
-        </h1>
-        <p className="mt-1 text-[14px] leading-[22px] text-ink-secondary">
-          Dùng chung cho bệnh nhân và bác sĩ phòng khám SERELLE.
-        </p>
-
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4" noValidate>
-          <Input
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="benhnhan@serelle.test"
-            error={fieldErrors.email}
-            required
-          />
-          <Input
-            label="Mật khẩu"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Nhập mật khẩu"
-            error={fieldErrors.password}
-            required
-          />
-
-          {errorMessage && (
-            <p className="rounded-md bg-danger-bg px-3 py-2 text-[14px] text-danger-text">
-              {errorMessage}
-            </p>
-          )}
-
-          <Button type="submit" size="lg" isLoading={submitting} className="mt-2 w-full">
-            Đăng nhập
-          </Button>
-        </form>
-
-        <div className="mt-6 flex items-center justify-between text-[14px] text-ink-secondary">
-          <Link to="/quen-mat-khau" className="text-forest hover:underline">
-            Quên mật khẩu
-          </Link>
-          <Link to="/dang-ky" className="text-forest hover:underline">
-            Đăng ký tài khoản
-          </Link>
-        </div>
-      </section>
-    </div>
+        </Button>
+      </form>
+      <p className="text-center text-body-14 text-ink-secondary">
+        Chưa có tài khoản?{' '}
+        <Link to="/dang-ky" className="text-body-14-medium text-ink underline">
+          Đăng ký
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }

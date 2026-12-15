@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLINIC_INFO } from '../../config/clinic.js';
 import { ALMOST_FULL_THRESHOLD, SLOT_CAPACITY } from '../../config/rules.js';
+import { prisma } from '../../lib/prisma.js';
 import { api, apiAs, expectApiError } from '../../test/api.js';
 import {
   createAppointment,
@@ -537,6 +538,71 @@ describe('p5-booking — chuyên khoa, bác sĩ, khung giờ và đặt phiếu 
         hasInsurance: true,
       });
       expectApiError(slotFullRes, 409, 'SLOT_FULL');
+    });
+  });
+
+  describe('SE-41 — giá khám theo chuyên khoa và chốt giá lịch sử', () => {
+    it('chốt giá 150000/300000 từ Specialty, bỏ qua price giả mạo từ client và giữ snapshot khi đổi giá', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const standardSpecialty = await createSpecialty({ name: 'Tai mũi họng', price: 150_000 });
+      const neuroSpecialty = await createSpecialty({ name: 'Thần kinh', price: 300_000 });
+      const { doctor: neuroDoctor } = await createDoctor({ specialty: neuroSpecialty });
+      const { user: firstUser } = await createPatient();
+      const { user: secondUser } = await createPatient();
+
+      const specialtiesRes = await api().get('/api/specialties');
+      expect(specialtiesRes.status).toBe(200);
+      expect(specialtiesRes.body).toEqual([
+        expect.objectContaining({ id: standardSpecialty.id, price: 150_000 }),
+        expect.objectContaining({ id: neuroSpecialty.id, price: 300_000 }),
+      ]);
+
+      const doctorsRes = await api().get(`/api/specialties/${neuroSpecialty.id}/doctors`);
+      expect(doctorsRes.status).toBe(200);
+      expect(doctorsRes.body).toEqual([
+        expect.objectContaining({ id: neuroDoctor.id, price: 300_000 }),
+      ]);
+
+      expectApiError(await api().get('/api/specialties/0/doctors'), 400, 'VALIDATION_ERROR', [
+        'id',
+      ]);
+      expectApiError(await api().get('/api/specialties/999999/doctors'), 404, 'NOT_FOUND');
+
+      // Client gửi kèm price: 1000 phải bị bỏ qua, server chốt đúng 300_000 từ Specialty
+      const bookedRes = await apiAs(firstUser).post('/api/appointments').send({
+        doctorId: neuroDoctor.id,
+        date: '2026-12-08',
+        timeSlot: '09:00',
+        hasInsurance: false,
+        price: 1_000,
+      });
+      expect(bookedRes.status).toBe(201);
+      expect(bookedRes.body.price).toBe(300_000);
+
+      // Cập nhật giá chuyên khoa về sau -> danh sách & phiếu mới dùng giá mới, phiếu cũ giữ nguyên 300_000
+      await prisma.specialty.update({
+        where: { id: neuroSpecialty.id },
+        data: { price: 450_000 },
+      });
+
+      const updatedDoctorsRes = await api().get(`/api/specialties/${neuroSpecialty.id}/doctors`);
+      expect(updatedDoctorsRes.status).toBe(200);
+      expect(updatedDoctorsRes.body[0].price).toBe(450_000);
+
+      const newBookingRes = await apiAs(secondUser).post('/api/appointments').send({
+        doctorId: neuroDoctor.id,
+        date: '2026-12-08',
+        timeSlot: '13:00',
+        hasInsurance: true,
+      });
+      expect(newBookingRes.status).toBe(201);
+      expect(newBookingRes.body.price).toBe(450_000);
+
+      const storedFirst = await prisma.appointment.findUniqueOrThrow({
+        where: { id: bookedRes.body.id as number },
+        select: { price: true },
+      });
+      expect(storedFirst.price).toBe(300_000);
     });
   });
 });
