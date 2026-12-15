@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
+import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
@@ -57,7 +58,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Đăng ký tài khoản',
     isPublic: true,
     layout: 'auth',
-    element: <PlaceholderPage code="P1a" title="Đăng ký tài khoản" />,
+    element: <RegisterPage />,
   },
   {
     code: 'P1b',
@@ -66,7 +67,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Quên mật khẩu',
     isPublic: true,
     layout: 'auth',
-    element: <PlaceholderPage code="P1b" title="Quên mật khẩu" />,
+    element: <ResetPasswordPage />,
   },
   {
     code: 'P18',
