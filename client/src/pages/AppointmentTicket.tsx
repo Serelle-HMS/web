@@ -4,16 +4,26 @@ import { Button, EmptyState, ExamTicket } from '../components';
 import { PAYMENT_METHOD_LABELS } from '../lib/labels';
 import { formatDateVN, formatTimeSlot, formatVND } from '../lib/time';
 
-export function AppointmentTicket({ appointment }: { appointment: Appointment }) {
+export function AppointmentTicket({
+  appointment,
+  showVisitStatus = false,
+}: {
+  appointment: Appointment;
+  showVisitStatus?: boolean;
+}) {
   const { doctor, patient, payment } = appointment;
   const price = formatVND(appointment.price);
   const priceLabel = payment ? `${price}, ${PAYMENT_METHOD_LABELS[payment.method]}` : price;
+  const status =
+    showVisitStatus && appointment.status === 'PAID' && appointment.visitStatus !== 'WAITING'
+      ? (appointment.visitStatus ?? appointment.status)
+      : appointment.status;
 
   return (
     <ExamTicket
       queueNumber={appointment.ticketNumber?.toString().padStart(2, '0') ?? '–'}
       room={[doctor.room, doctor.floor].filter(Boolean).join(', ')}
-      statusCode={appointment.status}
+      statusCode={status}
       specialtyName={appointment.specialty.name}
       doctorName={[doctor.title, doctor.fullName].filter(Boolean).join(' ')}
       dateLabel={formatDateVN(appointment.date)}

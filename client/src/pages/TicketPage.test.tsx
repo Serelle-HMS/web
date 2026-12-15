@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MOCK_APPOINTMENT } from '../api/mocks/appointment.mock';
 import { apiError } from '../test/mockApi';
@@ -12,15 +12,39 @@ describe('Phiếu khám điện tử', () => {
   it('hiện dữ liệu từ API và để các tác vụ Sprint 2 ở trạng thái tắt', async () => {
     renderWithProviders(<TicketPage />, {
       ...options,
-      api: { 'GET /api/appointments/1': { body: MOCK_APPOINTMENT } },
+      api: { 'GET /api/appointments/1': { body: { ...MOCK_APPOINTMENT, hasInsurance: false } } },
     });
 
     expect(await screen.findByRole('heading', { name: 'Đặt khám thành công' })).toBeInTheDocument();
     expect(screen.getByText('05')).toBeInTheDocument();
     expect(screen.getByText('Dị ứng penicillin')).toBeInTheDocument();
+    expect(screen.getByText('Mang thẻ BHYT hoặc ứng dụng VssID.')).toBeInTheDocument();
+    expect(screen.queryByText(/Phiếu khám đã được gửi/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Gửi thử email nhắc' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Xem hóa đơn' })).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute('href', '/lich-hen');
+  });
+
+  it('làm mới phiếu sau vô hiệu hóa cache từ luồng thanh toán và hủy', async () => {
+    let appointment = {
+      ...MOCK_APPOINTMENT,
+      id: 1,
+      status: 'PENDING_PAYMENT' as typeof MOCK_APPOINTMENT.status,
+      ticketNumber: null as number | null,
+    };
+    const { queryClient } = renderWithProviders(<TicketPage />, {
+      ...options,
+      api: { 'GET /api/appointments/1': () => ({ body: appointment }) },
+    });
+    expect(await screen.findByText('Chờ thanh toán')).toBeInTheDocument();
+
+    appointment = { ...appointment, status: 'PAID', ticketNumber: 5 };
+    await act(() => queryClient.invalidateQueries({ queryKey: ['appointments', 1] }));
+    expect(await screen.findByRole('heading', { name: 'Đặt khám thành công' })).toBeInTheDocument();
+
+    appointment = { ...appointment, status: 'CANCELLED' };
+    await act(() => queryClient.invalidateQueries({ queryKey: ['appointments', 1] }));
+    expect(await screen.findByText('Đã hủy')).toBeInTheDocument();
   });
 
   it.each([
@@ -54,11 +78,14 @@ describe('Phiếu khám điện tử', () => {
     const onClose = vi.fn();
     const { user } = renderWithProviders(<ExamTicketModal appointmentId={5} onClose={onClose} />, {
       api: {
-        'GET /api/appointments/5': { body: { ...MOCK_APPOINTMENT, id: 5, ticketNumber: 21 } },
+        'GET /api/appointments/5': {
+          body: { ...MOCK_APPOINTMENT, id: 5, ticketNumber: 21, visitStatus: 'IN_PROGRESS' },
+        },
       },
     });
     const modal = screen.getByRole('dialog', { name: 'Phiếu khám điện tử' });
     expect(await within(modal).findByText('21')).toBeInTheDocument();
+    expect(within(modal).getByText('Đang khám')).toBeInTheDocument();
     await user.click(within(modal).getByRole('button', { name: 'Đóng' }));
     expect(onClose).toHaveBeenCalledOnce();
   });

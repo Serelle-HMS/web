@@ -13,7 +13,7 @@ export function TicketPage() {
   const appointmentId =
     id && /^\d+$/.test(id) && Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : null;
   const ticket = useAppointmentTicket(appointmentId);
-  const appointment = ticket.data;
+  const appointment = ticket.isError ? undefined : ticket.data;
 
   return (
     <div className="mx-auto flex w-full max-w-[600px] flex-col gap-6 py-4">
@@ -73,17 +73,15 @@ export function TicketPage() {
                       Đưa phiếu khám này hoặc đọc mã {appointment.patient.patientCode} cho bác sĩ.
                     </span>
                   </li>
-                  {appointment.hasInsurance && (
-                    <li className="flex gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="grid size-6 shrink-0 place-items-center rounded-full bg-sage"
-                      >
-                        3
-                      </span>
-                      <span>Mang thẻ BHYT hoặc ứng dụng VssID.</span>
-                    </li>
-                  )}
+                  <li className="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-6 shrink-0 place-items-center rounded-full bg-sage"
+                    >
+                      3
+                    </span>
+                    <span>Mang thẻ BHYT hoặc ứng dụng VssID.</span>
+                  </li>
                 </ol>
               </section>
               <section

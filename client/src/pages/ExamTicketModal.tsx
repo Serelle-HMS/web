@@ -19,7 +19,7 @@ export function ExamTicketModal({
       hideTitle
       maxWidthClass="max-w-[664px]"
       actions={
-        <Button variant="secondary" onClick={onClose}>
+        <Button className="h-11" variant="secondary" autoFocus onClick={onClose}>
           Đóng
         </Button>
       }
@@ -28,8 +28,8 @@ export function ExamTicketModal({
         <p role="status" className="py-8 text-center text-ink-secondary">
           Đang tải phiếu khám…
         </p>
-      ) : ticket.data ? (
-        <AppointmentTicket appointment={ticket.data} />
+      ) : !ticket.isError && ticket.data ? (
+        <AppointmentTicket appointment={ticket.data} showVisitStatus />
       ) : (
         <TicketUnavailable error={ticket.error} retry={() => void ticket.refetch()} />
       )}

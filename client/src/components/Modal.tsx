@@ -42,7 +42,7 @@ export function Modal({
       <div
         onClick={(e) => e.stopPropagation()}
         className={[
-          'flex max-h-[calc(100dvh-3rem)] w-full flex-col gap-5 overflow-y-auto rounded-xl border border-line bg-surface p-5 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)] sm:p-8',
+          'flex max-h-[calc(100dvh-3rem)] w-full flex-col gap-5 overflow-y-auto rounded-xl border border-line bg-surface p-8 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]',
           maxWidthClass,
         ].join(' ')}
       >
