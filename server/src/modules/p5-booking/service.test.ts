@@ -102,6 +102,12 @@ describe('booking schemas', () => {
     );
     expect(createAppointmentSchema.parse(input).hasInsurance).toBe(true);
   });
+
+  it('strips any client-supplied price field from booking input [SE-41]', () => {
+    const parsed = createAppointmentSchema.parse({ ...input, price: 1 });
+    expect(parsed).toEqual(input);
+    expect('price' in parsed).toBe(false);
+  });
 });
 
 describe('listSpecialties', () => {
@@ -424,6 +430,52 @@ describe('createAppointment', () => {
     });
     expect(tx.appointment.count).toHaveBeenNthCalledWith(2, {
       where: { doctorId: 1, ...activeSlot },
+    });
+    expect(tx.appointment.create).toHaveBeenCalledWith({ data, include: appointmentInclude });
+  });
+
+  it('locks specialty price (300000 for Thần kinh) from database [SE-41]', async () => {
+    tx.doctor.findUnique.mockResolvedValue({ id: 11, specialty: { id: 6, price: 300000 } });
+    const data = {
+      patientId,
+      doctorId: 11,
+      date: dbDate,
+      timeSlot: '07:00',
+      status: 'PENDING_PAYMENT',
+      visitStatus: null,
+      ticketNumber: null,
+      hasInsurance: true,
+      price: 300000,
+    } as const;
+    const created: AppointmentWithRelations = {
+      ...data,
+      id: 99,
+      createdAt: new Date(),
+      cancelledAt: null,
+      doctor: {
+        id: 11,
+        fullName: 'Trịnh Minh Khôi',
+        title: 'ThS. BS.',
+        room: 'Phòng 205',
+        floor: 'Tầng 2',
+        specialty: { id: 6, name: 'Thần kinh' },
+      },
+      patient: {
+        fullName: 'Bệnh nhân thử nghiệm',
+        patientCode: 'BN002',
+        allergyStatus: 'NONE',
+        allergyNote: null,
+        user: { email: 'patient@serelle.test' },
+      },
+      payment: null,
+      examResult: null,
+    };
+    tx.appointment.create.mockResolvedValue(created);
+
+    await expect(createAppointment(patientId, { ...input, doctorId: 11 })).resolves.toMatchObject({
+      id: 99,
+      price: 300000,
+      specialty: { id: 6, name: 'Thần kinh' },
     });
     expect(tx.appointment.create).toHaveBeenCalledWith({ data, include: appointmentInclude });
   });
