@@ -20,12 +20,24 @@
   pointer-events: none;
 }
 
-.home-v46__poster {
+.home-v46__poster img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
 .home-v46__canvas[data-ready='false'] {
   visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-v46__poster[hidden] {
+    display: block;
+  }
+
+  .home-v46__canvas {
+    visibility: hidden;
+  }
 }
 
 .home-v46__booking {
@@ -204,29 +216,5 @@
   }
   .home-v46__manifesto-details {
     transition-delay: 360ms;
-  }
-}
-
-@media (max-width: 600px) {
-  .home-v46__stage {
-    aspect-ratio: auto;
-    padding-top: 62.5%;
-  }
-  .home-v46__poster {
-    height: auto;
-  }
-  .home-v46__booking {
-    top: 12px;
-    min-height: 44px;
-    padding-block: 6px;
-    font-size: 14px;
-  }
-  .home-v46__tagline {
-    position: relative;
-    inset: auto;
-    padding: 20px 24px 26px;
-  }
-  .home-v46__manifesto {
-    padding-top: 64px;
   }
 }
