@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient, ApiError } from '../api/client';
 import type { DoctorSchedule, DoctorScheduleDay } from '../api/types';
-import { Button, EmptyState } from '../components';
+import { useDoctorMe } from '../api/useDoctorMe';
+import { Button, EmptyState, StatusChip } from '../components';
 import { SLOT_STATE_LABELS } from '../lib/labels';
 import { SLOT_CAPACITY } from '../lib/rules';
 import {
@@ -31,10 +32,10 @@ function ScheduleDay({ day, today }: { day: DoctorScheduleDay; today: string }) 
         to={`/bac-si/lich-hen?date=${day.date}`}
         aria-label={`Xem lịch hẹn ${formatDateVN(day.date)}`}
         aria-current={isToday ? 'date' : undefined}
-        className={`flex flex-col gap-4 rounded-lg border bg-surface p-4 transition-colors hover:bg-sage-50 xl:p-5 ${isToday ? 'border-ink ring-1 ring-ink' : 'border-line'} ${passed ? 'text-ink-secondary' : 'text-ink'}`}
+        className={`flex flex-col gap-4 rounded-lg border bg-surface p-4 transition-colors hover:bg-sage-50 min-[1440px]:p-5 ${isToday ? 'border-ink ring-1 ring-ink' : 'border-line'} ${passed ? 'text-ink-secondary' : 'text-ink'}`}
       >
         <div className="flex flex-col gap-1 border-b border-line pb-4">
-          <div className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-body-14 text-ink-secondary">
+          <div className="flex items-center justify-between gap-1 whitespace-nowrap text-body-14 text-ink-secondary">
             <span>{formatDateVN(day.date).split(',')[0]}</span>
             {isToday && (
               <span className="rounded-full bg-sage px-2 text-caption-12-medium text-ink">
@@ -42,10 +43,7 @@ function ScheduleDay({ day, today }: { day: DoctorScheduleDay; today: string }) 
               </span>
             )}
             {passed && (
-              <span className="inline-flex items-center gap-1.5 text-caption-12">
-                <img src="/images/schedule/past.svg" alt="" />
-                Đã qua
-              </span>
+              <StatusChip status="PASSED" className="h-[18px] border-0 bg-transparent px-0" />
             )}
           </div>
           <span className="text-heading-40 tabular-nums">
@@ -74,7 +72,7 @@ function ScheduleDay({ day, today }: { day: DoctorScheduleDay; today: string }) 
                     className={`text-caption-12 tabular-nums ${passed ? 'text-ink-secondary' : slot.state === 'FULL' ? 'text-danger-text' : slot.state === 'ALMOST_FULL' ? 'text-warning-text' : 'text-ink-secondary'}`}
                   >
                     {slot.booked}/{slot.capacity}
-                    {alert ? `, ${SLOT_STATE_LABELS[slot.state].toLowerCase()}` : ''}
+                    {!passed && alert ? `, ${SLOT_STATE_LABELS[slot.state].toLowerCase()}` : ''}
                   </span>
                 </li>
               );
@@ -92,6 +90,8 @@ function ScheduleDay({ day, today }: { day: DoctorScheduleDay; today: string }) 
 export function DoctorSchedulePage() {
   const today = todayVN();
   const [weekStart, setWeekStart] = useState(() => mondayOf(today));
+  const { data: doctor } = useDoctorMe();
+  const room = doctor?.room.trim().replace(/^phòng\s+/i, '');
   const weekEnd = addDays(weekStart, 4);
   const weekEndYear = weekEnd.slice(0, 4);
   const weekStartLabel = weekStart.startsWith(weekEndYear)
@@ -120,6 +120,7 @@ export function DoctorSchedulePage() {
             </span>
           </div>
           <p className="text-body-14 text-ink-secondary">
+            {room && `Phòng ${room}, `}
             Thứ 2 – Thứ 6, tối đa {SLOT_CAPACITY} bệnh nhân mỗi khung
           </p>
           <p className="text-body-14">Bấm vào một ngày để xem danh sách bệnh nhân.</p>
@@ -174,7 +175,7 @@ export function DoctorSchedulePage() {
         <ul
           aria-label="Lịch làm việc trong tuần"
           role="list"
-          className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+          className="grid grid-cols-5 items-start gap-4"
         >
           {data.days.map((day) => (
             <ScheduleDay key={day.date} day={day} today={today} />

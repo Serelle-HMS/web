@@ -3,7 +3,8 @@ import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
-import type { DoctorMe, UnreadCountResponse } from '../api/types';
+import type { UnreadCountResponse } from '../api/types';
+import { useDoctorMe } from '../api/useDoctorMe';
 import { DoctorSidebar, Footer, Header } from '../components';
 import { useAuth } from '../contexts/AuthContext';
 import { formatDateVN, todayVN } from '../lib/time';
@@ -57,25 +58,11 @@ export function PublicOrPatientLayout({
 
 export function DoctorLayout() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data: doctorMe } = useQuery<DoctorMe | null>({
-    queryKey: ['doctor', 'me'],
-    queryFn: async () => {
-      try {
-        return await apiClient.get<DoctorMe>('/api/doctor/me', {
-          skipAuthRedirect: true,
-        });
-      } catch {
-        // API D1 chưa mở: ẩn số badge trên sidebar, không gây lỗi màn hình.
-        return null;
-      }
-    },
-    enabled: user?.role === 'DOCTOR',
-    retry: false,
-    staleTime: 60_000,
-  });
+  const { data: doctorMe } = useDoctorMe(user?.role === 'DOCTOR');
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -87,16 +74,22 @@ export function DoctorLayout() {
   };
 
   const todayLabel = formatDateVN(todayVN());
+  const isSchedule = pathname === '/bac-si/lich-lam-viec';
   const specialtySummary = doctorMe
     ? `${doctorMe.specialty.name}, ${doctorMe.room.toLowerCase()}`
     : undefined;
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas lg:flex-row">
-      <DoctorSidebar todayCount={doctorMe?.todayCount} specialtyName={specialtySummary} />
+    <div className="flex min-h-screen bg-canvas">
+      <DoctorSidebar
+        todayCount={doctorMe?.todayCount}
+        specialtyName={specialtySummary}
+        displayName={isSchedule && doctorMe ? `${doctorMe.title} ${doctorMe.fullName}` : undefined}
+        useScheduleStyle={isSchedule}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex min-h-[72px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-canvas px-4 py-2 sm:px-10">
-          <form onSubmit={handleSearch} className="w-full max-w-[360px]">
+        <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-line bg-canvas px-10">
+          <form onSubmit={handleSearch} className="w-[360px]">
             <label className="flex h-10 w-full items-center gap-2.5 rounded-md border border-line bg-surface px-3.5 transition-colors focus-within:border-forest">
               <Search size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
               <input
@@ -111,7 +104,7 @@ export function DoctorLayout() {
           </form>
           <p className="text-body-14-medium text-ink-secondary">{todayLabel}</p>
         </header>
-        <main className="flex-1 px-4 py-8 sm:px-10">
+        <main className="flex-1 px-10 py-8">
           <Outlet />
         </main>
       </div>
