@@ -12,8 +12,8 @@
       "status": "PAID"
     },
     "examResult": {
-      "resultText": "[Mẫu] Viêm dạ dày nhẹ do trào ngược. Người bệnh ăn uống điều độ, tránh thức ăn cay nóng và cà phê khi đói, tái khám sau 2 tuần.",
-      "labResults": "[Mẫu] Test hơi thở HP âm tính (0,8 DOB, ngưỡng bình thường dưới 4,0 DOB). Công thức máu trong giới hạn bình thường.",
+      "resultText": "Viêm dạ dày nhẹ do trào ngược.\nNgười bệnh ăn uống điều độ, tránh thức ăn cay nóng và cà phê khi đói, tái khám sau 2 tuần.",
+      "labResults": "Test hơi thở HP âm tính (0,8 DOB, ngưỡng bình thường dưới 4,0 DOB). Công thức máu trong giới hạn bình thường.",
       "followUpDayOffset": 14,
       "prescription": [
         {
@@ -57,5 +57,265 @@
       "status": "PAID"
     },
     "examResult": null
+  },
+  {
+    "patientEmail": "tranminh@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -10,
+    "timeSlot": "07:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Hội chứng ruột kích thích thể tiêu chảy.\nHạn chế sữa tươi và đồ ăn nhiều dầu mỡ, bổ sung men vi sinh đều đặn.",
+      "labResults": "Siêu âm bụng tổng quát chưa phát hiện bất thường gan mật tụy. Xét nghiệm phân không thấy ký sinh trùng.",
+      "followUpDayOffset": 10,
+      "prescription": [
+        {
+          "name": "Trimebutine 100mg",
+          "dosage": "1 viên x 3 lần/ngày",
+          "instructions": "Uống trước bữa ăn 15 phút"
+        },
+        {
+          "name": "Enterogermina 2 tỷ",
+          "dosage": "1 ống x 2 lần/ngày",
+          "instructions": "Uống cách bữa ăn 1 giờ"
+        }
+      ],
+      "images": ["sieu-am-bung-tong-quat.jpg"]
+    }
+  },
+  {
+    "patientEmail": "lelan@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -3,
+    "timeSlot": "13:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": false,
+    "payment": {
+      "method": "EWALLET",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Trào ngược dạ dày thực quản độ A.\nKê cao đầu giường 15 cm, không nằm ngay sau khi ăn tối ít nhất 3 giờ.",
+      "labResults": "Nội soi dạ dày thực quản ghi nhận sung huyết nhẹ vùng hang vị, tâm vị đóng không kín hoàn toàn.",
+      "followUpDayOffset": 21,
+      "prescription": [
+        {
+          "name": "Rabeprazole 20mg",
+          "dosage": "1 viên/ngày",
+          "instructions": "Uống trước ăn sáng 30 phút"
+        },
+        {
+          "name": "Gaviscon Dual Action",
+          "dosage": "1 gói x 2 lần/ngày",
+          "instructions": "Uống sau bữa trưa và trước khi ngủ"
+        }
+      ],
+      "images": ["ket-qua-noi-soi-da-day.jpg"]
+    }
+  },
+  {
+    "patientEmail": "phamkhoa@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -14,
+    "timeSlot": "15:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Gan nhiễm mỡ độ 1 kèm tăng men gan nhẹ.\nGiảm rượu bia, tăng cường vận động thể lực 30 phút mỗi ngày.",
+      "labResults": "AST 54 U/L, ALT 68 U/L, GGT 72 U/L. Siêu âm bụng thấy nhu mô gan tăng âm lan tỏa mức độ nhẹ.",
+      "followUpDayOffset": 30,
+      "prescription": [
+        {
+          "name": "Silymarin 140mg",
+          "dosage": "1 viên x 2 lần/ngày",
+          "instructions": "Uống sau ăn sáng và tối"
+        }
+      ],
+      "images": ["phieu-xet-nghiem-mau.jpg", "sieu-am-bung-tong-quat.jpg"]
+    }
+  },
+  {
+    "patientEmail": "vothao@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": 0,
+    "timeSlot": "07:00",
+    "status": "PAID",
+    "visitStatus": "ARRIVED",
+    "hasInsurance": false,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": null
+  },
+  {
+    "patientEmail": "danghung@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -20,
+    "timeSlot": "09:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Viêm loét hành tá tràng đang lành sẹo.\nTiếp tục duy trì thuốc ức chế tiết acid và theo dõi triệu chứng đau về đêm.",
+      "labResults": "Nội soi kiểm tra ổ loét hành tá tràng đã thu nhỏ 70%, test nhanh HP âm tính.",
+      "followUpDayOffset": -2,
+      "prescription": [
+        {
+          "name": "Pantoprazole 40mg",
+          "dosage": "1 viên/ngày",
+          "instructions": "Uống trước ăn sáng 30 phút"
+        }
+      ],
+      "images": ["ket-qua-noi-soi-da-day.jpg"]
+    }
+  },
+  {
+    "patientEmail": "buimai@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -5,
+    "timeSlot": "13:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": false,
+    "payment": {
+      "method": "EWALLET",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Rối loạn tiêu hóa chức năng.\nTăng chất xơ hòa tan, uống đủ 2 lít nước mỗi ngày và ngủ đúng giờ.",
+      "labResults": null,
+      "followUpDayOffset": null,
+      "prescription": [
+        {
+          "name": "Domperidone 10mg",
+          "dosage": "1 viên x 2 lần/ngày",
+          "instructions": "Uống trước ăn 15 phút trong 7 ngày"
+        }
+      ],
+      "images": []
+    }
+  },
+  {
+    "patientEmail": "ngotuan@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -2,
+    "timeSlot": "15:00",
+    "status": "CANCELLED",
+    "visitStatus": null,
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "REFUNDED"
+    },
+    "examResult": null
+  },
+  {
+    "patientEmail": "dophuong@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": 0,
+    "timeSlot": "13:00",
+    "status": "PAID",
+    "visitStatus": "WAITING",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": null
+  },
+  {
+    "patientEmail": "hoangnam@serelle.test",
+    "doctorEmail": "bs.tieuhoa1@serelle.test",
+    "dayOffset": -12,
+    "timeSlot": "09:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": true,
+    "payment": {
+      "method": "EWALLET",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Viêm đại tràng mạn tính ổn định.\nTheo dõi thói quen đi tiêu, tránh thức ăn sống lạnh và tái khám định kỳ.",
+      "labResults": "Công thức máu bình thường, CRP 2,1 mg/L (trong giới hạn bình thường).",
+      "followUpDayOffset": 7,
+      "prescription": [
+        {
+          "name": "Mebeverine 135mg",
+          "dosage": "1 viên x 2 lần/ngày",
+          "instructions": "Uống trước ăn 20 phút"
+        }
+      ],
+      "images": ["phieu-xet-nghiem-mau.jpg"]
+    }
+  },
+  {
+    "patientEmail": "phamkhoa@serelle.test",
+    "doctorEmail": "bs.noitiet1@serelle.test",
+    "dayOffset": -6,
+    "timeSlot": "09:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Tiền đái tháo đường và rối loạn lipid máu nhẹ.\nĐiều chỉnh chế độ ăn ít tinh bột nhanh, theo dõi đường huyết đói sau 1 tháng.",
+      "labResults": "Glucose đói 6,3 mmol/L, HbA1c 6,1%, Cholesterol toàn phần 5,8 mmol/L.",
+      "followUpDayOffset": 28,
+      "prescription": [
+        {
+          "name": "Metformin 500mg",
+          "dosage": "1 viên/ngày",
+          "instructions": "Uống ngay sau bữa tối"
+        }
+      ],
+      "images": ["phieu-xet-nghiem-mau.jpg"]
+    }
+  },
+  {
+    "patientEmail": "danghung@serelle.test",
+    "doctorEmail": "bs.thankinh1@serelle.test",
+    "dayOffset": -4,
+    "timeSlot": "15:00",
+    "status": "PAID",
+    "visitStatus": "COMPLETED",
+    "hasInsurance": true,
+    "payment": {
+      "method": "QR",
+      "status": "PAID"
+    },
+    "examResult": {
+      "resultText": "Đau đầu căng cơ kèm rối loạn giấc ngủ nhẹ.\nThư giãn vùng cổ vai gáy, hạn chế dùng màn hình 1 giờ trước khi ngủ.",
+      "labResults": null,
+      "followUpDayOffset": 14,
+      "prescription": [
+        {
+          "name": "Magnesium B6",
+          "dosage": "1 viên x 2 lần/ngày",
+          "instructions": "Uống sau bữa sáng và bữa tối"
+        }
+      ],
+      "images": []
+    }
   }
 ]
