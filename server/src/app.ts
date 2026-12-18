@@ -7,7 +7,6 @@ import { errorHandler } from './middlewares/errorHandler.js';
 // --- Nhóm /api (công khai & nghiệp vụ chung) ---
 import { authRouter } from './modules/p1-auth/routes.js';
 import { locationsRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET /api/locations/provinces)
-// import { datesRouter } from './modules/p4-dates/routes.js'; // SE-35 (GET /api/doctors/:doctorId/dates)
 import { bookingRouter } from './modules/p5-booking/routes.js'; // SE-37, SE-39 (/api/specialties, /api/doctors/:doctorId/slots, POST /api/appointments)
 // import { appointmentsListRouter } from './modules/p10-appointments/routes.js'; // SE-53 (GET /api/appointments)
 // import { paymentRouter } from './modules/p8-payment/routes.js'; // SE-43 (GET /:id/payment-info, POST /:id/pay)
@@ -47,7 +46,6 @@ app.get('/api/health', (_req, res) => {
 // --- Nhóm /api ---
 app.use('/api/auth', authRouter);
 app.use('/api/locations', locationsRouter); // SE-33
-// app.use('/api', datesRouter); // SE-35
 app.use('/api', bookingRouter); // SE-37, SE-39
 // app.use('/api/appointments', appointmentsListRouter); // SE-53
 // app.use('/api/appointments', paymentRouter); // SE-43
