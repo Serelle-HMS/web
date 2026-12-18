@@ -1,10 +1,15 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
+import { BookingGuidePage } from './pages/BookingGuidePage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+
+const HomePage = lazy(() =>
+  import('./pages/HomePage').then(({ HomePage }) => ({ default: HomePage })),
+);
 
 export type RouteLayoutKind = 'public-full' | 'auth' | 'patient' | 'doctor';
 
@@ -30,7 +35,21 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Trang chủ',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P0" title="Trang chủ" />,
+    element: (
+      <Suspense
+        fallback={
+          <img
+            src="/images/hero-poster-artboard.webp"
+            alt=""
+            width="2880"
+            height="1800"
+            className="mx-auto h-auto w-full max-w-[1440px]"
+          />
+        }
+      >
+        <HomePage />
+      </Suspense>
+    ),
   },
   {
     code: 'P0b',
@@ -39,7 +58,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Hướng dẫn đặt lịch',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P0b" title="Hướng dẫn đặt lịch" />,
+    element: <BookingGuidePage />,
   },
   {
     code: 'P1',

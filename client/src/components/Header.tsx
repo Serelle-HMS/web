@@ -17,6 +17,9 @@ const PATIENT_LINKS = [
   { to: '/huong-dan-dat-lich', label: 'Hướng dẫn' },
 ];
 
+const HOME_PILL =
+  'inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface/75 text-overline-12 text-ink backdrop-blur-md hover:bg-surface';
+
 function getInitials(name: string | null, email: string): string {
   if (name && name.trim()) {
     const parts = name.trim().split(/\s+/);
@@ -27,7 +30,13 @@ function getInitials(name: string | null, email: string): string {
   return email.slice(0, 2).toUpperCase();
 }
 
-export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
+export function Header({
+  unreadCount = 0,
+  home = false,
+}: {
+  unreadCount?: number;
+  home?: boolean;
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,35 +67,46 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
   };
 
   const isPatient = user?.role === 'PATIENT';
-  const navLinks = isPatient ? PATIENT_LINKS : GUEST_LINKS;
+  const navLinks = isPatient ? (home ? PATIENT_LINKS.slice(0, 4) : PATIENT_LINKS) : GUEST_LINKS;
 
   return (
-    <header className="sticky top-0 z-30 h-20 bg-canvas">
-      <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10">
+    <header className={`sticky top-0 z-30 h-20 ${home ? '-mb-20' : 'bg-canvas'}`}>
+      <div
+        className={
+          home
+            ? 'mx-auto flex h-full max-w-[1440px] items-center gap-1.5 px-10'
+            : 'mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10'
+        }
+      >
         <Link to="/" className="flex w-fit items-center">
           <Logo tone="forest" />
         </Link>
 
-        <nav aria-label="Điều hướng chính" className="flex items-center gap-1.5">
+        <nav
+          aria-label="Điều hướng chính"
+          className={`flex items-center gap-1.5 ${home ? 'ml-auto' : ''}`}
+        >
           {navLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                [
-                  'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
-                  isActive
-                    ? 'border-[1.5px] border-ink'
-                    : 'border border-line hover:border-line-strong',
-                ].join(' ')
+                home
+                  ? `${HOME_PILL} px-4`
+                  : [
+                      'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
+                      isActive
+                        ? 'border-[1.5px] border-ink'
+                        : 'border border-line hover:border-line-strong',
+                    ].join(' ')
               }
             >
-              {item.label}
+              {home && isPatient && item.to === '/bai-viet' ? 'Bài viết' : item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="flex items-center justify-end gap-4">
+        <div className={`flex items-center justify-end ${home ? 'gap-1.5' : 'gap-4'}`}>
           {isPatient && user ? (
             <>
               <NavLink
@@ -119,14 +139,26 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
                   onClick={() => setMenuOpen((prev) => !prev)}
                   aria-label="Menu tài khoản"
                   aria-expanded={menuOpen}
-                  className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-sage-50 cursor-pointer"
+                  className={
+                    home
+                      ? `${HOME_PILL} gap-2 px-2 cursor-pointer`
+                      : 'flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-sage-50 cursor-pointer'
+                  }
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-ink">
+                  <span
+                    className={
+                      home
+                        ? 'flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-caption-12-medium text-ink-on-brand'
+                        : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-ink'
+                    }
+                  >
                     {getInitials(user.fullName, user.email)}
                   </span>
-                  <span className="max-w-[160px] truncate text-body-14-medium text-ink">
-                    {user.fullName ?? user.email}
-                  </span>
+                  {!home && (
+                    <span className="max-w-[160px] truncate text-body-14-medium text-ink">
+                      {user.fullName ?? user.email}
+                    </span>
+                  )}
                   <ChevronDown
                     size={16}
                     strokeWidth={1.75}
@@ -162,16 +194,22 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
             <div className="flex items-center gap-3">
               <Link
                 to="/dang-nhap"
-                className="inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50"
+                className={
+                  home
+                    ? `${HOME_PILL} px-4`
+                    : 'inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50'
+                }
               >
                 Đăng nhập
               </Link>
-              <Link
-                to="/dang-nhap"
-                className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
-              >
-                Đặt lịch khám
-              </Link>
+              {!home && (
+                <Link
+                  to="/dang-nhap"
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
+                >
+                  Đặt lịch khám
+                </Link>
+              )}
             </div>
           )}
         </div>
