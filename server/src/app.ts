@@ -28,7 +28,7 @@ import { examResultsRouter } from './modules/p13-exam-results/routes.js'; // SE-
 // import { doctorScheduleRouter } from './modules/d2-schedule/routes.js'; // SE-49 (GET /api/doctor/schedule)
 import { doctorAppointmentsRouter } from './modules/d3-appointments/routes.js'; // SE-51 (GET /api/doctor/appointments, /:id)
 // import { visitStatusRouter } from './modules/d4-visit-status/routes.js'; // SE-67 (PATCH /api/doctor/appointments/:id/visit-status)
-// import { examResultRouter } from './modules/d5-exam-result/routes.js'; // SE-69 (/api/doctor/appointments/:id/exam-result, /images)
+import { examResultRouter } from './modules/d5-exam-result/routes.js'; // SE-69 (/api/doctor/appointments/:id/exam-result, /images)
 // import { doctorPrescriptionsRouter } from './modules/d5b-prescriptions/routes.js'; // SE-83 (GET /api/doctor/prescriptions)
 // import { doctorLabResultsRouter } from './modules/d5c-lab-results/routes.js'; // SE-85 (GET /api/doctor/lab-results)
 // import { doctorPatientsRouter } from './modules/d6a-patients/routes.js'; // SE-81 (GET /api/doctor/patients)
@@ -67,7 +67,7 @@ app.use('/api/me/exam-results', examResultsRouter); // SE-59
 // app.use('/api/doctor/schedule', doctorScheduleRouter); // SE-49
 app.use('/api/doctor/appointments', doctorAppointmentsRouter); // SE-51
 // app.use('/api/doctor/appointments', visitStatusRouter); // SE-67
-// app.use('/api/doctor/appointments', examResultRouter); // SE-69
+app.use('/api/doctor/appointments', examResultRouter); // SE-69
 // app.use('/api/doctor/prescriptions', doctorPrescriptionsRouter); // SE-83
 // app.use('/api/doctor/lab-results', doctorLabResultsRouter); // SE-85
 // app.use('/api/doctor/patients', doctorPatientsRouter); // SE-81
