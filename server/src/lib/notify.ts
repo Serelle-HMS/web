@@ -47,13 +47,18 @@ export async function createNotification(
   tx?: Prisma.TransactionClient,
 ) {
   const db = tx ?? prisma;
+  const fallback = NOTIFICATION_TEMPLATES[data.type];
+  const title = data.title.trim() || fallback.title;
+  const body = data.body.trim() || fallback.body;
+  const targetType = data.targetType ?? fallback.targetType;
+
   return db.notification.create({
     data: {
       patientId: data.patientId,
       type: data.type,
-      title: data.title,
-      body: data.body,
-      targetType: data.targetType,
+      title,
+      body,
+      targetType,
       targetId: data.targetId,
     },
   });
