@@ -11,7 +11,7 @@ import { bookingRouter } from './modules/p5-booking/routes.js'; // SE-37, SE-39 
 // import { appointmentsListRouter } from './modules/p10-appointments/routes.js'; // SE-53 (GET /api/appointments)
 // import { paymentRouter } from './modules/p8-payment/routes.js'; // SE-43 (GET /:id/payment-info, POST /:id/pay)
 // import { cancelRouter } from './modules/p11-cancel/routes.js'; // SE-55 (POST /:id/cancel)
-// import { emailRouter } from './modules/p12-email/routes.js'; // SE-57 (POST /:id/send-reminder)
+import { emailRouter } from './modules/p12-email/routes.js'; // SE-57 (POST /:id/send-reminder)
 // import { invoiceRouter } from './modules/p17-invoice/routes.js'; // SE-63 (GET /:id/invoice, /:id/invoice.pdf)
 import { ticketRouter } from './modules/p9-ticket/routes.js'; // SE-45 (GET /api/appointments/:id)
 // import { examFilesRouter } from './modules/p13-exam-results/routes.js'; // SE-59 (GET /api/files/exam-images/:imageId)
@@ -50,7 +50,7 @@ app.use('/api', bookingRouter); // SE-37, SE-39
 // app.use('/api/appointments', appointmentsListRouter); // SE-53
 // app.use('/api/appointments', paymentRouter); // SE-43
 // app.use('/api/appointments', cancelRouter); // SE-55
-// app.use('/api/appointments', emailRouter); // SE-57
+app.use('/api/appointments', emailRouter); // SE-57
 // app.use('/api/appointments', invoiceRouter); // SE-63
 app.use('/api/appointments', ticketRouter); // SE-45
 // app.use('/api/files', examFilesRouter); // SE-59
