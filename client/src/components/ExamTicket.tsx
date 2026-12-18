@@ -78,9 +78,7 @@ export function ExamTicket({
           {statusCode && <StatusChip status={statusCode} />}
         </div>
 
-        <div className="h-px w-full bg-line" />
-
-        <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 break-words">
           <TicketField label="Chuyên khoa" value={specialtyName} />
           <TicketField label="Bác sĩ" value={doctorName} />
           <TicketField label="Ngày khám" value={dateLabel} />
@@ -92,16 +90,9 @@ export function ExamTicket({
           <TicketField label="Người khám" value={patientName} />
         </div>
 
-        <div className="h-px w-full bg-line" />
-
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-3">
+          {priceLabel && <TicketField label="Tiền khám" value={priceLabel} />}
           <TicketField label="Địa chỉ phòng khám" value={clinicAddress} />
-          {priceLabel && (
-            <div className="flex flex-col items-end gap-0.5">
-              <span className="text-caption-12 text-ink-secondary">Tiền khám</span>
-              <span className="text-title-16 text-forest tabular-nums">{priceLabel}</span>
-            </div>
-          )}
         </div>
 
         {allergyStatus && <AllergyAlert status={allergyStatus} note={allergyNote} />}
