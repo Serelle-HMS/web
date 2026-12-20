@@ -21,7 +21,7 @@ import { examFilesRouter } from './modules/p13-exam-results/routes.js'; // SE-59
 import { profileRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET, PUT /api/me/profile)
 // import { notificationsRouter } from './modules/p12-notifications/routes.js'; // SE-76 (/api/me/notifications)
 import { examResultsRouter } from './modules/p13-exam-results/routes.js'; // SE-59 (/api/me/exam-results)
-// import { remindersRouter } from './modules/p15-reminders/routes.js'; // SE-61 (/api/me/medication-reminders)
+import { remindersRouter } from './modules/p15-reminders/routes.js'; // SE-61 (/api/me/medication-reminders)
 
 // --- Nhóm /api/doctor (chỉ dành cho bác sĩ) ---
 // import { doctorProfileRouter } from './modules/d1-profile/routes.js'; // SE-47 (GET /api/doctor/me)
@@ -60,7 +60,7 @@ app.use('/api/files', examFilesRouter); // SE-59
 app.use('/api/me/profile', profileRouter); // SE-33
 // app.use('/api/me/notifications', notificationsRouter); // SE-76
 app.use('/api/me/exam-results', examResultsRouter); // SE-59
-// app.use('/api/me/medication-reminders', remindersRouter); // SE-61
+app.use('/api/me/medication-reminders', remindersRouter); // SE-61
 
 // --- Nhóm /api/doctor ---
 // app.use('/api/doctor/me', doctorProfileRouter); // SE-47
