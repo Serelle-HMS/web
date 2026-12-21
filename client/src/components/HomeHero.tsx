@@ -1,6 +1,7 @@
 import {
   Fit,
   Layout,
+  RuntimeLoader,
   useRive,
   useViewModel,
   useViewModelInstance,
@@ -8,9 +9,12 @@ import {
   useViewModelInstanceNumber,
   useViewModelInstanceTrigger,
 } from '@rive-app/react-webgl2';
+import riveWasm from '@rive-app/webgl2/rive.wasm?url';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './HomeHero.css';
+
+RuntimeLoader.setWasmUrl(riveWasm);
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const HERO_LAYOUT = new Layout({ fit: Fit.Contain });
@@ -130,7 +134,7 @@ export function HomeHero({ loggedIn }: { loggedIn: boolean }) {
         const opacity =
           preference.matches || control === document.activeElement
             ? 1
-            : clamp((element.getBoundingClientRect().top - 90) / 70);
+            : clamp(Math.max(1 - progress * 5, (element.getBoundingClientRect().top - 90) / 70));
         element.style.opacity = String(opacity);
         element.style.pointerEvents = opacity < 0.05 ? 'none' : '';
         control.tabIndex = opacity < 0.05 ? -1 : 0;

@@ -218,3 +218,32 @@
     transition-delay: 360ms;
   }
 }
+@media (max-width: 1100px) {
+  .home-v46__stage {
+    margin-bottom: max(0px, calc(144px - 11.9vw));
+  }
+}
+@media (max-width: 800px) {
+  .home-v46__booking {
+    min-height: 44px;
+    gap: 8px;
+    padding: 6px 16px 6px 8px;
+    font-size: 14px;
+  }
+  .home-v46__arrow {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-width: 600px) {
+  .home-v46__booking {
+    top: calc(32% - 44px);
+  }
+  .home-v46__tagline {
+    top: 96%;
+    left: 6%;
+  }
+  .home-v46__stage {
+    margin-bottom: 144px;
+  }
+}
