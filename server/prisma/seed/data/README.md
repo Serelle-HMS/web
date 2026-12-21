@@ -31,3 +31,9 @@ npm run seed
 # Hoặc tạo mới schema + seed từ đầu
 npm run db:setup
 ```
+
+## Danh sách bác sĩ cho mô phỏng đặt lịch (SE-86)
+
+`directory.json` bổ sung 30 hồ sơ từ danh sách Tâm Anh của bản local vào 6 chuyên khoa.
+Mỗi hồ sơ lưu liên kết nguồn trong `profileUrl`. Seed dùng mã cuối đường dẫn làm định danh tài khoản nội bộ để chạy lại vẫn giữ cùng bác sĩ và lịch hẹn.
+Khung giờ và sức chứa do luồng P5 của SERELLE tính. Các lượt đặt trong đồ án là mô phỏng, không gửi tới bệnh viện.

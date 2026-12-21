@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +41,15 @@ interface DoctorSeed {
   experience: string;
   scopeText: string;
   tags: string[];
+}
+
+interface DirectorySeed {
+  specialtyName: string;
+  fullName: string;
+  title: string;
+  avatarUrl: string;
+  profileUrl: string;
+  scopeText: string;
 }
 
 interface PatientSeed {
@@ -204,6 +214,23 @@ async function main() {
       },
     });
     doctorMap.set(item.email, { id: doctor.id, specialtyPrice: specialtyInfo.price });
+  }
+
+  // Hồ sơ tham gia luồng đặt lịch mô phỏng, dùng địa chỉ nội bộ ổn định khi seed lại.
+  const directoryPassword = await bcrypt.hash(randomUUID(), 10);
+  const directory = readJson<DirectorySeed[]>('directory.json');
+  for (const { specialtyName, profileUrl, ...profile } of directory) {
+    const specialty = specialtyMap.get(specialtyName);
+    if (!specialty) throw new Error(`Không tìm thấy chuyên khoa ${specialtyName}`);
+    const slug = new URL(profileUrl).pathname.split('/').filter(Boolean).pop();
+    if (!slug) throw new Error(`Thiếu mã hồ sơ bác sĩ: ${profileUrl}`);
+    const email = `${slug}@directory.invalid`;
+    const data = { ...profile, specialtyId: specialty.id };
+    await prisma.user.upsert({
+      where: { email },
+      update: { doctor: { upsert: { update: data, create: data } } },
+      create: { email, role: 'DOCTOR', passwordHash: directoryPassword, doctor: { create: data } },
+    });
   }
 
   // 3. Tài khoản và hồ sơ bệnh nhân mẫu
@@ -478,7 +505,7 @@ async function main() {
   }
 
   console.log(
-    `Seed hoàn tất: ${specialtiesData.length} chuyên khoa, ${doctorsData.length} bác sĩ, ${patientsData.length} bệnh nhân, ${articlesData.length} bài viết, ${appointmentsData.length} lịch hẹn.`,
+    `Seed hoàn tất: ${specialtiesData.length} chuyên khoa, ${doctorsData.length + directory.length} bác sĩ, ${patientsData.length} bệnh nhân, ${articlesData.length} bài viết, ${appointmentsData.length} lịch hẹn.`,
   );
 }
 
