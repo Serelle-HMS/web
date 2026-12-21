@@ -32,8 +32,8 @@ export const createAppointmentSchema = z.object({
     .positive('Mã bác sĩ không hợp lệ.'),
   date: bookingDateSchema,
   timeSlot: z.enum(TIME_SLOTS, 'Khung giờ khám không hợp lệ.'),
-  // SE-39 (Thanh Minh) sẽ bỏ .default(false) để bắt buộc gửi hasInsurance
-  hasInsurance: z.boolean('Vui lòng chọn tình trạng bảo hiểm y tế.').default(false),
+  // SE-39: bắt buộc gửi lựa chọn BHYT (true hoặc false), không nhận số thẻ
+  hasInsurance: z.boolean('Vui lòng chọn tình trạng bảo hiểm y tế.'),
 });
 
 export type CreateAppointmentBody = z.infer<typeof createAppointmentSchema>;

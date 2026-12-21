@@ -8,16 +8,11 @@ import {
 import { appointmentInclude, toAppointmentDto } from '../../lib/dto/appointment.js';
 import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
-import { isSlotEnded, isWeekday, isWithinBookingWindow, toDbDate } from '../../lib/time.js';
+import { isSlotEnded, toDbDate } from '../../lib/time.js';
+import { assertBookingDateAllowed, filterAvailableDoctorsByDate } from '../p4-dates/service.js';
 import type { CreateAppointmentBody } from './schema.js';
 
 const activeStatuses: AppointmentStatus[] = ['PENDING_PAYMENT', 'PAID'];
-
-function assertBookingDate(date: string): void {
-  if (!isWeekday(date) || !isWithinBookingWindow(date)) {
-    throw new AppError('DATE_NOT_ALLOWED');
-  }
-}
 
 export function listSpecialties() {
   return prisma.specialty.findMany({
@@ -39,7 +34,7 @@ export function listSpecialties() {
 
 export async function listSpecialtyDoctors(id: number, date?: string) {
   if (date !== undefined) {
-    assertBookingDate(date);
+    assertBookingDateAllowed(date);
   }
 
   const specialty = await prisma.specialty.findUnique({
@@ -68,36 +63,12 @@ export async function listSpecialtyDoctors(id: number, date?: string) {
     return specialty.doctors.map((doctor) => ({ ...doctor, price: specialty.price }));
   }
 
-  const selectableSlots = TIME_SLOTS.filter((slot) => !isSlotEnded(date, slot));
-  if (selectableSlots.length === 0 || specialty.doctors.length === 0) {
-    return [];
-  }
-
-  const counts = await prisma.appointment.groupBy({
-    by: ['doctorId', 'timeSlot'],
-    where: {
-      doctorId: { in: specialty.doctors.map((doctor) => doctor.id) },
-      date: toDbDate(date),
-      timeSlot: { in: selectableSlots },
-      status: { in: activeStatuses },
-    },
-    _count: { _all: true },
-  });
-  const bookedByDoctorSlot = new Map(
-    counts.map(({ doctorId, timeSlot, _count }) => [`${doctorId}:${timeSlot}`, _count._all]),
-  );
-
-  return specialty.doctors
-    .filter((doctor) =>
-      selectableSlots.some(
-        (slot) => (bookedByDoctorSlot.get(`${doctor.id}:${slot}`) ?? 0) < SLOT_CAPACITY,
-      ),
-    )
-    .map((doctor) => ({ ...doctor, price: specialty.price }));
+  const availableDoctors = await filterAvailableDoctorsByDate(specialty.doctors, date);
+  return availableDoctors.map((doctor) => ({ ...doctor, price: specialty.price }));
 }
 
 export async function listDoctorSlots(doctorId: number, date: string) {
-  assertBookingDate(date);
+  assertBookingDateAllowed(date);
 
   const doctor = await prisma.doctor.findUnique({ where: { id: doctorId }, select: { id: true } });
   if (!doctor) throw new AppError('NOT_FOUND');
@@ -125,7 +96,7 @@ export async function createAppointment(patientId: number | null, input: CreateA
   if (!patientId) throw new AppError('PROFILE_REQUIRED');
 
   const { doctorId, date, timeSlot, hasInsurance } = input;
-  assertBookingDate(date);
+  assertBookingDateAllowed(date);
   if (isSlotEnded(date, timeSlot)) throw new AppError('SLOT_PASSED');
 
   const dbDate = toDbDate(date);
