@@ -27,6 +27,8 @@ export const MAX_PENDING_PER_PATIENT = 1;
 export const PAGE_SIZE = 10;
 // Mục 5.46: danh sách bệnh nhân, lịch đặt khám, giao dịch và tài khoản bác sĩ ở cổng quản trị.
 export const ADMIN_PAGE_SIZE = 8;
+// Mục 5.42: khoảng ngày tự chọn dài tối đa (tính cả hai đầu).
+export const CUSTOM_PERIOD_MAX_DAYS = 366;
 
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 export const MAX_IMAGES_PER_VISIT = 10;
