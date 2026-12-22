@@ -94,7 +94,9 @@ export function ArticlesPage() {
           </button>
         ))}
       </div>
-      {!items.length ? (
+      {articles.isPlaceholderData ? (
+        <p role="status">Đang tải bài viết...</p>
+      ) : !items.length ? (
         <EmptyState title="Chưa có bài viết" description="Hiện không có bài viết phù hợp." />
       ) : (
         <>

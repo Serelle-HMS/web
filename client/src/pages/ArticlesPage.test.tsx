@@ -81,4 +81,26 @@ describe('ArticlesPage', () => {
       '/bai-viet',
     );
   });
+  it('hides previous articles while the specialty filter is loading', async () => {
+    let finish: (() => void) | undefined;
+    const counts = { all: 1, bySpecialty: [{ specialtyId: 1, count: 1 }] };
+    const { user } = renderWithProviders(<ArticlesPage />, {
+      route: '/bai-viet',
+      api: {
+        'GET /api/specialties': { body: [specialty] },
+        'GET /api/articles': ({ url }) =>
+          new URL(url, 'http://localhost').searchParams.has('specialtyId')
+            ? new Promise((resolve) => {
+                finish = () => resolve({ body: { counts, items: [] } });
+              })
+            : { body: { counts, items: [article] } },
+      },
+    });
+    expect(await screen.findByRole('link', { name: /Bài viết sức khỏe/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Nội khoa (1)' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải bài viết');
+    expect(screen.queryByRole('link', { name: /Bài viết sức khỏe/ })).not.toBeInTheDocument();
+    finish?.();
+    expect(await screen.findByRole('heading', { name: 'Chưa có bài viết' })).toBeInTheDocument();
+  });
 });
