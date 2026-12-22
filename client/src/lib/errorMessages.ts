@@ -1,6 +1,6 @@
 import type { ErrorCode } from '../api/types';
 
-// Đủ 16 mã lỗi theo bảng Mã lỗi trong Danh sách API (mục 2).
+// Đủ 18 mã lỗi theo bảng Mã lỗi trong Danh sách API (mục 2).
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   VALIDATION_ERROR: 'Dữ liệu gửi lên không hợp lệ.',
   DATE_NOT_ALLOWED: 'Ngày khám không hợp lệ.',
@@ -17,6 +17,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   NOT_PENDING_PAYMENT: 'Phiếu khám không còn ở trạng thái chờ thanh toán.',
   TOO_MANY_PENDING: 'Bạn còn một phiếu chờ thanh toán. Hãy thanh toán hoặc hủy phiếu đó trước.',
   NOT_CANCELLABLE: 'Phiếu khám không thuộc trường hợp được hủy.',
+  ACCOUNT_LOCKED: 'Tài khoản đã bị khóa. Liên hệ phòng khám để được hỗ trợ.',
+  NOT_ACCEPTING: 'Bác sĩ hoặc chuyên khoa này đang tạm ngưng nhận khám.',
   INTERNAL_ERROR: 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
 };
 

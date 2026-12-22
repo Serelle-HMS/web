@@ -40,10 +40,42 @@
 
   --color-overlay-scrim: rgb(17 17 17 / 0.45);
 
+  /* Cổng quản trị (wiki Thiết kế giao diện mục 11): trùng tên và mã màu với biến admin/* trong
+     Figma. Chip trạng thái của bảng dùng lại bộ success/danger ở trên. */
+  --color-admin-accent: #1e293b;
+  --color-admin-accent-soft: #f1f5f9;
+  --color-admin-on-accent: #ffffff;
+  --color-admin-bg: #f8f8f6;
+  --color-admin-surface: #ffffff;
+  --color-admin-border: #e2e2de;
+  --color-admin-border-soft: #ecece8;
+  --color-admin-border-strong: #d0d0cb;
+  --color-admin-text: #111111;
+  --color-admin-text-secondary: #575752;
+  --color-admin-slate-mid: #334155;
+  --color-admin-slate-light: #64748b;
+  --color-admin-slate-track: #e2e8f0;
+  --color-admin-chart-2: #e11d48;
+  --color-admin-chart-3: #fbbf24;
+  --color-admin-age-1: #0f172a;
+  --color-admin-age-2: #334155;
+  --color-admin-age-3: #64748b;
+  --color-admin-age-4: #94a3b8;
+  --color-admin-age-5: #cbd5e1;
+  --color-admin-trend-up-text: #15803d;
+  --color-admin-trend-up-bg: #dcfce7;
+  --color-admin-trend-up-border: #4ade80;
+  --color-admin-trend-down-text: #b91c1c;
+  --color-admin-trend-down-bg: #fee2e2;
+  --color-admin-trend-down-border: #f87171;
+  --drop-shadow-admin-dialog: 0 18px 21px rgb(16 24 40 / 0.18);
+
   /* Kiểu chữ: một họ Plus Jakarta Sans cho cả tiêu đề lẫn nội dung.
      --font-display giữ lại để class font-display đang dùng không bị vỡ. */
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-display: 'Plus Jakarta Sans', sans-serif;
+  /* Cổng quản trị dùng phông riêng. */
+  --font-admin: 'Google Sans Flex', 'Plus Jakarta Sans', sans-serif;
 
   /* Bo góc */
   --radius-sm: 6px;
@@ -198,4 +230,99 @@
   line-height: 24px;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+/* Kiểu chữ Admin/* của cổng quản trị (wiki mục 11.2). */
+@utility text-admin-page-title {
+  font-family: var(--font-admin);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+@utility text-admin-greeting {
+  font-family: var(--font-admin);
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+@utility text-admin-card-title {
+  font-family: var(--font-admin);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+@utility text-admin-hero {
+  font-family: var(--font-admin);
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 500;
+}
+
+@utility text-admin-number {
+  font-family: var(--font-admin);
+  font-size: 34px;
+  line-height: 38px;
+  font-weight: 500;
+}
+
+@utility text-admin-metric {
+  font-family: var(--font-admin);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+@utility text-admin-sub-metric {
+  font-family: var(--font-admin);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+@utility text-admin-nav {
+  font-family: var(--font-admin);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+@utility text-admin-nav-active {
+  font-family: var(--font-admin);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+@utility text-admin-body {
+  font-family: var(--font-admin);
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+}
+
+@utility text-admin-table {
+  font-family: var(--font-admin);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 400;
+}
+
+@utility text-admin-table-medium {
+  font-family: var(--font-admin);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+@utility text-admin-label {
+  font-family: var(--font-admin);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
 }

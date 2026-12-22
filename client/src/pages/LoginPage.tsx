@@ -4,10 +4,12 @@ import { ApiError, authApi } from '../api/client';
 import { Button, DemoChip, Input, useToast } from '../components';
 import { useAuth } from '../contexts/AuthContext';
 import { NETWORK_ERROR_MESSAGE, validateEmail } from '../lib/authValidation';
+import { ERROR_MESSAGES } from '../lib/errorMessages';
+import { homePathFor } from '../lib/roles';
 import { AuthFormError, AuthPanel, PasswordInput } from './AuthFields';
 
 export function LoginPage() {
-  const { setUser } = useAuth();
+  const { setUser, accountLocked, setAccountLocked } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -21,6 +23,7 @@ export function LoginPage() {
     event.preventDefault();
     if (submitting) return;
     setErrorMessage('');
+    setAccountLocked(false);
     const errors = {
       email: validateEmail(email),
       password: password ? undefined : 'Vui lòng nhập mật khẩu.',
@@ -37,11 +40,12 @@ export function LoginPage() {
         title: 'Đăng nhập thành công',
         description: `Xin chào ${user.fullName ?? user.email}.`,
       });
-      navigate(user.role === 'DOCTOR' ? '/bac-si/lich-hen' : '/dat-lich/chuyen-khoa', {
-        replace: true,
-      });
+      navigate(homePathFor(user.role), { replace: true });
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'INVALID_CREDENTIALS') {
+      if (
+        error instanceof ApiError &&
+        (error.code === 'INVALID_CREDENTIALS' || error.code === 'ACCOUNT_LOCKED')
+      ) {
         setFieldErrors({ password: error.message });
       } else if (error instanceof ApiError && error.fields) {
         setFieldErrors(error.fields);
@@ -88,7 +92,9 @@ export function LoginPage() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          error={fieldErrors.password}
+          error={
+            fieldErrors.password ?? (accountLocked ? ERROR_MESSAGES.ACCOUNT_LOCKED : undefined)
+          }
           required
           showRequiredMarker={false}
         />

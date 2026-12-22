@@ -117,4 +117,48 @@ describe('client/src/pages/LoginPage.tsx', () => {
       { email: 'kiemtra@serelle.test', password: 'matkhau123' },
     ]);
   });
+
+  it('chuyển tới /admin khi quản trị viên đăng nhập thành công', async () => {
+    const adminUser: User = {
+      id: 1,
+      email: 'admin@serelle.test',
+      role: 'ADMIN',
+      fullName: 'Quản trị viên',
+      avatarUrl: null,
+      hasProfile: true,
+    };
+
+    const { user } = renderWithProviders(<LoginPage />, {
+      route: '/dang-nhap',
+      api: {
+        'POST /api/auth/login': { status: 200, body: { user: adminUser } },
+      },
+    });
+
+    await user.type(screen.getByLabelText(/^Email/), adminUser.email);
+    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    expect(await screen.findByTestId('location')).toHaveTextContent(/^\/admin$/);
+  });
+
+  it('hiện câu tài khoản bị khóa ngay dưới ô mật khẩu khi API trả ACCOUNT_LOCKED', async () => {
+    const { user } = renderWithProviders(<LoginPage />, {
+      route: '/dang-nhap',
+      api: {
+        'POST /api/auth/login': apiError(403, 'ACCOUNT_LOCKED'),
+      },
+    });
+
+    await user.type(screen.getByLabelText(/^Email/), 'benhnhan@serelle.test');
+    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    const password = screen.getByLabelText(/^Mật khẩu/);
+    await screen.findByText('Tài khoản đã bị khóa. Liên hệ phòng khám để được hỗ trợ.');
+    expect(password).toHaveAttribute('aria-invalid', 'true');
+    expect(password).toHaveAccessibleDescription(
+      'Tài khoản đã bị khóa. Liên hệ phòng khám để được hỗ trợ.',
+    );
+  });
 });
