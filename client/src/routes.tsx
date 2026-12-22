@@ -11,6 +11,7 @@ import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
+import { PaymentPage } from './pages/PaymentPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
 
@@ -163,7 +164,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P8" title="Thanh toán tiền khám" />,
+    element: <PaymentPage />,
   },
   {
     code: 'P9',
