@@ -4,6 +4,7 @@ import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { homePathFor } from './lib/roles';
 import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
 import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
@@ -299,7 +300,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-100" />,
+    element: <AdminDashboardPage />,
   },
   {
     code: 'A2',
