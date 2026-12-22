@@ -220,4 +220,28 @@ describe('DoctorExamResultPage', () => {
       ),
     ).toHaveLength(1);
   });
+  it('blocks a repeated upload when the server response does not establish whether images were saved', async () => {
+    const { user, fetchMock } = renderWithProviders(<DoctorExamResultPage />, {
+      route: '/bac-si/nhap-ket-qua/4',
+      path: '/bac-si/nhap-ket-qua/:id',
+      authUser: doctor,
+      api: { ...api, 'POST /api/doctor/appointments/4/images': apiError(500, 'INTERNAL_ERROR') },
+    });
+    await user.type(await screen.findByLabelText(/Kết quả khám và điều trị/), 'Khám bình thường');
+    await user.upload(
+      screen.getByLabelText(/Chọn hoặc kéo thả ảnh JPG/),
+      new File(['jpg'], 'ketqua.jpg', { type: 'image/jpeg' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' }));
+    expect(
+      await screen.findByText(/Không xác định được ảnh đã tải lên hay chưa/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' })).toBeDisabled();
+    expect(
+      fetchMock.mock.calls.filter(
+        ([url, options]) => String(url).endsWith('/images') && options?.method === 'POST',
+      ),
+    ).toHaveLength(1);
+    expect(requestBodies(fetchMock, 'PUT /api/doctor/appointments/4/exam-result')).toHaveLength(0);
+  });
 });

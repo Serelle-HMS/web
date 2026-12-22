@@ -39,6 +39,7 @@ function ResultForm({
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [partialSaveError, setPartialSaveError] = useState<string | null>(null);
+  const [uploadUnconfirmed, setUploadUnconfirmed] = useState(false);
   const visibleImages = existingImages.filter((item) => !deletedIds.includes(item.id));
   const save = useMutation({
     mutationFn: async () => {
@@ -46,12 +47,20 @@ function ResultForm({
       if (files.length) {
         const body = new FormData();
         files.forEach((file) => body.append('images', file));
-        const uploaded = await apiClient.post<ExamImage[]>(
-          `/api/doctor/appointments/${appointment.id}/images`,
-          body,
-        );
-        setExistingImages((items) => [...items, ...uploaded]);
-        setFiles([]);
+        try {
+          const uploaded = await apiClient.post<ExamImage[]>(
+            `/api/doctor/appointments/${appointment.id}/images`,
+            body,
+          );
+          setExistingImages((items) => [...items, ...uploaded]);
+          setFiles([]);
+        } catch (error) {
+          // Only FILE_INVALID is guaranteed to be rejected before the server saves files.
+          if (!(error instanceof ApiError && error.code === 'FILE_INVALID')) {
+            setUploadUnconfirmed(true);
+          }
+          throw error;
+        }
       }
       const result = await apiClient.put<ExamResult>(
         `/api/doctor/appointments/${appointment.id}/exam-result`,
@@ -170,7 +179,7 @@ function ResultForm({
       next.followUpDate = `Ngày tái khám phải là ngày làm việc, sau ngày khám và không quá ${FOLLOW_UP_MAX_DAYS} ngày.`;
     setErrors(next);
     setPartialSaveError(null);
-    if (!Object.keys(next).length && !save.isPending) save.mutate();
+    if (!Object.keys(next).length && !save.isPending && !uploadUnconfirmed) save.mutate();
   }
   return (
     <form
@@ -326,6 +335,12 @@ function ResultForm({
           onChange={(event) => setFollowUpDate(event.target.value)}
           helper="Hệ thống gửi email nhắc trước một ngày."
         />
+        {uploadUnconfirmed && (
+          <p role="alert" className="text-danger-text">
+            Không xác định được ảnh đã tải lên hay chưa. Hãy lưu lại nội dung đang nhập, tải lại
+            trang và kiểm tra danh sách ảnh trước khi thử lại.
+          </p>
+        )}
         {partialSaveError && (
           <p role="alert" className="text-danger-text">
             {partialSaveError}
@@ -340,7 +355,7 @@ function ResultForm({
           <Button variant="secondary" disabled={save.isPending} onClick={() => void navigate(-1)}>
             Hủy
           </Button>
-          <Button type="submit" isLoading={save.isPending}>
+          <Button type="submit" isLoading={save.isPending} disabled={uploadUnconfirmed}>
             Lưu kết quả và hoàn tất
           </Button>
         </div>
