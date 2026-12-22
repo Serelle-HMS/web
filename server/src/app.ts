@@ -34,6 +34,9 @@ import { doctorPrescriptionsRouter } from './modules/d5b-prescriptions/routes.js
 import { doctorPatientsRouter } from './modules/d6a-patients/routes.js'; // SE-81 (GET /api/doctor/patients)
 import { doctorPatientRecordRouter } from './modules/d6-patient-record/routes.js'; // SE-71 (GET /api/doctor/patients/:patientId)
 
+// --- Nhóm /api/admin (chỉ dành cho quản trị viên) ---
+import { adminPatientsRouter } from './modules/a3-patients/routes.js'; // SE-103 (GET /api/admin/patients, PATCH /api/admin/users/:userId/lock)
+
 const app = express();
 
 app.use(express.json());
@@ -72,6 +75,9 @@ app.use('/api/doctor/lab-results', doctorLabResultsRouter); // SE-85
 app.use('/api/doctor/prescriptions', doctorPrescriptionsRouter); // SE-83
 app.use('/api/doctor/patients', doctorPatientsRouter); // SE-81
 app.use('/api/doctor/patients', doctorPatientRecordRouter); // SE-71
+
+// --- Nhóm /api/admin ---
+app.use('/api/admin', adminPatientsRouter); // SE-103
 
 app.use('/api', (_req, _res, next) => {
   next(new AppError('NOT_FOUND'));
