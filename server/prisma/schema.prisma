@@ -10,6 +10,19 @@ datasource db {
 enum Role {
   PATIENT
   DOCTOR
+  ADMIN
+}
+
+enum AuditAction {
+  LOGIN
+  LOCK_ACCOUNT
+  UNLOCK_ACCOUNT
+  CREATE_DOCTOR
+  UPDATE_CATALOG
+  CREATE_RECORD
+  UPDATE_RECORD
+  COMPLETE_RECORD
+  OPEN_PATIENT_RECORD
 }
 
 enum Gender {
@@ -74,10 +87,12 @@ model User {
   email        String   @unique
   passwordHash String
   role         Role
+  isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
 
-  patient Patient?
-  doctor  Doctor?
+  patient   Patient?
+  doctor    Doctor?
+  auditLogs AuditLog[]
 }
 
 model Patient {
@@ -93,6 +108,7 @@ model Patient {
   street        String
   allergyStatus AllergyStatus @default(UNDECLARED)
   allergyNote   String?
+  createdAt     DateTime      @default(now())
 
   user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   appointments        Appointment[]
@@ -103,6 +119,7 @@ model Patient {
 model Specialty {
   id               Int      @id @default(autoincrement())
   name             String   @unique
+  isActive         Boolean  @default(true)
   shortDescription String   @default("")
   price            Int
   scope            String[] @default([])
@@ -113,17 +130,18 @@ model Specialty {
 }
 
 model Doctor {
-  id          Int      @id @default(autoincrement())
-  userId      Int      @unique
-  specialtyId Int
-  fullName    String
-  title       String   @default("BS.")
-  avatarUrl   String?
-  room        String   @default("")
-  floor       String   @default("")
-  experience  String   @default("")
-  scopeText   String   @default("")
-  tags        String[] @default([])
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @unique
+  specialtyId         Int
+  fullName            String
+  title               String   @default("BS.")
+  avatarUrl           String?
+  room                String   @default("")
+  floor               String   @default("")
+  experience          String   @default("")
+  scopeText           String   @default("")
+  tags                String[] @default([])
+  isAcceptingBookings Boolean  @default(true)
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   specialty    Specialty     @relation(fields: [specialtyId], references: [id])
@@ -276,4 +294,18 @@ model EmailLog {
   @@unique([appointmentId, kind, refDate])
   @@unique([medicationReminderId, kind, refDate])
   @@index([kind, refDate])
+}
+
+model AuditLog {
+  id          Int         @id @default(autoincrement())
+  actorUserId Int
+  action      AuditAction
+  targetLabel String
+  createdAt   DateTime    @default(now())
+
+  actor User @relation(fields: [actorUserId], references: [id])
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([actorUserId])
 }

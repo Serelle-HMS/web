@@ -16,6 +16,8 @@ export type ErrorCode =
   | 'NOT_PENDING_PAYMENT'
   | 'TOO_MANY_PENDING'
   | 'NOT_CANCELLABLE'
+  | 'ACCOUNT_LOCKED'
+  | 'NOT_ACCEPTING'
   | 'INTERNAL_ERROR';
 
 export const ERROR_HTTP_STATUS: Record<ErrorCode, number> = {
@@ -34,6 +36,8 @@ export const ERROR_HTTP_STATUS: Record<ErrorCode, number> = {
   NOT_PENDING_PAYMENT: 409,
   TOO_MANY_PENDING: 409,
   NOT_CANCELLABLE: 409,
+  ACCOUNT_LOCKED: 403,
+  NOT_ACCEPTING: 409,
   INTERNAL_ERROR: 500,
 };
 
@@ -53,6 +57,8 @@ export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   NOT_PENDING_PAYMENT: 'Phiếu khám không còn ở trạng thái chờ thanh toán.',
   TOO_MANY_PENDING: 'Bạn còn một phiếu chờ thanh toán. Hãy thanh toán hoặc hủy phiếu đó trước.',
   NOT_CANCELLABLE: 'Phiếu khám không thuộc trường hợp được hủy.',
+  ACCOUNT_LOCKED: 'Tài khoản đã bị khóa. Liên hệ phòng khám để được hỗ trợ.',
+  NOT_ACCEPTING: 'Bác sĩ hoặc chuyên khoa này đang tạm ngưng nhận khám.',
   INTERNAL_ERROR: 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
 };
 

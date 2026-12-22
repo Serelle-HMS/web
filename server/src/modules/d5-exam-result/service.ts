@@ -9,6 +9,7 @@ import {
   MAX_IMAGES_PER_VISIT,
   MAX_IMAGE_SIZE_BYTES,
 } from '../../config/rules.js';
+import { auditTarget, writeAudit } from '../../lib/audit.js';
 import { EMAIL_TEMPLATES, sendEmail } from '../../lib/email.js';
 import { AppError } from '../../lib/errors.js';
 import { createNotification, NOTIFICATION_TEMPLATES } from '../../lib/notify.js';
@@ -298,6 +299,14 @@ export async function saveDoctorExamResult(
       );
     }
   });
+
+  // Mục 5.45: ghi sau khi lưu xong; nhật ký không chứa nội dung lâm sàng.
+  const actorUserId = appointment.doctor.userId;
+  const target = auditTarget.visit(appointment, appointment.patient.patientCode);
+  await writeAudit(actorUserId, isFirstSave ? 'CREATE_RECORD' : 'UPDATE_RECORD', target);
+  if (appointment.visitStatus !== 'COMPLETED') {
+    await writeAudit(actorUserId, 'COMPLETE_RECORD', target);
+  }
 
   if (followUpChanged && input.followUpDate) {
     const formattedDate = formatDateVN(input.followUpDate);

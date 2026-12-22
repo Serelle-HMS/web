@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '@prisma/client';
+import type { AppointmentStatus, Prisma } from '@prisma/client';
 import {
   ALMOST_FULL_THRESHOLD,
   MAX_PENDING_PER_PATIENT,
@@ -14,8 +14,30 @@ import type { CreateAppointmentBody } from './schema.js';
 
 const activeStatuses: AppointmentStatus[] = ['PENDING_PAYMENT', 'PAID'];
 
+// Mục 5.39: bác sĩ tạm ngưng hoặc bị khóa tài khoản không nhận thêm lịch.
+const acceptingDoctorWhere = {
+  isAcceptingBookings: true,
+  user: { isActive: true },
+} satisfies Prisma.DoctorWhereInput;
+
+const bookingStatusSelect = {
+  isAcceptingBookings: true,
+  user: { select: { isActive: true } },
+} satisfies Prisma.DoctorSelect;
+
+function assertAcceptingBookings(doctor: {
+  isAcceptingBookings: boolean;
+  user: { isActive: boolean };
+  specialty: { isActive: boolean };
+}): void {
+  if (!doctor.isAcceptingBookings || !doctor.user.isActive || !doctor.specialty.isActive) {
+    throw new AppError('NOT_ACCEPTING');
+  }
+}
+
 export function listSpecialties() {
   return prisma.specialty.findMany({
+    where: { isActive: true },
     select: {
       id: true,
       name: true,
@@ -24,6 +46,7 @@ export function listSpecialties() {
       scope: true,
       note: true,
       doctors: {
+        where: acceptingDoctorWhere,
         select: { id: true, fullName: true, title: true, room: true },
         orderBy: { id: 'asc' },
       },
@@ -41,7 +64,9 @@ export async function listSpecialtyDoctors(id: number, date?: string) {
     where: { id },
     select: {
       price: true,
+      isActive: true,
       doctors: {
+        where: acceptingDoctorWhere,
         select: {
           id: true,
           fullName: true,
@@ -58,6 +83,7 @@ export async function listSpecialtyDoctors(id: number, date?: string) {
     },
   });
   if (!specialty) throw new AppError('NOT_FOUND');
+  if (!specialty.isActive) return [];
 
   if (!date) {
     return specialty.doctors.map((doctor) => ({ ...doctor, price: specialty.price }));
@@ -70,8 +96,12 @@ export async function listSpecialtyDoctors(id: number, date?: string) {
 export async function listDoctorSlots(doctorId: number, date: string) {
   assertBookingDateAllowed(date);
 
-  const doctor = await prisma.doctor.findUnique({ where: { id: doctorId }, select: { id: true } });
+  const doctor = await prisma.doctor.findUnique({
+    where: { id: doctorId },
+    select: { ...bookingStatusSelect, specialty: { select: { isActive: true } } },
+  });
   if (!doctor) throw new AppError('NOT_FOUND');
+  assertAcceptingBookings(doctor);
 
   const counts = await prisma.appointment.groupBy({
     by: ['timeSlot'],
@@ -107,9 +137,13 @@ export async function createAppointment(patientId: number | null, input: CreateA
 
       const doctor = await tx.doctor.findUnique({
         where: { id: doctorId },
-        select: { id: true, specialty: { select: { id: true, price: true } } },
+        select: {
+          ...bookingStatusSelect,
+          specialty: { select: { id: true, price: true, isActive: true } },
+        },
       });
       if (!doctor) throw new AppError('NOT_FOUND');
+      assertAcceptingBookings(doctor);
 
       const pending = await tx.appointment.count({
         where: { patientId, status: 'PENDING_PAYMENT' },
