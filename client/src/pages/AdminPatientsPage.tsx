@@ -22,10 +22,11 @@ import {
   LockAccountDialog,
   type LockTarget,
 } from '../components/admin';
+import { AdminLoadError } from '../components/admin/AdminLoadError';
+import { useSearchDraft } from '../components/admin/useSearchDraft';
 import { formatNumberVN, formatPercentChange, formatPercentShare } from '../lib/numbers';
 import { formatShortDateVN, nowVN } from '../lib/time';
 
-const SEARCH_DELAY_MS = 300;
 const EMPTY = '—';
 
 const STATUS_LABELS = { ALL: 'Tất cả', ACTIVE: 'Hoạt động', LOCKED: 'Đã khóa' };
@@ -181,14 +182,6 @@ export function AdminPatientsPage() {
   const { data, error, isError, refetch } = useAdminPatients(filters);
   const [target, setTarget] = useState<LockTarget | null>(null);
 
-  const [search, setSearch] = useState(filters.q);
-  const [seenQuery, setSeenQuery] = useState(filters.q);
-  // Địa chỉ đổi từ bên ngoài (bấm lại mục ở thanh bên, đặt lại bộ lọc) thì ô tìm đổi theo.
-  if (filters.q !== seenQuery) {
-    setSeenQuery(filters.q);
-    if (search.trim() !== filters.q) setSearch(filters.q);
-  }
-
   const update = useCallback(
     (changes: Partial<AdminPatientFilters>) => {
       // Đổi bộ lọc hay từ khóa thì quay về trang đầu.
@@ -203,12 +196,8 @@ export function AdminPatientsPage() {
     [params, setParams],
   );
 
-  useEffect(() => {
-    const value = search.trim();
-    if (value === filters.q) return;
-    const timer = setTimeout(() => update({ q: value }), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [search, filters.q, update]);
+  const commitSearch = useCallback((q: string) => update({ q }), [update]);
+  const [search, setSearch] = useSearchDraft(filters.q, commitSearch);
 
   // Khóa hết người ở trang cuối (đang lọc theo trạng thái) thì lùi về trang cuối còn dữ liệu.
   const lastPage = data && data.total > 0 ? Math.ceil(data.total / data.pageSize) : 1;
@@ -256,20 +245,8 @@ export function AdminPatientsPage() {
           <AdminSearchInput label="Tìm tên, email hoặc mã BN" value={search} onChange={setSearch} />
         </div>
 
-        {isError ? (
-          <div className="flex flex-col items-center gap-3 border-t border-admin-border-soft p-12">
-            <p role="alert">{error.message}</p>
-            <AdminButton size="lg" onClick={() => void refetch()}>
-              Thử lại
-            </AdminButton>
-          </div>
-        ) : !data ? (
-          <p
-            role="status"
-            className="border-t border-admin-border-soft p-12 text-center text-admin-text-secondary"
-          >
-            Đang tải danh sách…
-          </p>
+        {isError || !data ? (
+          <AdminLoadError error={isError ? error : null} onRetry={() => void refetch()} />
         ) : data.total === 0 ? (
           <div className="border-t border-admin-border-soft">
             <AdminEmptyState

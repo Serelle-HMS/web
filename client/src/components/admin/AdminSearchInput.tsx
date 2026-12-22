@@ -5,12 +5,21 @@ export interface AdminSearchInputProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** Bề rộng theo khung Figma. */
+  widthClass?: string;
 }
 
 /** Ô tìm gọn trên thanh công cụ của bảng quản trị. */
-export function AdminSearchInput({ label, value, onChange }: AdminSearchInputProps) {
+export function AdminSearchInput({
+  label,
+  value,
+  onChange,
+  widthClass = 'w-[236px]',
+}: AdminSearchInputProps) {
   return (
-    <div className="flex h-[34px] w-[236px] items-center gap-2 rounded-pill border border-admin-border bg-admin-surface pr-3 pl-3.5 focus-within:border-admin-accent">
+    <div
+      className={`flex h-[34px] ${widthClass} items-center gap-2 rounded-pill border border-admin-border bg-admin-surface pr-3 pl-3.5 focus-within:border-admin-accent`}
+    >
       <input
         type="search"
         aria-label={label}

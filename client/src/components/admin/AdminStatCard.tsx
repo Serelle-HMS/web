@@ -8,6 +8,8 @@ export interface AdminStatCardProps {
   icon: ReactNode;
   /** Màu nền và màu icon ở góc phải. */
   tone?: 'neutral' | 'up' | 'down';
+  /** Đặt chip dưới số, cho giá trị dài. */
+  chipBelow?: boolean;
 }
 
 const ICON_CLASSES = {
@@ -16,7 +18,14 @@ const ICON_CLASSES = {
   down: 'bg-admin-trend-down-bg text-admin-trend-down-text',
 };
 
-export function AdminStatCard({ label, value, chip, icon, tone = 'neutral' }: AdminStatCardProps) {
+export function AdminStatCard({
+  label,
+  value,
+  chip,
+  icon,
+  tone = 'neutral',
+  chipBelow = false,
+}: AdminStatCardProps) {
   const labelId = useId();
 
   return (
@@ -29,7 +38,7 @@ export function AdminStatCard({ label, value, chip, icon, tone = 'neutral' }: Ad
         <p id={labelId} className="truncate text-admin-table text-admin-text-secondary">
           {label}
         </p>
-        <div className="flex items-center gap-2">
+        <div className={chipBelow ? 'flex flex-col items-start gap-1' : 'flex items-center gap-2'}>
           <p className="text-admin-metric whitespace-nowrap">{value}</p>
           {chip}
         </div>
