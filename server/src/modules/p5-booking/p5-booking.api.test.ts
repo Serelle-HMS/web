@@ -500,6 +500,7 @@ describe('p5-booking — chuyên khoa, bác sĩ, khung giờ và đặt phiếu 
         doctorId: otherDoctor.id,
         date: '2026-12-10',
         timeSlot: '07:00',
+        hasInsurance: false,
       });
       expectApiError(dupRes, 409, 'DUPLICATE_BOOKING');
 
@@ -526,6 +527,7 @@ describe('p5-booking — chuyên khoa, bác sĩ, khung giờ và đặt phiếu 
         doctorId: otherDoctor.id,
         date: '2026-12-11',
         timeSlot: '15:00',
+        hasInsurance: false,
       });
       expect(slot15Res.status).toBe(201);
       expect(slot15Res.body.hasInsurance).toBe(false);
@@ -603,6 +605,85 @@ describe('p5-booking — chuyên khoa, bác sĩ, khung giờ và đặt phiếu 
         select: { price: true },
       });
       expect(storedFirst.price).toBe(300_000);
+    });
+  });
+
+  describe('SE-39 — xác nhận bảo hiểm y tế (hasInsurance)', () => {
+    it('trả 400 VALIDATION_ERROR khi thiếu hoặc sai kiểu hasInsurance', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const { doctor } = await createDoctor();
+      const { user } = await createPatient();
+
+      const missingRes = await apiAs(user).post('/api/appointments').send({
+        doctorId: doctor.id,
+        date: '2026-12-08',
+        timeSlot: '09:00',
+      });
+      expectApiError(missingRes, 400, 'VALIDATION_ERROR', ['hasInsurance']);
+
+      for (const badValue of ['true', 'false', 1, null]) {
+        const badTypeRes = await apiAs(user).post('/api/appointments').send({
+          doctorId: doctor.id,
+          date: '2026-12-08',
+          timeSlot: '09:00',
+          hasInsurance: badValue,
+        });
+        expectApiError(badTypeRes, 400, 'VALIDATION_ERROR', ['hasInsurance']);
+      }
+    });
+
+    it('lưu đúng hasInsurance (true/false), không đổi giá, và trả lại ở P9 (SE-45) cùng D3 (SE-51)', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const specialty = await createSpecialty({ name: 'Tiêu hóa', price: 150_000 });
+      const { user: doctorUser, doctor } = await createDoctor({ specialty });
+      const { user: userWithIns } = await createPatient();
+      const { user: userWithoutIns } = await createPatient();
+
+      const withInsRes = await apiAs(userWithIns).post('/api/appointments').send({
+        doctorId: doctor.id,
+        date: '2026-12-08',
+        timeSlot: '09:00',
+        hasInsurance: true,
+        insuranceNumber: 'DN4790123456789',
+      });
+      expect(withInsRes.status).toBe(201);
+      expect(withInsRes.body.hasInsurance).toBe(true);
+      expect(withInsRes.body.price).toBe(150_000);
+      expect('insuranceNumber' in withInsRes.body).toBe(false);
+
+      const withoutInsRes = await apiAs(userWithoutIns).post('/api/appointments').send({
+        doctorId: doctor.id,
+        date: '2026-12-08',
+        timeSlot: '13:00',
+        hasInsurance: false,
+      });
+      expect(withoutInsRes.status).toBe(201);
+      expect(withoutInsRes.body.hasInsurance).toBe(false);
+      expect(withoutInsRes.body.price).toBe(150_000);
+
+      // Kiểm tra trả lại ở P9 (GET /api/appointments/:id)
+      const ticketRes = await apiAs(userWithIns).get(`/api/appointments/${withInsRes.body.id}`);
+      expect(ticketRes.status).toBe(200);
+      expect(ticketRes.body.hasInsurance).toBe(true);
+
+      // Chuyển sang PAID để kiểm tra trả lại ở D3 (GET /api/doctor/appointments & /:id)
+      await prisma.appointment.update({
+        where: { id: withInsRes.body.id as number },
+        data: { status: 'PAID', visitStatus: 'WAITING', ticketNumber: 1 },
+      });
+
+      const doctorListRes = await apiAs(doctorUser).get('/api/doctor/appointments?date=2026-12-08');
+      expect(doctorListRes.status).toBe(200);
+      const slot0900 = doctorListRes.body.slots.find(
+        (s: { timeSlot: string }) => s.timeSlot === '09:00',
+      );
+      expect(slot0900.appointments[0].hasInsurance).toBe(true);
+
+      const doctorDetailRes = await apiAs(doctorUser).get(
+        `/api/doctor/appointments/${withInsRes.body.id}`,
+      );
+      expect(doctorDetailRes.status).toBe(200);
+      expect(doctorDetailRes.body.hasInsurance).toBe(true);
     });
   });
 });

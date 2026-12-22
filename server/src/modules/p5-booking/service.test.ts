@@ -95,8 +95,10 @@ describe('booking schemas', () => {
     );
   });
 
-  it('defaults insurance to false and preserves explicit booleans', () => {
-    expect(createAppointmentSchema.parse(body)).toEqual({ ...body, hasInsurance: false });
+  it('requires boolean hasInsurance, preserves explicit booleans, and rejects missing/non-boolean values [SE-39]', () => {
+    expect(createAppointmentSchema.safeParse(body).success).toBe(false);
+    expect(createAppointmentSchema.safeParse({ ...body, hasInsurance: null }).success).toBe(false);
+    expect(createAppointmentSchema.safeParse({ ...body, hasInsurance: 1 }).success).toBe(false);
     expect(createAppointmentSchema.parse({ ...body, hasInsurance: false }).hasInsurance).toBe(
       false,
     );

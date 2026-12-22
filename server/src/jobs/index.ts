@@ -1,4 +1,5 @@
 import type { ScheduledTask } from 'node-cron';
+import { createDailyReminderCronJob } from './reminderJob.js';
 
 const scheduledTasks: ScheduledTask[] = [];
 
@@ -7,7 +8,10 @@ export function registerCronJob(task: ScheduledTask): void {
 }
 
 export function initCronJobs(): void {
-  // Các tác vụ nền (nhắc lịch khám, nhắc tái khám, nhắc uống thuốc) sẽ được đăng ký ở P12 và P15.
+  if (scheduledTasks.length > 0) {
+    return;
+  }
+  registerCronJob(createDailyReminderCronJob());
 }
 
 export function stopCronJobs(): void {
