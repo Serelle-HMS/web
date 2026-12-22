@@ -791,3 +791,30 @@ export interface UpdateSpecialtyBody {
   price?: number | null;
   isActive?: boolean;
 }
+
+/** Một phiếu ở màn Lịch đặt khám của cổng quản trị (A2). Không có tên người bệnh (mục 5.47). */
+export interface AdminAppointment {
+  id: number;
+  code: string;
+  date: string;
+  timeSlot: string;
+  specialty: { id: number; name: string };
+  doctor: { id: number; fullName: string; title: string };
+  patientCode: string;
+  price: number;
+  status: VisitStatus | 'CANCELLED';
+}
+
+export interface AdminAppointmentsResponse extends Paginated<AdminAppointment> {
+  /** Theo kỳ, chuyên khoa và bác sĩ đang lọc; không theo trạng thái và từ khóa. */
+  summary: {
+    from: string;
+    to: string;
+    total: number;
+    /** So với kỳ liền trước; null khi kỳ trước không có phiếu. */
+    totalChange: number | null;
+    waiting: number;
+    completed: number;
+    noShowOrCancelled: number;
+  };
+}
