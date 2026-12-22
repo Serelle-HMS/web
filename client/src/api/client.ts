@@ -34,6 +34,13 @@ export function setOnUnauthorized(listener: UnauthorizedListener | null): void {
   unauthorizedListener = listener;
 }
 
+type AccountLockedListener = () => void;
+let accountLockedListener: AccountLockedListener | null = null;
+
+export function setOnAccountLocked(listener: AccountLockedListener | null): void {
+  accountLockedListener = listener;
+}
+
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   /** Bỏ qua thông báo phiên hết hạn toàn cục (dùng cho các request nền tùy chọn). */
@@ -83,6 +90,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const isAuthEndpoint = path.startsWith('/api/auth/');
     if (response.status === 401 && !isAuthEndpoint && !skipAuthRedirect && unauthorizedListener) {
       unauthorizedListener();
+    }
+    // Mục 5.38: tài khoản bị khóa thì mọi API đều trả ACCOUNT_LOCKED. API đăng nhập được bỏ qua
+    // vì trang đăng nhập tự hiện lỗi dưới ô mật khẩu.
+    if (payload?.error?.code === 'ACCOUNT_LOCKED' && path !== '/api/auth/login') {
+      accountLockedListener?.();
     }
 
     if (payload?.error?.code) {

@@ -13,6 +13,7 @@ import type {
 export const ROLE_LABELS: Record<Role, string> = {
   PATIENT: 'Bệnh nhân',
   DOCTOR: 'Bác sĩ',
+  ADMIN: 'Quản trị viên',
 };
 
 export const GENDER_LABELS: Record<Gender, string> = {

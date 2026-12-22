@@ -22,9 +22,11 @@ export type ErrorCode =
   | 'NOT_PENDING_PAYMENT'
   | 'TOO_MANY_PENDING'
   | 'NOT_CANCELLABLE'
+  | 'ACCOUNT_LOCKED'
+  | 'NOT_ACCEPTING'
   | 'INTERNAL_ERROR';
 
-export type Role = 'PATIENT' | 'DOCTOR';
+export type Role = 'PATIENT' | 'DOCTOR' | 'ADMIN';
 export type Gender = 'MALE' | 'FEMALE';
 export type AllergyStatus = 'NONE' | 'HAS' | 'UNDECLARED';
 export type AppointmentStatus = 'PENDING_PAYMENT' | 'PAID' | 'CANCELLED';

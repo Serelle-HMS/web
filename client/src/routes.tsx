@@ -2,11 +2,13 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
+import { homePathFor } from './lib/roles';
+import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
-export type RouteLayoutKind = 'public-full' | 'auth' | 'patient' | 'doctor';
+export type RouteLayoutKind = 'public-full' | 'auth' | 'patient' | 'doctor' | 'admin';
 
 export interface AppRouteConfig {
   code: string;
@@ -261,6 +263,78 @@ export const APP_ROUTES: AppRouteConfig[] = [
     layout: 'doctor',
     element: <PlaceholderPage code="D6" title="Hồ sơ bệnh nhân" />,
   },
+
+  // Quản trị (cần đăng nhập, vai trò ADMIN). Tiêu đề hiện ở thanh trên cùng của AdminLayout.
+  {
+    code: 'A1',
+    ticket: 'SE-100', // SE-100 (A1 – Giao diện)
+    path: '/admin',
+    title: 'Tổng quan',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminPlaceholderPage ticket="SE-100" />,
+  },
+  {
+    code: 'A2',
+    ticket: 'SE-102', // SE-102 (A2 – Giao diện)
+    path: '/admin/lich-dat-kham',
+    title: 'Lịch đặt khám',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminPlaceholderPage ticket="SE-102" />,
+  },
+  {
+    code: 'A3',
+    ticket: 'SE-104', // SE-104 (A3 – Giao diện)
+    path: '/admin/benh-nhan',
+    title: 'Bệnh nhân',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminPlaceholderPage ticket="SE-104" />,
+  },
+  {
+    code: 'A4',
+    ticket: 'SE-106', // SE-106 (A4 – Giao diện)
+    path: '/admin/chuyen-khoa',
+    title: 'Chuyên khoa',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminPlaceholderPage ticket="SE-106" />,
+  },
+  {
+    code: 'A5',
+    ticket: 'SE-108', // SE-108 (A5 – Giao diện)
+    path: '/admin/bac-si',
+    title: 'Bác sĩ',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminPlaceholderPage ticket="SE-108" />,
+  },
+  {
+    code: 'A6',
+    ticket: 'SE-110', // SE-110 (A6 – Giao diện)
+    path: '/admin/thanh-toan',
+    title: 'Thanh toán',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminPlaceholderPage ticket="SE-110" />,
+  },
+  {
+    code: 'A7',
+    ticket: 'SE-112', // SE-112 (A7 – Giao diện)
+    path: '/admin/nhat-ky',
+    title: 'Nhật ký hoạt động',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminPlaceholderPage ticket="SE-112" />,
+  },
 ];
 
 export function RouteGuard({
@@ -292,8 +366,7 @@ export function RouteGuard({
   }
 
   if (roles && !roles.includes(user.role)) {
-    const fallback = user.role === 'DOCTOR' ? '/bac-si/lich-hen' : '/dat-lich/chuyen-khoa';
-    return <Navigate to={fallback} replace />;
+    return <Navigate to={homePathFor(user.role)} replace />;
   }
 
   return <>{children}</>;
