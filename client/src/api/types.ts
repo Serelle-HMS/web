@@ -685,3 +685,33 @@ export interface DoctorLabResultsResponse extends Paginated<DoctorLabResultListI
     followUp: number;
   };
 }
+
+// Cổng quản trị: A3 Bệnh nhân (SE-103, SE-104) và khóa tài khoản dùng chung với A5.
+export interface AdminPatient {
+  userId: number;
+  email: string;
+  /** Các trường hồ sơ là null khi tài khoản chưa khai hồ sơ. */
+  fullName: string | null;
+  patientCode: string | null;
+  dateOfBirth: string | null;
+  phone: string | null;
+  registeredAt: string;
+  isActive: boolean;
+}
+
+export interface AdminPatientsResponse extends Paginated<AdminPatient> {
+  summary: {
+    total: number;
+    totalChange: number | null;
+    active: number;
+    locked: number;
+    undeclared: number;
+  };
+}
+
+export interface AccountLockResult {
+  userId: number;
+  isActive: boolean;
+  /** Chỉ có với tài khoản bác sĩ. */
+  isAcceptingBookings?: boolean;
+}
