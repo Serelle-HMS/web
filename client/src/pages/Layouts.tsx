@@ -3,7 +3,8 @@ import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
-import type { DoctorMe, UnreadCountResponse } from '../api/types';
+import type { UnreadCountResponse } from '../api/types';
+import { useDoctorMe } from '../api/useDoctorMe';
 import { DoctorSidebar, Footer, Header } from '../components';
 import { useAuth } from '../contexts/AuthContext';
 import { formatDateVN, todayVN } from '../lib/time';
@@ -20,10 +21,7 @@ export function PublicOrPatientLayout({
   showFooter = true,
 }: PublicOrPatientLayoutProps) {
   const { user } = useAuth();
-  const { pathname } = useLocation();
   const isPatient = user?.role === 'PATIENT';
-  // Trang chủ (P0) dùng chế độ Light của Figma; các trang còn lại dùng chế độ Sáng.
-  const colorMode = pathname === '/' ? 'light' : undefined;
 
   const { data: unreadData } = useQuery<UnreadCountResponse | null>({
     queryKey: ['notifications', 'unread-count'],
@@ -43,7 +41,7 @@ export function PublicOrPatientLayout({
   });
 
   return (
-    <div data-mode={colorMode} className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col bg-canvas">
       <Header unreadCount={unreadData?.count ?? 0} />
       <main
         className={fullBleed ? 'w-full flex-1' : 'mx-auto w-full max-w-[1200px] flex-1 px-6 py-10'}
@@ -57,25 +55,11 @@ export function PublicOrPatientLayout({
 
 export function DoctorLayout() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data: doctorMe } = useQuery<DoctorMe | null>({
-    queryKey: ['doctor', 'me'],
-    queryFn: async () => {
-      try {
-        return await apiClient.get<DoctorMe>('/api/doctor/me', {
-          skipAuthRedirect: true,
-        });
-      } catch {
-        // API D1 chưa mở: ẩn số badge trên sidebar, không gây lỗi màn hình.
-        return null;
-      }
-    },
-    enabled: user?.role === 'DOCTOR',
-    retry: false,
-    staleTime: 60_000,
-  });
+  const { data: doctorMe } = useDoctorMe(user?.role === 'DOCTOR');
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -87,13 +71,19 @@ export function DoctorLayout() {
   };
 
   const todayLabel = formatDateVN(todayVN());
+  const isSchedule = pathname === '/bac-si/lich-lam-viec';
   const specialtySummary = doctorMe
     ? `${doctorMe.specialty.name}, ${doctorMe.room.toLowerCase()}`
     : undefined;
 
   return (
     <div className="flex min-h-screen bg-canvas">
-      <DoctorSidebar todayCount={doctorMe?.todayCount} specialtyName={specialtySummary} />
+      <DoctorSidebar
+        todayCount={doctorMe?.todayCount}
+        specialtyName={specialtySummary}
+        displayName={isSchedule && doctorMe ? `${doctorMe.title} ${doctorMe.fullName}` : undefined}
+        useScheduleStyle={isSchedule}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-line bg-canvas px-10">
           <form onSubmit={handleSearch} className="w-[360px]">
