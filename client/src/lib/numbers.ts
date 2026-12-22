@@ -4,3 +4,27 @@ const NUMBER_FORMAT = new Intl.NumberFormat('vi-VN');
 export function formatNumberVN(value: number): string {
   return NUMBER_FORMAT.format(value);
 }
+
+const ONE_DECIMAL = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+/**
+ * Tỷ lệ của một phần trên tổng, cắt còn 1 chữ số thập phân để 99,96% không bị làm tròn thành 100%.
+ * Tổng bằng 0 thì trả null để không hiện chip.
+ */
+export function formatPercentShare(part: number, total: number): string | null {
+  if (total === 0) return null;
+  if (part === 0) return '0%';
+  if (part === total) return '100%';
+  const percent = (part / total) * 100;
+  if (percent < 0.1) return '<0,1%';
+  return `${ONE_DECIMAL.format(Math.floor(percent * 10) / 10)}%`;
+}
+
+/** Mức thay đổi so với kỳ trước: "+2,7%", "−8,5%" (dấu trừ U+2212 theo Figma). */
+export function formatPercentChange(value: number): string {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  return `${sign}${ONE_DECIMAL.format(Math.abs(value))}%`;
+}

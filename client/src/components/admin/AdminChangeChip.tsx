@@ -21,7 +21,10 @@ export function AdminChangeChip({ tone, children, arrow = true }: AdminChangeChi
       className={`inline-flex items-center rounded-pill border px-2 py-0.5 text-[10px] leading-[14px] whitespace-nowrap ${TONE_CLASSES[tone]}`}
     >
       {children}
-      {symbol && <span aria-hidden="true">{` ${symbol}`}</span>}
+      {symbol && (
+        // Chip là flex nên phải giữ khoảng trắng đầu, không thì mũi tên dính vào số.
+        <span aria-hidden="true" className="whitespace-pre">{` ${symbol}`}</span>
+      )}
     </span>
   );
 }
