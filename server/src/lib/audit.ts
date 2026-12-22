@@ -9,6 +9,7 @@ const OPEN_RECORD_WINDOW_MS = 10 * 60 * 1000;
 export const auditTarget = {
   account: (email: string) => `Tài khoản ${email}`,
   doctor: (fullName: string) => `Bác sĩ ${fullName}`,
+  specialty: (name: string) => `Chuyên khoa ${name}`,
   visit: (appointment: { id: number; createdAt: Date }, patientCode: string) =>
     `Lượt khám ${appointmentCode(appointment)} · ${patientCode}`,
   patientRecord: (patientCode: string) => `Hồ sơ bệnh nhân ${patientCode}`,
