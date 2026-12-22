@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { ADMIN_PAGE_SIZE } from '../../config/rules.js';
 import { auditTarget, writeAudit } from '../../lib/audit.js';
 import { AppError } from '../../lib/errors.js';
+import { containsText } from '../../lib/listQuery.js';
 import { getPaginationSkipTake, paginate, type PaginatedResult } from '../../lib/pagination.js';
 import { percentChange } from '../../lib/percent.js';
 import { prisma } from '../../lib/prisma.js';
@@ -68,8 +69,7 @@ function buildWhere({ status, profile, q }: PatientsQuery): Prisma.UserWhereInpu
     conditions.push({ patient: profile === 'DECLARED' ? { isNot: null } : { is: null } });
   }
   if (q) {
-    // Prisma không tự thoát % và _ của ILIKE, nên gõ "%" sẽ khớp mọi dòng nếu để nguyên.
-    const match = { contains: q.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } as const;
+    const match = containsText(q);
     conditions.push({
       OR: [
         { email: match },
