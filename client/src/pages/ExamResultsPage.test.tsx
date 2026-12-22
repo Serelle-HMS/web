@@ -69,4 +69,22 @@ describe('ExamResultsPage', () => {
       '/lich-hen',
     );
   });
+  it('does not silently show a different visit when the requested result is missing', async () => {
+    const { user: actor, fetchMock } = renderWithProviders(<ExamResultsPage />, {
+      route: '/ket-qua-kham?appointmentId=999',
+      authUser: user,
+      api: {
+        'GET /api/me/exam-results': { body: [item] },
+        'GET /api/me/exam-results/8': { body: detail },
+      },
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Không tìm thấy kết quả khám' }),
+    ).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/exam-results/8'))).toBe(
+      false,
+    );
+    await actor.click(screen.getByRole('button', { name: 'Xem các kết quả khác' }));
+    expect(await screen.findByText('Thuốc A')).toBeInTheDocument();
+  });
 });

@@ -48,8 +48,13 @@ export function ExamResultsPage() {
       apiClient.get<ExamResultListItem[]>('/api/me/exam-results', { signal }),
     retry: false,
   });
-  const requested = Number(params.get('appointmentId'));
-  const chosen = list.data?.find((item) => item.appointmentId === requested) ?? list.data?.[0];
+  const requested = params.get('appointmentId');
+  const chosen =
+    requested === null
+      ? list.data?.[0]
+      : list.data?.find(
+          (item) => /^\d+$/.test(requested) && item.appointmentId === Number(requested),
+        );
   const detail = useQuery({
     queryKey: ['me', 'exam-results', chosen?.appointmentId],
     queryFn: ({ signal }) =>
@@ -74,6 +79,25 @@ export function ExamResultsPage() {
           <Link className="text-forest underline" to="/lich-hen">
             Xem lịch hẹn
           </Link>
+        }
+      />
+    );
+  if (requested !== null && !chosen)
+    return (
+      <EmptyState
+        title="Không tìm thấy kết quả khám"
+        description="Lượt khám này không có kết quả để hiển thị."
+        action={
+          <Button
+            variant="secondary"
+            onClick={() => {
+              const next = new URLSearchParams(params);
+              next.delete('appointmentId');
+              setParams(next, { replace: true });
+            }}
+          >
+            Xem các kết quả khác
+          </Button>
         }
       />
     );
