@@ -5,6 +5,7 @@ import { useAuth } from './contexts/AuthContext';
 import { homePathFor } from './lib/roles';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
 import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
+import { ArticlesPage } from './pages/ArticlesPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
@@ -13,6 +14,12 @@ import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
+
+const ArticleDetailPage = lazy(() =>
+  import('./pages/ArticleDetailPage').then(({ ArticleDetailPage }) => ({
+    default: ArticleDetailPage,
+  })),
+);
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then(({ HomePage }) => ({ default: HomePage })),
@@ -101,7 +108,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Bài viết sức khỏe',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P18" title="Bài viết sức khỏe" />,
+    element: <ArticlesPage />,
   },
   {
     code: 'P18',
@@ -110,7 +117,11 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Chi tiết bài viết',
     isPublic: true,
     layout: 'public-full',
-    element: <PlaceholderPage code="P18" title="Chi tiết bài viết" />,
+    element: (
+      <Suspense fallback={<p role="status">Đang tải bài viết...</p>}>
+        <ArticleDetailPage />
+      </Suspense>
+    ),
   },
 
   // Bệnh nhân (cần đăng nhập, vai trò PATIENT) — khung 1200 px căn giữa
