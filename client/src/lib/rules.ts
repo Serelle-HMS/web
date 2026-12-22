@@ -18,6 +18,10 @@ export const DOCTOR_WEEKLY_CAPACITY = TIME_SLOTS.length * 5 * SLOT_CAPACITY;
 // Mục 5.48: học hàm chọn được khi tạo tài khoản bác sĩ.
 export const DOCTOR_TITLES = ['BS.', 'ThS. BS.', 'TS. BS.'] as const;
 
+// Ticket SE-105: khoảng giá khám quản trị viên được đặt (đồng).
+export const SPECIALTY_PRICE_MIN = 1_000;
+export const SPECIALTY_PRICE_MAX = 10_000_000;
+
 export const BOOKING_WINDOW_DAYS = 30;
 export const MAX_PENDING_PER_PATIENT = 1;
 export const PAGE_SIZE = 10;
