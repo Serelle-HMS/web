@@ -11,6 +11,7 @@ import {
   createSpecialty,
 } from '../../test/factories.js';
 import { outbox } from '../../test/mail.js';
+import { examResultRouter } from './routes.js';
 import { EXAM_UPLOADS_DIR } from './service.js';
 
 function createJpegBuffer(size = 64): Buffer {
@@ -379,12 +380,23 @@ describe('d5-exam-result — nhập kết quả khám và ảnh đính kèm', ()
       expect(firstImgRow).not.toBeNull();
       await expect(access(join(EXAM_UPLOADS_DIR, firstImgRow!.filePath))).resolves.toBeUndefined();
 
-      // Q14: d5-exam-result không khai báo route GET /api/files/exam-images/:imageId
-      expectApiError(
-        await apiAs(doctorUser).get(`/api/files/exam-images/${uploadRes.body[0].id}`),
-        404,
-        'NOT_FOUND',
-      );
+      // Q14: d5-exam-result không khai báo route GET /api/files/exam-images/:imageId;
+      // sau khi SE-59 đã gộp vào main, route ảnh dùng chung trả 200 (image/jpeg) cho bác sĩ sở hữu.
+      const registeredPaths = (
+        examResultRouter.stack as Array<{ route?: { path?: string | string[] } }>
+      ).flatMap((layer) => {
+        const path = layer.route?.path;
+        if (typeof path === 'string') return [path];
+        if (Array.isArray(path)) return path;
+        return [];
+      });
+      expect(
+        registeredPaths.some((path) => path.includes('exam-images') || path.includes('files')),
+      ).toBe(false);
+
+      const fileRes = await apiAs(doctorUser).get(`/api/files/exam-images/${uploadRes.body[0].id}`);
+      expect(fileRes.status).toBe(200);
+      expect(fileRes.headers['content-type']).toContain('image/jpeg');
 
       // Tải thêm vượt quá 10 ảnh -> 400 FILE_INVALID
       let batchReq = apiAs(doctorUser).post(`/api/doctor/appointments/${appt.id}/images`);
