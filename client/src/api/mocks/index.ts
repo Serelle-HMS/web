@@ -18,6 +18,7 @@ import {
   payAppointmentMock,
   updateProfileMock,
 } from './sprint1.mock';
+import { getAdminAuditLogsMock, MOCK_AUDIT_ACTORS } from './admin-audit-logs.mock';
 
 export { isMockApiError, MOCK_SPRINT1_FLAGS };
 
@@ -129,6 +130,16 @@ export async function resolveMockResponse<T>(
   if (normalizedMethod === 'GET' && pathname === '/api/doctor/patients') {
     await delay(MOCK_DELAY_MS);
     return getDoctorPatientsMock(query) as T;
+  }
+
+  // A7 · Nhật ký hoạt động
+  if (normalizedMethod === 'GET' && pathname === '/api/admin/audit-logs') {
+    await delay(MOCK_DELAY_MS);
+    return getAdminAuditLogsMock(params) as T;
+  }
+  if (normalizedMethod === 'GET' && pathname === '/api/admin/audit-logs/actors') {
+    await delay(MOCK_DELAY_MS);
+    return MOCK_AUDIT_ACTORS as T;
   }
 
   return undefined;

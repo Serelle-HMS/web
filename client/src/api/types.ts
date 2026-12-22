@@ -716,6 +716,34 @@ export interface AccountLockResult {
   isAcceptingBookings?: boolean;
 }
 
+// Cổng quản trị: A7 Nhật ký hoạt động (SE-111, SE-112).
+export type AuditAction =
+  | 'LOGIN'
+  | 'LOCK_ACCOUNT'
+  | 'UNLOCK_ACCOUNT'
+  | 'CREATE_DOCTOR'
+  | 'UPDATE_CATALOG'
+  | 'CREATE_RECORD'
+  | 'UPDATE_RECORD'
+  | 'COMPLETE_RECORD'
+  | 'OPEN_PATIENT_RECORD';
+
+export interface AuditActor {
+  userId: number;
+  name: string;
+  role: Role;
+}
+
+export interface AuditLogItem {
+  id: number;
+  createdAt: string;
+  actor: AuditActor & { subtitle: string };
+  action: AuditAction;
+  targetLabel: string;
+}
+
+export type AuditLogsResponse = Paginated<AuditLogItem>;
+
 export type DoctorTitle = (typeof DOCTOR_TITLES)[number];
 
 /** Một dòng bác sĩ ở cổng quản trị (A5). */
