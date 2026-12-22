@@ -74,4 +74,25 @@ describe('DoctorPatientsPage', () => {
     expect(screen.getByLabelText('Tìm bệnh nhân')).toHaveValue('');
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('q='))).toBe(true);
   });
+  it('hides results from the previous filter while the new data is loading', async () => {
+    let finish: (() => void) | undefined;
+    const { user } = renderWithProviders(<DoctorPatientsPage />, {
+      route: '/bac-si/benh-nhan',
+      authUser: doctor,
+      api: {
+        'GET /api/doctor/patients': ({ url }) =>
+          new URL(url, 'http://localhost').searchParams.get('filter') === 'ALLERGY'
+            ? new Promise((resolve) => {
+                finish = () => resolve({ body: { ...response, items: [], total: 0 } });
+              })
+            : { body: response },
+      },
+    });
+    expect(await screen.findByRole('link', { name: 'Nguyễn An' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Có dị ứng (1)' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách bệnh nhân');
+    expect(screen.queryByRole('link', { name: 'Nguyễn An' })).not.toBeInTheDocument();
+    finish?.();
+    expect(await screen.findByRole('heading', { name: 'Chưa có bệnh nhân' })).toBeInTheDocument();
+  });
 });

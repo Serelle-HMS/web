@@ -105,7 +105,9 @@ export function DoctorPatientsPage() {
                 </button>
               ))}
             </div>
-            {data.items.length === 0 ? (
+            {query.isPlaceholderData ? (
+              <p role="status">Đang tải danh sách bệnh nhân...</p>
+            ) : data.items.length === 0 ? (
               <EmptyState
                 title={q ? 'Không tìm thấy bệnh nhân' : 'Chưa có bệnh nhân'}
                 description={
@@ -169,7 +171,7 @@ export function DoctorPatientsPage() {
                 </table>
               </div>
             )}
-            {data.total > data.pageSize && (
+            {!query.isPlaceholderData && data.total > data.pageSize && (
               <nav aria-label="Phân trang" className="flex items-center justify-end gap-3">
                 <Button
                   variant="secondary"
