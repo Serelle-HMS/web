@@ -186,4 +186,38 @@ describe('DoctorExamResultPage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByTestId('location')).not.toBeInTheDocument();
   });
+  it('warns when the server removes image metadata but reports a deletion error', async () => {
+    let deleted = false;
+    const withImage = {
+      ...result,
+      images: [
+        { id: 7, name: 'Anh cu', fileName: 'anh.jpg', size: 100, url: '/api/files/exam-images/7' },
+      ],
+    };
+    const { user, fetchMock } = renderWithProviders(<DoctorExamResultPage />, {
+      route: '/bac-si/nhap-ket-qua/4',
+      path: '/bac-si/nhap-ket-qua/:id',
+      authUser: doctor,
+      api: {
+        ...api,
+        'GET /api/doctor/appointments/4/exam-result': () => ({
+          body: deleted ? result : withImage,
+        }),
+        'DELETE /api/doctor/appointments/4/images/7': () => {
+          deleted = true;
+          return apiError(500, 'INTERNAL_ERROR');
+        },
+      },
+    });
+    await user.type(await screen.findByLabelText(/Kết quả khám và điều trị/), 'Khám bình thường');
+    await user.click(screen.getByRole('button', { name: 'Xóa ảnh' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' }));
+    expect(await screen.findByText(/cần kiểm tra tệp lưu trữ/)).toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.filter(
+        ([url, options]) => String(url).endsWith('/images/7') && options?.method === 'DELETE',
+      ),
+    ).toHaveLength(1);
+  });
 });

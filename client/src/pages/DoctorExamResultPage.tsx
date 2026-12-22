@@ -72,6 +72,23 @@ function ResultForm({
           setExistingImages((items) => items.filter((item) => item.id !== imageId));
           setDeletedIds((items) => items.filter((id) => id !== imageId));
         } catch (error) {
+          // DELETE can succeed on the server even if its response is lost.
+          try {
+            const current = await apiClient.get<ExamResult>(
+              `/api/doctor/appointments/${appointment.id}/exam-result`,
+            );
+            if (!current.images.some((image) => image.id === imageId)) {
+              setExistingImages(current.images);
+              setDeletedIds((items) => items.filter((id) => id !== imageId));
+              return {
+                result,
+                deletionError:
+                  'Ảnh không còn trong hồ sơ nhưng máy chủ báo lỗi khi xóa; cần kiểm tra tệp lưu trữ.',
+              };
+            }
+          } catch {
+            // Keep the original error when the server state cannot be confirmed.
+          }
           return { result, deletionError: message(error) };
         }
       }
