@@ -87,7 +87,7 @@ function ProfileFormView({
     event.preventDefault();
     const nextErrors = validate(form);
     setErrors(nextErrors);
-    if (!Object.keys(nextErrors).length) save.mutate(form);
+    if (!Object.keys(nextErrors).length && !save.isPending) save.mutate(form);
   }
   const initials = (profile?.fullName || form.fullName)
     .trim()
@@ -117,132 +117,134 @@ function ProfileFormView({
             Email được dùng để đăng nhập và không thể thay đổi tại đây.
           </p>
         </aside>
-        <form onSubmit={submit} noValidate className="space-y-6">
-          <section className="space-y-5 rounded-lg border border-line bg-surface p-6">
-            <h2 className="text-title-16 text-ink">Thông tin cá nhân</h2>
-            <Input
-              label="Họ và tên"
-              required
-              maxLength={120}
-              value={form.fullName}
-              error={errors.fullName}
-              onChange={(e) => update('fullName', e.target.value)}
-            />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <DateField
-                label="Ngày sinh *"
-                required
-                max={todayVN()}
-                value={form.dateOfBirth}
-                error={errors.dateOfBirth}
-                onChange={(e) => update('dateOfBirth', e.target.value)}
-              />
-              <Select
-                label="Giới tính"
-                required
-                placeholder="Chọn giới tính"
-                options={[
-                  { value: 'MALE', label: 'Nam' },
-                  { value: 'FEMALE', label: 'Nữ' },
-                ]}
-                value={form.gender}
-                error={errors.gender}
-                onChange={(e) => update('gender', e.target.value as Gender)}
-              />
+        <form onSubmit={submit} noValidate>
+          <fieldset disabled={save.isPending} className="space-y-6">
+            <section className="space-y-5 rounded-lg border border-line bg-surface p-6">
+              <h2 className="text-title-16 text-ink">Thông tin cá nhân</h2>
               <Input
-                label="Số điện thoại"
-                required
-                type="tel"
-                maxLength={10}
-                value={form.phone}
-                error={errors.phone}
-                onChange={(e) => update('phone', e.target.value)}
-              />
-              <Input label="Email" value={profile?.email ?? user?.email ?? ''} readOnly />
-              <Input
-                label="Mã người bệnh"
-                value={profile?.patientCode ?? 'Được cấp sau khi lưu hồ sơ'}
-                readOnly
-              />
-            </div>
-          </section>
-          <section className="space-y-5 rounded-lg border border-line bg-surface p-6">
-            <h2 className="text-title-16 text-ink">Địa chỉ liên hệ</h2>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Select
-                label="Tỉnh / Thành phố"
-                required
-                placeholder="Chọn tỉnh / thành phố"
-                options={provinces.map((province) => ({
-                  value: province.code,
-                  label: province.name,
-                }))}
-                value={form.provinceCode}
-                error={errors.provinceCode}
-                onChange={(e) => update('provinceCode', e.target.value)}
-              />
-              <Input
-                label="Phường / Xã"
+                label="Họ và tên"
                 required
                 maxLength={120}
-                value={form.ward}
-                error={errors.ward}
-                onChange={(e) => update('ward', e.target.value)}
+                value={form.fullName}
+                error={errors.fullName}
+                onChange={(e) => update('fullName', e.target.value)}
               />
-            </div>
-            <Input
-              label="Số nhà và tên đường"
-              required
-              maxLength={200}
-              value={form.street}
-              error={errors.street}
-              onChange={(e) => update('street', e.target.value)}
-            />
-          </section>
-          <section className="space-y-5 rounded-lg border border-line bg-surface p-6">
-            <h2 className="text-title-16 text-ink">Tiền sử dị ứng</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <RadioCard
-                name="allergy"
-                value="NONE"
-                title="Tôi không có dị ứng"
-                checked={form.allergyStatus === 'NONE'}
-                onChange={() => update('allergyStatus', 'NONE')}
-              />
-              <RadioCard
-                name="allergy"
-                value="HAS"
-                title="Tôi có dị ứng"
-                checked={form.allergyStatus === 'HAS'}
-                onChange={() => update('allergyStatus', 'HAS')}
-              />
-            </div>
-            {form.allergyStatus === 'HAS' && (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <DateField
+                  label="Ngày sinh *"
+                  required
+                  max={todayVN()}
+                  value={form.dateOfBirth}
+                  error={errors.dateOfBirth}
+                  onChange={(e) => update('dateOfBirth', e.target.value)}
+                />
+                <Select
+                  label="Giới tính"
+                  required
+                  placeholder="Chọn giới tính"
+                  options={[
+                    { value: 'MALE', label: 'Nam' },
+                    { value: 'FEMALE', label: 'Nữ' },
+                  ]}
+                  value={form.gender}
+                  error={errors.gender}
+                  onChange={(e) => update('gender', e.target.value as Gender)}
+                />
+                <Input
+                  label="Số điện thoại"
+                  required
+                  type="tel"
+                  maxLength={10}
+                  value={form.phone}
+                  error={errors.phone}
+                  onChange={(e) => update('phone', e.target.value)}
+                />
+                <Input label="Email" value={profile?.email ?? user?.email ?? ''} readOnly />
+                <Input
+                  label="Mã người bệnh"
+                  value={profile?.patientCode ?? 'Được cấp sau khi lưu hồ sơ'}
+                  readOnly
+                />
+              </div>
+            </section>
+            <section className="space-y-5 rounded-lg border border-line bg-surface p-6">
+              <h2 className="text-title-16 text-ink">Địa chỉ liên hệ</h2>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Select
+                  label="Tỉnh / Thành phố"
+                  required
+                  placeholder="Chọn tỉnh / thành phố"
+                  options={provinces.map((province) => ({
+                    value: province.code,
+                    label: province.name,
+                  }))}
+                  value={form.provinceCode}
+                  error={errors.provinceCode}
+                  onChange={(e) => update('provinceCode', e.target.value)}
+                />
+                <Input
+                  label="Phường / Xã"
+                  required
+                  maxLength={120}
+                  value={form.ward}
+                  error={errors.ward}
+                  onChange={(e) => update('ward', e.target.value)}
+                />
+              </div>
               <Input
-                label="Thông tin dị ứng"
+                label="Số nhà và tên đường"
                 required
-                maxLength={500}
-                value={form.allergyNote}
-                error={errors.allergyNote}
-                onChange={(e) => update('allergyNote', e.target.value)}
+                maxLength={200}
+                value={form.street}
+                error={errors.street}
+                onChange={(e) => update('street', e.target.value)}
               />
+            </section>
+            <section className="space-y-5 rounded-lg border border-line bg-surface p-6">
+              <h2 className="text-title-16 text-ink">Tiền sử dị ứng</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <RadioCard
+                  name="allergy"
+                  value="NONE"
+                  title="Tôi không có dị ứng"
+                  checked={form.allergyStatus === 'NONE'}
+                  onChange={() => update('allergyStatus', 'NONE')}
+                />
+                <RadioCard
+                  name="allergy"
+                  value="HAS"
+                  title="Tôi có dị ứng"
+                  checked={form.allergyStatus === 'HAS'}
+                  onChange={() => update('allergyStatus', 'HAS')}
+                />
+              </div>
+              {form.allergyStatus === 'HAS' && (
+                <Input
+                  label="Thông tin dị ứng"
+                  required
+                  maxLength={500}
+                  value={form.allergyNote}
+                  error={errors.allergyNote}
+                  onChange={(e) => update('allergyNote', e.target.value)}
+                />
+              )}
+            </section>
+            {save.isError && (
+              <p role="alert" className="text-body-14 text-danger-text">
+                {save.error instanceof ApiError
+                  ? save.error.message
+                  : 'Không thể lưu hồ sơ. Vui lòng kiểm tra kết nối và thử lại.'}
+              </p>
             )}
-          </section>
-          {save.isError && (
-            <p role="alert" className="text-body-14 text-danger-text">
-              {save.error instanceof ApiError
-                ? save.error.message
-                : 'Không thể lưu hồ sơ. Vui lòng kiểm tra kết nối và thử lại.'}
-            </p>
-          )}
-          <div className="flex justify-end gap-3">
-            <Button variant="secondary" onClick={() => void navigate(-1)}>
-              Hủy thay đổi
-            </Button>
-            <Button type="submit" isLoading={save.isPending}>
-              {returnTo ? 'Lưu và quay lại đặt khám' : 'Lưu hồ sơ'}
-            </Button>
-          </div>
+            <div className="flex justify-end gap-3">
+              <Button variant="secondary" onClick={() => void navigate(-1)}>
+                Hủy thay đổi
+              </Button>
+              <Button type="submit" isLoading={save.isPending}>
+                {returnTo ? 'Lưu và quay lại đặt khám' : 'Lưu hồ sơ'}
+              </Button>
+            </div>
+          </fieldset>
         </form>
       </div>
     </div>

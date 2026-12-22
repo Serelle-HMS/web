@@ -125,4 +125,25 @@ describe('ProfilePage', () => {
     expect(await screen.findByText('Số điện thoại không hợp lệ.')).toBeInTheDocument();
     expect(screen.getByLabelText(/Số điện thoại/)).toHaveAttribute('aria-invalid', 'true');
   });
+  it('prevents editing or leaving while the profile is being saved', async () => {
+    let finish: (() => void) | undefined;
+    const { user: actor } = renderWithProviders(<ProfilePage />, {
+      route: '/ho-so',
+      authUser: user,
+      api: {
+        'GET /api/me/profile': { body: { profile } },
+        'GET /api/locations/provinces': { body: provinces },
+        'PUT /api/me/profile': () =>
+          new Promise((resolve) => {
+            finish = () => resolve({ body: { profile } });
+          }),
+      },
+    });
+    await actor.click(await screen.findByRole('button', { name: 'Lưu hồ sơ' }));
+    expect(screen.getByLabelText(/Họ và tên/)).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Hủy thay đổi' })).toBeDisabled();
+    finish?.();
+    expect(await screen.findByText('Đã lưu hồ sơ')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Họ và tên/)).toBeEnabled();
+  });
 });
