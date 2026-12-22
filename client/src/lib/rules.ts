@@ -16,6 +16,8 @@ export const SLOT_END: Record<TimeSlot, string> = {
 export const BOOKING_WINDOW_DAYS = 30;
 export const MAX_PENDING_PER_PATIENT = 1;
 export const PAGE_SIZE = 10;
+// Mục 5.46: danh sách bệnh nhân, lịch đặt khám, giao dịch và tài khoản bác sĩ ở cổng quản trị.
+export const ADMIN_PAGE_SIZE = 8;
 
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 export const MAX_IMAGES_PER_VISIT = 10;
