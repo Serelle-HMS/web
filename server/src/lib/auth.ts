@@ -20,6 +20,28 @@ function getJwtSecret(): string {
   return secret;
 }
 
+const ADMIN_DISPLAY_NAME = 'Quản trị viên';
+
+/** Tên, ảnh và hasProfile trả về cho giao diện, dùng chung cho đăng nhập và /api/auth/me. */
+export function userIdentity(user: {
+  role: Role;
+  patient?: { fullName: string } | null;
+  doctor?: { fullName: string; avatarUrl: string | null } | null;
+}): { fullName: string | null; avatarUrl: string | null; hasProfile: boolean } {
+  // Mục 5.37: quản trị viên không có hồ sơ riêng.
+  if (user.role === 'ADMIN') {
+    return { fullName: ADMIN_DISPLAY_NAME, avatarUrl: null, hasProfile: true };
+  }
+  if (user.role === 'DOCTOR') {
+    return {
+      fullName: user.doctor?.fullName ?? null,
+      avatarUrl: user.doctor?.avatarUrl ?? null,
+      hasProfile: true,
+    };
+  }
+  return { fullName: user.patient?.fullName ?? null, avatarUrl: null, hasProfile: !!user.patient };
+}
+
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, BCRYPT_ROUNDS);
 }

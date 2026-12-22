@@ -3,8 +3,8 @@
 @theme {
   /*
    * Bộ màu "Giấy và mực" (rulebook v4) — trùng tên và mã màu với bộ biến SERELLE Tokens
-   * trong Figma. Giá trị dưới đây là chế độ Sáng, dùng cho các trang chức năng.
-   * Trang chủ dùng chế độ Light, xem khối [data-mode='light'] bên dưới.
+   * trong Figma. Giá trị dưới đây là chế độ Sáng (#ffffff), dùng thống nhất cho cả Trang chủ (P0)
+   * và toàn bộ các trang chức năng.
    * Tên token giữ nguyên từ bản Men ngọc để các component không phải đổi class.
    */
   --color-forest: #111111;
@@ -51,15 +51,6 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-pill: 999px;
-}
-
-/* Chế độ Light của Figma, chỉ dùng cho Trang chủ (P0): nền xám ấm thay cho trắng. */
-[data-mode='light'] {
-  --color-canvas: #e8e8e6;
-  --color-surface: #f7f7f5;
-  --color-mist: #dededb;
-  --color-sage: #dcdcd8;
-  --color-sage-50: #ededea;
 }
 
 @layer base {
