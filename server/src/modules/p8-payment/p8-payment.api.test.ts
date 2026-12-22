@@ -247,6 +247,40 @@ describe('p8-payment — thông tin chuyển khoản và xác nhận thanh toán
       expect(res.body.invoiceNumber).toBe('HD-2026-000006');
     });
 
+    it('mục 5.2: số thứ tự đếm liên tục theo bác sĩ trong ngày, qua mọi khung giờ', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const { doctor } = await createDoctor();
+      const { user: u1, patient: p1 } = await createPatient();
+      const { user: u2, patient: p2 } = await createPatient();
+
+      const morning = await createAppointment({
+        patient: p1,
+        doctor,
+        date: '2026-12-08',
+        timeSlot: '09:00',
+        status: 'PENDING_PAYMENT',
+      });
+      const afternoon = await createAppointment({
+        patient: p2,
+        doctor,
+        date: '2026-12-08',
+        timeSlot: '13:00',
+        status: 'PENDING_PAYMENT',
+      });
+
+      const morningRes = await apiAs(u1)
+        .post(`/api/appointments/${morning.id}/pay`)
+        .send({ method: 'QR' });
+      const afternoonRes = await apiAs(u2)
+        .post(`/api/appointments/${afternoon.id}/pay`)
+        .send({ method: 'QR' });
+
+      expect(morningRes.status).toBe(200);
+      expect(afternoonRes.status).toBe(200);
+      expect(morningRes.body.ticketNumber).toBe(1);
+      expect(afternoonRes.body.ticketNumber).toBe(2);
+    });
+
     it('kiểm tra phân quyền 401/403 và các lỗi đầu vào / quá giờ / trạng thái', async () => {
       freezeTime('2026-12-07T10:00:00+07:00');
       const { user: doctorUser, doctor } = await createDoctor();
