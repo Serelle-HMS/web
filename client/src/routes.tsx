@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
+import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
@@ -199,7 +200,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D2" title="Lịch làm việc" />,
+    element: <DoctorSchedulePage />,
   },
   {
     code: 'D3/D4',
