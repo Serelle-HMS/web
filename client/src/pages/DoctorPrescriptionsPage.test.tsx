@@ -68,4 +68,31 @@ describe('DoctorPrescriptionsPage', () => {
       'true',
     );
   });
+  it('hides the previous prescription while a new filter is loading', async () => {
+    let finish: (() => void) | undefined;
+    const { user } = renderWithProviders(<DoctorPrescriptionsPage />, {
+      route: '/bac-si/don-thuoc',
+      authUser: doctor,
+      api: {
+        'GET /api/doctor/prescriptions': ({ url }) =>
+          new URL(url, 'http://localhost').searchParams.get('filter') === 'ALLERGY'
+            ? new Promise((resolve) => {
+                finish = () => resolve({ body: { ...response, items: [], total: 0 } });
+              })
+            : { body: response },
+      },
+    });
+    expect(
+      await screen.findByRole('complementary', { name: 'Chi tiết đơn thuốc' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Bệnh nhân có dị ứng (1)' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải đơn thuốc');
+    expect(
+      screen.queryByRole('complementary', { name: 'Chi tiết đơn thuốc' }),
+    ).not.toBeInTheDocument();
+    finish?.();
+    expect(
+      await screen.findByRole('heading', { name: 'Không tìm thấy đơn thuốc' }),
+    ).toBeInTheDocument();
+  });
 });

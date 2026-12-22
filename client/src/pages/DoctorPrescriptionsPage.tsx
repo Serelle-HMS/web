@@ -78,7 +78,9 @@ export function DoctorPrescriptionsPage() {
                 </button>
               ))}
             </div>
-            {!data.items.length ? (
+            {query.isPlaceholderData ? (
+              <p role="status">Đang tải đơn thuốc...</p>
+            ) : !data.items.length ? (
               <EmptyState
                 title="Không tìm thấy đơn thuốc"
                 description="Không có đơn thuốc phù hợp với tìm kiếm hoặc bộ lọc."
@@ -169,7 +171,7 @@ export function DoctorPrescriptionsPage() {
                 )}
               </div>
             )}
-            {data.total > data.pageSize && (
+            {!query.isPlaceholderData && data.total > data.pageSize && (
               <nav aria-label="Phân trang" className="flex justify-end gap-3">
                 <Button
                   variant="secondary"
