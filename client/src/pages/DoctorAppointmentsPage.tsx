@@ -38,11 +38,18 @@ export function DoctorAppointmentsPage() {
       apiClient.get<DoctorDayAppointments>(`/api/doctor/appointments?date=${date}`, { signal }),
     retry: false,
   });
+  const selectedForDate =
+    day.data?.date === date &&
+    day.data.slots.some((slot) => slot.appointments.some((item) => item.id === selectedId))
+      ? selectedId
+      : null;
   const detail = useQuery({
-    queryKey: ['doctor', 'appointment', selectedId],
+    queryKey: ['doctor', 'appointment', selectedForDate],
     queryFn: ({ signal }) =>
-      apiClient.get<DoctorAppointmentDetail>(`/api/doctor/appointments/${selectedId}`, { signal }),
-    enabled: selectedId !== null,
+      apiClient.get<DoctorAppointmentDetail>(`/api/doctor/appointments/${selectedForDate}`, {
+        signal,
+      }),
+    enabled: selectedForDate !== null,
     retry: false,
   });
   function setDate(nextDate: string) {
@@ -116,7 +123,7 @@ export function DoctorAppointmentsPage() {
                           {slot.appointments.map((item) => (
                             <li
                               key={item.id}
-                              className={`border-t border-line ${selectedId === item.id ? 'bg-sage' : ''}`}
+                              className={`border-t border-line ${selectedForDate === item.id ? 'bg-sage' : ''}`}
                             >
                               <button
                                 type="button"
@@ -152,7 +159,7 @@ export function DoctorAppointmentsPage() {
                   aria-label="Chi tiết lịch hẹn"
                   className="rounded-lg border border-line bg-surface p-6"
                 >
-                  {selectedId === null ? (
+                  {selectedForDate === null ? (
                     <p className="text-ink-secondary">Chọn một bệnh nhân để xem chi tiết.</p>
                   ) : detail.isPending ? (
                     <p role="status">Đang tải thông tin bệnh nhân...</p>

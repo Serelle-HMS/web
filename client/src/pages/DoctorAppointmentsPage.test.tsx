@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { Link } from 'react-router-dom';
 import type { DoctorAppointmentDetail, DoctorDayAppointments, User } from '../api/types';
 import { renderWithProviders } from '../test/render';
 import { DoctorAppointmentsPage } from './DoctorAppointmentsPage';
@@ -93,5 +94,53 @@ describe('DoctorAppointmentsPage', () => {
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('date=2026-12-21'))).toBe(
       true,
     );
+  });
+  it('does not show the previous patient after navigation changes the day', async () => {
+    const nextDay: DoctorDayAppointments = {
+      ...day,
+      date: '2026-12-22',
+      slots: [
+        {
+          ...day.slots[0],
+          appointments: [
+            {
+              ...day.slots[0].appointments[0],
+              id: 5,
+              patient: { ...day.slots[0].appointments[0].patient, id: 10, fullName: 'Trần Bình' },
+            },
+          ],
+        },
+      ],
+    };
+    const { user } = renderWithProviders(
+      <>
+        <DoctorAppointmentsPage />
+        <Link to="?date=2026-12-22">Đi đến ngày khác</Link>
+      </>,
+      {
+        route: '/bac-si/lich-hen?date=2026-12-21',
+        authUser: doctor,
+        api: {
+          'GET /api/doctor/appointments': ({ url }) => ({
+            body:
+              new URL(url, 'http://localhost').searchParams.get('date') === '2026-12-22'
+                ? nextDay
+                : day,
+          }),
+          'GET /api/doctor/appointments/4': { body: detail },
+        },
+      },
+    );
+    await user.click(await screen.findByRole('button', { name: /Nguyễn An/ }));
+    expect(
+      await within(screen.getByRole('complementary', { name: 'Chi tiết lịch hẹn' })).findByText(
+        'Penicillin',
+      ),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Đi đến ngày khác' }));
+    expect(await screen.findByRole('button', { name: /Trần Bình/ })).toBeInTheDocument();
+    const panel = screen.getByRole('complementary', { name: 'Chi tiết lịch hẹn' });
+    expect(within(panel).getByText('Chọn một bệnh nhân để xem chi tiết.')).toBeInTheDocument();
+    expect(within(panel).queryByText('Penicillin')).not.toBeInTheDocument();
   });
 });
