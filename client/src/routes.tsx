@@ -10,6 +10,7 @@ import { BookingGuidePage } from './pages/BookingGuidePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
+import { DoctorExamResultPage } from './pages/DoctorExamResultPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
@@ -245,7 +246,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5" title="Nhập kết quả khám" />,
+    element: <DoctorExamResultPage />,
   },
   {
     code: 'D5b',
