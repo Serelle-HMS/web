@@ -11,7 +11,8 @@ const ONE_DECIMAL = new Intl.NumberFormat('vi-VN', {
 });
 
 /**
- * Tỷ lệ của một phần trên tổng, cắt còn 1 chữ số thập phân để 99,96% không bị làm tròn thành 100%.
+ * Tỷ lệ của một phần trên tổng, làm tròn 1 chữ số thập phân. Chưa đủ tổng thì tối đa 99,9%, để 99,96%
+ * không bị làm tròn thành 100%.
  * Tổng bằng 0 thì trả null để không hiện chip.
  */
 export function formatPercentShare(part: number, total: number): string | null {
@@ -20,7 +21,7 @@ export function formatPercentShare(part: number, total: number): string | null {
   if (part === total) return '100%';
   const percent = (part / total) * 100;
   if (percent < 0.1) return '<0,1%';
-  return `${ONE_DECIMAL.format(Math.floor(percent * 10) / 10)}%`;
+  return `${ONE_DECIMAL.format(Math.min(percent, 99.9))}%`;
 }
 
 /** Mức thay đổi so với kỳ trước: "+2,7%", "−8,5%" (dấu trừ U+2212 theo Figma). */

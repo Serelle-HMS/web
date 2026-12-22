@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { homePathFor } from './lib/roles';
+import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
 import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
@@ -337,7 +338,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-108" />,
+    element: <AdminDoctorsPage />,
   },
   {
     code: 'A6',

@@ -1,4 +1,4 @@
-import type { TimeSlot } from '../lib/rules';
+import type { DOCTOR_TITLES, TimeSlot } from '../lib/rules';
 
 export type { TimeSlot };
 
@@ -714,4 +714,47 @@ export interface AccountLockResult {
   isActive: boolean;
   /** Chỉ có với tài khoản bác sĩ. */
   isAcceptingBookings?: boolean;
+}
+
+export type DoctorTitle = (typeof DOCTOR_TITLES)[number];
+
+/** Một dòng bác sĩ ở cổng quản trị (A5). */
+export interface AdminDoctor {
+  doctorId: number;
+  userId: number;
+  fullName: string;
+  title: string;
+  email: string;
+  avatarUrl: string | null;
+  specialty: { id: number; name: string };
+  room: string;
+  floor: string;
+  /** Câu giới thiệu kinh nghiệm, để trống với tài khoản mới tạo. */
+  experience: string;
+  createdAt: string;
+  isActive: boolean;
+  isAcceptingBookings: boolean;
+}
+
+export interface AdminDoctorsResponse extends Paginated<AdminDoctor> {
+  summary: {
+    total: number;
+    specialtyCount: number;
+    active: number;
+    locked: number;
+    accepting: number;
+    paused: number;
+    pausedLocked: number;
+    weeklyCapacity: number;
+  };
+}
+
+export interface CreateDoctorBody {
+  fullName: string;
+  title: DoctorTitle;
+  email: string;
+  tempPassword: string;
+  specialtyId?: number;
+  room: string;
+  floor: string;
 }
