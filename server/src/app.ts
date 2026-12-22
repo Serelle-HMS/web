@@ -37,6 +37,7 @@ import { doctorPatientRecordRouter } from './modules/d6-patient-record/routes.js
 // --- Nhóm /api/admin (chỉ dành cho quản trị viên) ---
 import { adminPatientsRouter } from './modules/a3-patients/routes.js'; // SE-103 (GET /api/admin/patients, PATCH /api/admin/users/:userId/lock)
 import { adminDoctorsRouter } from './modules/a5-doctors/routes.js'; // SE-107 (GET, POST /api/admin/doctors, PATCH /api/admin/doctors/:id/accepting)
+import { adminPaymentsRouter } from './modules/a6-payments/routes.js'; // SE-109 (GET /api/admin/payments)
 import { adminSpecialtiesRouter } from './modules/a4-specialties/routes.js'; // SE-105 (GET /api/admin/specialties, PATCH /api/admin/specialties/:id)
 import { adminAppointmentsRouter } from './modules/a2-appointments/routes.js'; // SE-101 (GET /api/admin/appointments)
 
@@ -82,6 +83,7 @@ app.use('/api/doctor/patients', doctorPatientRecordRouter); // SE-71
 // --- Nhóm /api/admin ---
 app.use('/api/admin', adminPatientsRouter); // SE-103
 app.use('/api/admin', adminDoctorsRouter); // SE-107
+app.use('/api/admin', adminPaymentsRouter); // SE-109
 app.use('/api/admin', adminSpecialtiesRouter); // SE-105
 app.use('/api/admin', adminAppointmentsRouter); // SE-101
 
