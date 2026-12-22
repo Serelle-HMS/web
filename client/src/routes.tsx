@@ -4,6 +4,7 @@ import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { homePathFor } from './lib/roles';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
+import { DoctorPrescriptionsPage } from './pages/DoctorPrescriptionsPage';
 import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
@@ -255,7 +256,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5b" title="Đơn thuốc đã kê" />,
+    element: <DoctorPrescriptionsPage />,
   },
   {
     code: 'D5c',
