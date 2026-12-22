@@ -8,7 +8,7 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import { authRouter } from './modules/p1-auth/routes.js';
 import { locationsRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET /api/locations/provinces)
 import { bookingRouter } from './modules/p5-booking/routes.js'; // SE-37, SE-39 (/api/specialties, /api/doctors/:doctorId/slots, POST /api/appointments)
-// import { appointmentsListRouter } from './modules/p10-appointments/routes.js'; // SE-53 (GET /api/appointments)
+import { appointmentsListRouter } from './modules/p10-appointments/routes.js'; // SE-53 (GET /api/appointments)
 // import { paymentRouter } from './modules/p8-payment/routes.js'; // SE-43 (GET /:id/payment-info, POST /:id/pay)
 // import { cancelRouter } from './modules/p11-cancel/routes.js'; // SE-55 (POST /:id/cancel)
 import { emailRouter } from './modules/p12-email/routes.js'; // SE-57 (POST /:id/send-reminder)
@@ -32,7 +32,7 @@ import { examResultRouter } from './modules/d5-exam-result/routes.js'; // SE-69 
 import { doctorLabResultsRouter } from './modules/d5c-lab-results/routes.js'; // SE-85 (GET /api/doctor/lab-results)
 import { doctorPrescriptionsRouter } from './modules/d5b-prescriptions/routes.js'; // SE-83 (GET /api/doctor/prescriptions)
 import { doctorPatientsRouter } from './modules/d6a-patients/routes.js'; // SE-81 (GET /api/doctor/patients)
-// import { doctorPatientRecordRouter } from './modules/d6-patient-record/routes.js'; // SE-71 (GET /api/doctor/patients/:patientId)
+import { doctorPatientRecordRouter } from './modules/d6-patient-record/routes.js'; // SE-71 (GET /api/doctor/patients/:patientId)
 
 const app = express();
 
@@ -47,7 +47,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/locations', locationsRouter); // SE-33
 app.use('/api', bookingRouter); // SE-37, SE-39
-// app.use('/api/appointments', appointmentsListRouter); // SE-53
+app.use('/api/appointments', appointmentsListRouter); // SE-53
 // app.use('/api/appointments', paymentRouter); // SE-43
 // app.use('/api/appointments', cancelRouter); // SE-55
 app.use('/api/appointments', emailRouter); // SE-57
@@ -71,7 +71,7 @@ app.use('/api/doctor/appointments', examResultRouter); // SE-69
 app.use('/api/doctor/lab-results', doctorLabResultsRouter); // SE-85
 app.use('/api/doctor/prescriptions', doctorPrescriptionsRouter); // SE-83
 app.use('/api/doctor/patients', doctorPatientsRouter); // SE-81
-// app.use('/api/doctor/patients', doctorPatientRecordRouter); // SE-71
+app.use('/api/doctor/patients', doctorPatientRecordRouter); // SE-71
 
 app.use('/api', (_req, _res, next) => {
   next(new AppError('NOT_FOUND'));
