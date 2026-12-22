@@ -8,6 +8,7 @@ import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
+import { BookingDoctorPage } from './pages/BookingDoctorPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
@@ -143,7 +144,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P4/P5b" title="Chọn bác sĩ và giờ khám" />,
+    element: <BookingDoctorPage />,
   },
   {
     code: 'P6/P7',
