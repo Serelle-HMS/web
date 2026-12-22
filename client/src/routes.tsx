@@ -3,6 +3,8 @@ import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
+import { BookingConfirmPage } from './pages/BookingConfirmPage';
+import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
@@ -108,7 +110,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P5a" title="Chọn chuyên khoa" />,
+    element: <BookingSpecialtyPage />,
   },
   {
     code: 'P4/P5b',
@@ -128,7 +130,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P6/P7" title="Xác nhận đặt khám" />,
+    element: <BookingConfirmPage />,
   },
   {
     code: 'P8',
