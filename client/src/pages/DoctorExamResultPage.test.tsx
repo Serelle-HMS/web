@@ -244,4 +244,23 @@ describe('DoctorExamResultPage', () => {
     ).toHaveLength(1);
     expect(requestBodies(fetchMock, 'PUT /api/doctor/appointments/4/exam-result')).toHaveLength(0);
   });
+  it('allows correcting a file rejected by the server before it was saved', async () => {
+    const { user } = renderWithProviders(<DoctorExamResultPage />, {
+      route: '/bac-si/nhap-ket-qua/4',
+      path: '/bac-si/nhap-ket-qua/:id',
+      authUser: doctor,
+      api: { ...api, 'POST /api/doctor/appointments/4/images': apiError(400, 'FILE_INVALID') },
+    });
+    await user.type(await screen.findByLabelText(/Kết quả khám và điều trị/), 'Khám bình thường');
+    await user.upload(
+      screen.getByLabelText(/Chọn hoặc kéo thả ảnh JPG/),
+      new File(['jpg'], 'ketqua.jpg', { type: 'image/jpeg' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' }));
+    expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(/Không xác định được ảnh đã tải lên hay chưa/),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' })).toBeEnabled();
+  });
 });
