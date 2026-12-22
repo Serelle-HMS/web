@@ -172,7 +172,6 @@ describe('assignTicketNumber', () => {
       where: {
         doctorId: 5,
         date: dbDate,
-        timeSlot: '09:00',
         ticketNumber: { not: null },
       },
       _max: { ticketNumber: true },

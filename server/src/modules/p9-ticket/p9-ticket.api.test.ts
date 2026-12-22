@@ -187,7 +187,7 @@ describe('p9-ticket — phiếu khám điện tử và cấp số thứ tự', (
   });
 
   describe('assignTicketNumber', () => {
-    it('cấp số bắt đầu từ 1 theo (doctorId, date, timeSlot) và không cấp lại số của phiếu đã hủy', async () => {
+    it('cấp số liên tục theo (doctorId, date) qua mọi khung giờ và không cấp lại số của phiếu đã hủy', async () => {
       const { doctor } = await createDoctor();
       const { doctor: otherDoctor } = await createDoctor();
       const { patient: p1 } = await createPatient();
@@ -231,15 +231,29 @@ describe('p9-ticket — phiếu khám điện tử và cấp số thứ tự', (
       );
       expect(thirdTicket).toBe(3);
 
-      // Khung giờ khác hoặc bác sĩ khác cùng ngày phải đếm riêng từ 1
-      const otherSlotTicket = await prisma.$transaction((tx) =>
+      // Phiếu thanh toán sau ở khung giờ khác của cùng bác sĩ, cùng ngày vẫn đếm tiếp (mục 5.2)
+      await createAppointment({
+        patient: p1,
+        doctor,
+        date: '2026-12-11',
+        timeSlot: '09:00',
+        status: 'PAID',
+        ticketNumber: 3,
+      });
+      const nextSlotTicket = await prisma.$transaction((tx) =>
         assignTicketNumber(tx, doctor.id, dbDate, '09:00'),
       );
+      expect(nextSlotTicket).toBe(4);
+
+      // Bác sĩ khác cùng ngày đếm riêng từ 1; cùng bác sĩ nhưng ngày khác cũng đếm riêng từ 1
       const otherDoctorTicket = await prisma.$transaction((tx) =>
         assignTicketNumber(tx, otherDoctor.id, dbDate, '07:00'),
       );
-      expect(otherSlotTicket).toBe(1);
+      const otherDayTicket = await prisma.$transaction((tx) =>
+        assignTicketNumber(tx, doctor.id, toDbDate('2026-12-12'), '07:00'),
+      );
       expect(otherDoctorTicket).toBe(1);
+      expect(otherDayTicket).toBe(1);
     });
   });
 });
