@@ -1,4 +1,5 @@
 import type { ScheduledTask } from 'node-cron';
+import { createMedicationReminderCronJob } from './medicationReminderJob.js';
 import { createDailyReminderCronJob } from './reminderJob.js';
 
 const scheduledTasks: ScheduledTask[] = [];
@@ -12,6 +13,7 @@ export function initCronJobs(): void {
     return;
   }
   registerCronJob(createDailyReminderCronJob());
+  registerCronJob(createMedicationReminderCronJob());
 }
 
 export function stopCronJobs(): void {
