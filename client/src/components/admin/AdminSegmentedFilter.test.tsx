@@ -27,4 +27,22 @@ describe('client/src/components/admin/AdminSegmentedFilter.tsx', () => {
 
     expect(onChange).toHaveBeenCalledWith('LOCKED');
   });
+
+  it('hideLabel chỉ ẩn chữ nhãn, nhóm vẫn có tên; nút chọn được kèm biểu tượng', () => {
+    render(
+      <AdminSegmentedFilter
+        label="Kỳ"
+        hideLabel
+        options={[{ value: 'PICK', label: 'Tùy chọn', icon: <svg data-testid="chevron" /> }]}
+        value="PICK"
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByText('Kỳ:')).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Kỳ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tùy chọn' })).toContainElement(
+      screen.getByTestId('chevron'),
+    );
+  });
 });

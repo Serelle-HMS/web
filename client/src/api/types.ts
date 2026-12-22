@@ -759,6 +759,35 @@ export interface CreateDoctorBody {
   floor: string;
 }
 
+/** Một giao dịch ở màn Thanh toán của cổng quản trị (A6). Chỉ có mã người bệnh (mục 5.47). */
+export interface AdminPayment {
+  id: number;
+  code: string;
+  /** Giờ UTC dạng ISO. */
+  paidAt: string;
+  appointmentCode: string;
+  specialty: { id: number; name: string };
+  patientCode: string;
+  amount: number;
+  status: 'PAID' | 'REFUNDED';
+  /** Thu theo giá cũ của chuyên khoa. */
+  isOldPrice: boolean;
+}
+
+export interface AdminPaymentsResponse extends Paginated<AdminPayment> {
+  /** Theo kỳ và chuyên khoa đang lọc; không theo trạng thái và từ khóa. */
+  summary: {
+    netRevenue: number;
+    /** So với kỳ liền trước; null khi kỳ trước không thu được tiền. */
+    netRevenueChange: number | null;
+    paidCount: number;
+    paidRate: number;
+    refundedCount: number;
+    refundedRate: number;
+    refundedAmount: number;
+  };
+}
+
 /** Một dòng chuyên khoa ở cổng quản trị (A4). */
 export interface AdminSpecialty {
   id: number;

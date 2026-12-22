@@ -5,6 +5,7 @@ import { useAuth } from './contexts/AuthContext';
 import { homePathFor } from './lib/roles';
 import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
+import { AdminPaymentsPage } from './pages/AdminPaymentsPage';
 import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
@@ -349,7 +350,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-110" />,
+    element: <AdminPaymentsPage />,
   },
   {
     code: 'A7',
