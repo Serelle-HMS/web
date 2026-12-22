@@ -758,3 +758,36 @@ export interface CreateDoctorBody {
   room: string;
   floor: string;
 }
+
+/** Một dòng chuyên khoa ở cổng quản trị (A4). */
+export interface AdminSpecialty {
+  id: number;
+  name: string;
+  shortDescription: string;
+  note: string;
+  price: number;
+  doctorCount: number;
+  isActive: boolean;
+}
+
+export interface AdminSpecialtiesResponse {
+  /** Tính trên mọi chuyên khoa, không phụ thuộc bộ lọc. */
+  summary: {
+    activeSpecialties: number;
+    totalSpecialties: number;
+    acceptingDoctors: number;
+    totalDoctors: number;
+    minPrice: number;
+    maxPrice: number;
+  };
+  items: AdminSpecialty[];
+}
+
+export interface UpdateSpecialtyBody {
+  name?: string;
+  shortDescription?: string;
+  note?: string;
+  /** null khi ô giá để trống, máy chủ trả lỗi cho đúng ô. */
+  price?: number | null;
+  isActive?: boolean;
+}
