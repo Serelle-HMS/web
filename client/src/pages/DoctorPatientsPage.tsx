@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/client';
 import type { DoctorPatientsFilter, DoctorPatientsResponse } from '../api/types';
 import { Button, EmptyState, Input, StatusChip } from '../components';
@@ -19,6 +19,7 @@ const filters: {
 
 export function DoctorPatientsPage() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const q = params.get('q') ?? '';
   const selectedFilter =
     filters.find((item) => item.value === params.get('filter'))?.value ?? 'ALL';
@@ -139,7 +140,14 @@ export function DoctorPatientsPage() {
                   </thead>
                   <tbody>
                     {data.items.map((patient) => (
-                      <tr key={patient.id} className="border-t border-line">
+                      <tr
+                        key={patient.id}
+                        className="cursor-pointer border-t border-line hover:bg-sage-50"
+                        onClick={(event) => {
+                          if (event.target instanceof Element && event.target.closest('a')) return;
+                          void navigate(`/bac-si/benh-nhan/${patient.id}`);
+                        }}
+                      >
                         <td className="p-4">
                           <Link
                             to={`/bac-si/benh-nhan/${patient.id}`}

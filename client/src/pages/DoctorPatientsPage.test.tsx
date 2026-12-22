@@ -95,4 +95,13 @@ describe('DoctorPatientsPage', () => {
     finish?.();
     expect(await screen.findByRole('heading', { name: 'Chưa có bệnh nhân' })).toBeInTheDocument();
   });
+  it('opens the patient record when a table cell is clicked', async () => {
+    const { user } = renderWithProviders(<DoctorPatientsPage />, {
+      route: '/bac-si/benh-nhan',
+      authUser: doctor,
+      api: { 'GET /api/doctor/patients': { body: response } },
+    });
+    await user.click(await screen.findByText('Cảm cúm'));
+    expect(await screen.findByTestId('location')).toHaveTextContent('/bac-si/benh-nhan/9');
+  });
 });
