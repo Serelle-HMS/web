@@ -36,6 +36,7 @@ bookingRouter.get(
 bookingRouter.get(
   '/doctors/:doctorId/slots',
   requireAuth,
+  requireRole('PATIENT', 'DOCTOR'),
   validate(doctorParamsSchema, 'params'),
   validate(slotsQuerySchema, 'query'),
   async (req, res) => {

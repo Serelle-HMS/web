@@ -1,6 +1,6 @@
 import type { Role } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
-import { AUTH_COOKIE_NAME, verifyAuthToken } from '../lib/auth.js';
+import { AUTH_COOKIE_NAME, clearAuthCookie, userIdentity, verifyAuthToken } from '../lib/auth.js';
 import { AppError } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
 
@@ -24,7 +24,7 @@ declare global {
   }
 }
 
-export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const token = req.cookies?.[AUTH_COOKIE_NAME] as string | undefined;
   if (!token) {
     next(new AppError('UNAUTHENTICATED'));
@@ -52,14 +52,18 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     return;
   }
 
+  // Mục 5.38: kiểm ở mỗi lần gọi để phiên đang mở bị chặn ngay sau khi khóa.
+  if (!user.isActive) {
+    clearAuthCookie(res);
+    next(new AppError('ACCOUNT_LOCKED'));
+    return;
+  }
+
   req.user = {
     id: user.id,
     email: user.email,
     role: user.role,
-    fullName:
-      user.role === 'DOCTOR' ? (user.doctor?.fullName ?? null) : (user.patient?.fullName ?? null),
-    avatarUrl: user.role === 'DOCTOR' ? (user.doctor?.avatarUrl ?? null) : null,
-    hasProfile: user.role === 'DOCTOR' ? true : Boolean(user.patient),
+    ...userIdentity(user),
     patientId: user.patient?.id ?? null,
     doctorId: user.doctor?.id ?? null,
   };

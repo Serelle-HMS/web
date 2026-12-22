@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 
 const BOOKING_STEPS = [
   { step: 1, label: 'Chuyên khoa' },
-  { step: 2, label: 'Bác sĩ và giờ khám' },
+  { step: 2, label: 'Lịch khám' },
   { step: 3, label: 'Xác nhận' },
   { step: 4, label: 'Thanh toán' },
 ] as const;
