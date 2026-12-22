@@ -131,6 +131,13 @@ async function generateInvoiceNumber(year: string, startSeq: number): Promise<st
 async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
+  // Tài khoản quản trị (mục 5.37)
+  await prisma.user.upsert({
+    where: { email: 'admin@serelle.test' },
+    update: { role: 'ADMIN', passwordHash },
+    create: { email: 'admin@serelle.test', passwordHash, role: 'ADMIN' },
+  });
+
   // 1. Chuyên khoa
   const specialtiesData = readJson<SpecialtySeed[]>('specialties.json');
   const specialtyMap = new Map<string, { id: number; price: number }>();
