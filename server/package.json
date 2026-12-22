@@ -10,6 +10,7 @@
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
     "seed": "tsx --env-file-if-exists=../.env prisma/seed/index.ts",
+    "seed:demo": "tsx --env-file-if-exists=../.env prisma/seed/demo-large.ts",
     "mail:test": "tsx --env-file-if-exists=../.env src/scripts/testMail.ts",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
