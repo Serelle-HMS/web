@@ -214,6 +214,7 @@ describe('DoctorExamResultPage', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' }));
     expect(await screen.findByText(/cần kiểm tra tệp lưu trữ/)).toBeInTheDocument();
     expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' })).toBeDisabled();
     expect(
       fetchMock.mock.calls.filter(
         ([url, options]) => String(url).endsWith('/images/7') && options?.method === 'DELETE',

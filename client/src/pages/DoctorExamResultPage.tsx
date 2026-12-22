@@ -40,6 +40,7 @@ function ResultForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [partialSaveError, setPartialSaveError] = useState<string | null>(null);
   const [uploadUnconfirmed, setUploadUnconfirmed] = useState(false);
+  const [deletionUnconfirmed, setDeletionUnconfirmed] = useState(false);
   const visibleImages = existingImages.filter((item) => !deletedIds.includes(item.id));
   const save = useMutation({
     mutationFn: async () => {
@@ -89,6 +90,7 @@ function ResultForm({
             if (!current.images.some((image) => image.id === imageId)) {
               setExistingImages(current.images);
               setDeletedIds((items) => items.filter((id) => id !== imageId));
+              setDeletionUnconfirmed(true);
               return {
                 result,
                 deletionError:
@@ -179,7 +181,8 @@ function ResultForm({
       next.followUpDate = `Ngày tái khám phải là ngày làm việc, sau ngày khám và không quá ${FOLLOW_UP_MAX_DAYS} ngày.`;
     setErrors(next);
     setPartialSaveError(null);
-    if (!Object.keys(next).length && !save.isPending && !uploadUnconfirmed) save.mutate();
+    if (!Object.keys(next).length && !save.isPending && !uploadUnconfirmed && !deletionUnconfirmed)
+      save.mutate();
   }
   return (
     <form
@@ -355,7 +358,11 @@ function ResultForm({
           <Button variant="secondary" disabled={save.isPending} onClick={() => void navigate(-1)}>
             Hủy
           </Button>
-          <Button type="submit" isLoading={save.isPending} disabled={uploadUnconfirmed}>
+          <Button
+            type="submit"
+            isLoading={save.isPending}
+            disabled={uploadUnconfirmed || deletionUnconfirmed}
+          >
             Lưu kết quả và hoàn tất
           </Button>
         </div>
