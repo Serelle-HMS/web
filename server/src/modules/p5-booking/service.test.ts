@@ -38,6 +38,8 @@ const today = '2026-12-07';
 const date = '2026-12-08';
 const dbDate = new Date(`${date}T00:00:00.000Z`);
 const activeStatusFilter = { in: ['PENDING_PAYMENT', 'PAID'] };
+// Mục 5.39: bác sĩ đang nhận khám và tài khoản còn hoạt động.
+const accepting = { isAcceptingBookings: true, user: { isActive: true } };
 const body = { doctorId: 1, date, timeSlot: '07:00' } as const;
 const input = { ...body, hasInsurance: true };
 const patientId = 2;
@@ -127,6 +129,7 @@ describe('listSpecialties', () => {
 
     await expect(listSpecialties()).resolves.toEqual([row]);
     expect(prisma.specialty.findMany).toHaveBeenCalledWith({
+      where: { isActive: true },
       select: {
         id: true,
         name: true,
@@ -135,6 +138,7 @@ describe('listSpecialties', () => {
         scope: true,
         note: true,
         doctors: {
+          where: accepting,
           select: { id: true, fullName: true, title: true, room: true },
           orderBy: { id: 'asc' },
         },
@@ -146,14 +150,20 @@ describe('listSpecialties', () => {
 
 describe('listSpecialtyDoctors', () => {
   it('returns doctor cards with the specialty price without querying groupBy when date is omitted', async () => {
-    prisma.specialty.findUnique.mockResolvedValue({ price: 150000, doctors: [doctorCard] });
+    prisma.specialty.findUnique.mockResolvedValue({
+      price: 150000,
+      isActive: true,
+      doctors: [doctorCard],
+    });
 
     await expect(listSpecialtyDoctors(1)).resolves.toEqual([{ ...doctorCard, price: 150000 }]);
     expect(prisma.specialty.findUnique).toHaveBeenCalledWith({
       where: { id: 1 },
       select: {
         price: true,
+        isActive: true,
         doctors: {
+          where: accepting,
           select: {
             id: true,
             fullName: true,
@@ -191,7 +201,11 @@ describe('listSpecialtyDoctors', () => {
 
   it('returns an empty list without groupBy when all slots today have ended', async () => {
     vi.setSystemTime(new Date(`${today}T17:00:00+07:00`));
-    prisma.specialty.findUnique.mockResolvedValue({ price: 150000, doctors: [doctorCard] });
+    prisma.specialty.findUnique.mockResolvedValue({
+      price: 150000,
+      isActive: true,
+      doctors: [doctorCard],
+    });
 
     await expect(listSpecialtyDoctors(1, today)).resolves.toEqual([]);
     expect(prisma.appointment.groupBy).not.toHaveBeenCalled();
@@ -206,6 +220,7 @@ describe('listSpecialtyDoctors', () => {
     };
     prisma.specialty.findUnique.mockResolvedValue({
       price: 150000,
+      isActive: true,
       doctors: [doctorCard, secondDoctor],
     });
     prisma.appointment.groupBy.mockResolvedValue([
@@ -236,7 +251,11 @@ describe('listSpecialtyDoctors', () => {
   });
 
   it('ignores passed slots today even when passed slots have remaining capacity', async () => {
-    prisma.specialty.findUnique.mockResolvedValue({ price: 150000, doctors: [doctorCard] });
+    prisma.specialty.findUnique.mockResolvedValue({
+      price: 150000,
+      isActive: true,
+      doctors: [doctorCard],
+    });
     prisma.appointment.groupBy.mockResolvedValue([
       { doctorId: 1, timeSlot: '09:00', _count: { _all: SLOT_CAPACITY } },
       { doctorId: 1, timeSlot: '13:00', _count: { _all: SLOT_CAPACITY } },
@@ -279,7 +298,7 @@ describe('listDoctorSlots', () => {
   });
 
   it('returns all four slot states in order with active counts', async () => {
-    prisma.doctor.findUnique.mockResolvedValue({ id: 1 });
+    prisma.doctor.findUnique.mockResolvedValue({ ...accepting, specialty: { isActive: true } });
     prisma.appointment.groupBy.mockResolvedValue([
       { timeSlot: '13:00', _count: { _all: 15 } },
       { timeSlot: '07:00', _count: { _all: 16 } },
@@ -306,7 +325,10 @@ describe('createAppointment', () => {
       run(tx),
     );
     tx.$executeRaw.mockResolvedValue(0);
-    tx.doctor.findUnique.mockResolvedValue({ id: 1, specialty: { id: 1, price: 150000 } });
+    tx.doctor.findUnique.mockResolvedValue({
+      ...accepting,
+      specialty: { id: 1, price: 150000, isActive: true },
+    });
     tx.appointment.count.mockResolvedValue(0);
     tx.appointment.findFirst.mockResolvedValue(null);
   });
@@ -437,7 +459,10 @@ describe('createAppointment', () => {
   });
 
   it('locks specialty price (300000 for Thần kinh) from database [SE-41]', async () => {
-    tx.doctor.findUnique.mockResolvedValue({ id: 11, specialty: { id: 6, price: 300000 } });
+    tx.doctor.findUnique.mockResolvedValue({
+      ...accepting,
+      specialty: { id: 6, price: 300000, isActive: true },
+    });
     const data = {
       patientId,
       doctorId: 11,

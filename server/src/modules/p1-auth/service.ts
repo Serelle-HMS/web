@@ -1,5 +1,6 @@
 import type { Role } from '@prisma/client';
-import { hashPassword, signAuthToken, verifyPassword } from '../../lib/auth.js';
+import { auditTarget, writeAudit } from '../../lib/audit.js';
+import { hashPassword, signAuthToken, userIdentity, verifyPassword } from '../../lib/auth.js';
 import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import type { LoginInput, RegisterInput, ResetPasswordInput } from './schema.js';
@@ -28,10 +29,7 @@ function toPublicUser(user: {
     id: user.id,
     email: user.email,
     role: user.role,
-    fullName:
-      user.role === 'DOCTOR' ? (user.doctor?.fullName ?? null) : (user.patient?.fullName ?? null),
-    avatarUrl: user.role === 'DOCTOR' ? (user.doctor?.avatarUrl ?? null) : null,
-    hasProfile: user.role === 'DOCTOR' ? true : Boolean(user.patient),
+    ...userIdentity(user),
   };
 }
 
@@ -73,6 +71,12 @@ export async function loginUser(input: LoginInput): Promise<{ user: PublicUser; 
   if (!user || !valid) {
     throw new AppError('INVALID_CREDENTIALS');
   }
+  // Mục 5.38: chỉ báo bị khóa sau khi mật khẩu đúng.
+  if (!user.isActive) {
+    throw new AppError('ACCOUNT_LOCKED');
+  }
+
+  await writeAudit(user.id, 'LOGIN', auditTarget.account(user.email));
 
   const token = signAuthToken({ userId: user.id, role: user.role });
   return {
