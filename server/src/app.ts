@@ -25,7 +25,7 @@ import { examResultsRouter } from './modules/p13-exam-results/routes.js'; // SE-
 
 // --- Nhóm /api/doctor (chỉ dành cho bác sĩ) ---
 // import { doctorProfileRouter } from './modules/d1-profile/routes.js'; // SE-47 (GET /api/doctor/me)
-// import { doctorScheduleRouter } from './modules/d2-schedule/routes.js'; // SE-49 (GET /api/doctor/schedule)
+import { doctorScheduleRouter } from './modules/d2-schedule/routes.js'; // SE-49 (GET /api/doctor/schedule)
 import { doctorAppointmentsRouter } from './modules/d3-appointments/routes.js'; // SE-51 (GET /api/doctor/appointments, /:id)
 // import { visitStatusRouter } from './modules/d4-visit-status/routes.js'; // SE-67 (PATCH /api/doctor/appointments/:id/visit-status)
 import { examResultRouter } from './modules/d5-exam-result/routes.js'; // SE-69 (/api/doctor/appointments/:id/exam-result, /images)
@@ -64,7 +64,7 @@ app.use('/api/me/exam-results', examResultsRouter); // SE-59
 
 // --- Nhóm /api/doctor ---
 // app.use('/api/doctor/me', doctorProfileRouter); // SE-47
-// app.use('/api/doctor/schedule', doctorScheduleRouter); // SE-49
+app.use('/api/doctor/schedule', doctorScheduleRouter); // SE-49
 app.use('/api/doctor/appointments', doctorAppointmentsRouter); // SE-51
 // app.use('/api/doctor/appointments', visitStatusRouter); // SE-67
 app.use('/api/doctor/appointments', examResultRouter); // SE-69
