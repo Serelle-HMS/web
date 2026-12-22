@@ -10,6 +10,7 @@ import { BookingGuidePage } from './pages/BookingGuidePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
+import { ExamResultsPage } from './pages/ExamResultsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
@@ -203,7 +204,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P13" title="Kết quả khám" />,
+    element: <ExamResultsPage />,
   },
 
   // Bác sĩ (cần đăng nhập, vai trò DOCTOR)
