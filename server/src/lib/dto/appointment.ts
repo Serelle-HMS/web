@@ -156,17 +156,18 @@ export async function assignTicketNumber(
   tx: Prisma.TransactionClient,
   doctorId: number,
   date: Date,
-  timeSlot: TimeSlot,
+  // Giữ nguyên chữ ký hàm (SE-45); mục 5.2 không còn đếm riêng theo khung giờ nên tham số này không dùng.
+  _timeSlot: TimeSlot,
 ): Promise<number> {
   const dateKey = fromDbDate(date);
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`p9:ticket:${doctorId}:${dateKey}:${timeSlot}`}))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`p9:ticket:${doctorId}:${dateKey}`}))`;
 
-  // Mục 5.2: số thứ tự của phiếu đã hủy không được cấp lại.
+  // Mục 5.2: đếm liên tục theo từng bác sĩ trong từng ngày, qua mọi khung giờ;
+  // số của phiếu đã hủy không được cấp lại.
   const agg = await tx.appointment.aggregate({
     where: {
       doctorId,
       date,
-      timeSlot,
       ticketNumber: { not: null },
     },
     _max: { ticketNumber: true },

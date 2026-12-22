@@ -21,6 +21,7 @@ export function PublicOrPatientLayout({
   showFooter = true,
 }: PublicOrPatientLayoutProps) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const isPatient = user?.role === 'PATIENT';
 
   const { data: unreadData } = useQuery<UnreadCountResponse | null>({
@@ -42,7 +43,7 @@ export function PublicOrPatientLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <Header unreadCount={unreadData?.count ?? 0} />
+      <Header unreadCount={unreadData?.count ?? 0} home={pathname === '/'} />
       <main
         className={fullBleed ? 'w-full flex-1' : 'mx-auto w-full max-w-[1200px] flex-1 px-6 py-10'}
       >
