@@ -191,6 +191,10 @@ export function getDoctorSlotsMock(): SlotInfo[] {
 let nextMockAppointmentId = 100;
 const createdAppointments = new Map<number, Appointment>();
 
+export function getCreatedAppointmentMock(id: number): Appointment | undefined {
+  return createdAppointments.get(id);
+}
+
 export function createAppointmentMock(body: unknown): Appointment {
   if (MOCK_SPRINT1_FLAGS.tooManyPending) {
     throw createMockApiError(409, 'TOO_MANY_PENDING');

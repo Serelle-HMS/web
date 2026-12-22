@@ -2,6 +2,7 @@ import { getAppointmentMock } from './appointment.mock';
 import { getSpecialtiesMock, getSpecialtyDoctorsMock } from './specialties.mock';
 import {
   createAppointmentMock,
+  getCreatedAppointmentMock,
   getDoctorAppointmentDetailMock,
   getDoctorDatesMock,
   getDoctorDayAppointmentsMock,
@@ -53,7 +54,7 @@ export async function resolveMockResponse<T>(
   // P2 · Hồ sơ & Địa chỉ
   if (normalizedMethod === 'GET' && pathname === '/api/me/profile') {
     await delay(MOCK_DELAY_MS);
-    return getProfileMock() as T;
+    return { profile: getProfileMock() } as T;
   }
   if (normalizedMethod === 'PUT' && pathname === '/api/me/profile') {
     await delay(MOCK_DELAY_MS);
@@ -103,7 +104,8 @@ export async function resolveMockResponse<T>(
   const appointmentMatch = pathname.match(/^\/api\/appointments\/(\d+)$/);
   if (normalizedMethod === 'GET' && appointmentMatch) {
     await delay(MOCK_DELAY_MS);
-    return getAppointmentMock(Number(appointmentMatch[1])) as T;
+    const id = Number(appointmentMatch[1]);
+    return (getCreatedAppointmentMock(id) ?? getAppointmentMock(id)) as T;
   }
 
   // D1, D2, D3, D6a · Cổng bác sĩ Sprint 1
