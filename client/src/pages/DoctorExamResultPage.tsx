@@ -38,15 +38,11 @@ function ResultForm({
   const [deletedIds, setDeletedIds] = useState<number[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [partialSaveError, setPartialSaveError] = useState<string | null>(null);
   const visibleImages = existingImages.filter((item) => !deletedIds.includes(item.id));
   const save = useMutation({
     mutationFn: async () => {
-      // Image endpoints persist immediately; track each successful step to make retries safe.
-      for (const imageId of deletedIds) {
-        await apiClient.delete(`/api/doctor/appointments/${appointment.id}/images/${imageId}`);
-        setExistingImages((items) => items.filter((item) => item.id !== imageId));
-        setDeletedIds((items) => items.filter((id) => id !== imageId));
-      }
+      // Upload and result saving precede deletion, so a failed save cannot remove existing images.
       if (files.length) {
         const body = new FormData();
         files.forEach((file) => body.append('images', file));
@@ -57,20 +53,40 @@ function ResultForm({
         setExistingImages((items) => [...items, ...uploaded]);
         setFiles([]);
       }
-      return apiClient.put<ExamResult>(`/api/doctor/appointments/${appointment.id}/exam-result`, {
-        resultText: resultText.trim(),
-        labResults: labResults.trim() || null,
-        followUpDate: followUpDate || null,
-        prescription: prescription.map((item) => ({
-          name: item.name.trim(),
-          dosage: item.dosage.trim(),
-          instructions: item.instructions.trim(),
-        })),
-      });
+      const result = await apiClient.put<ExamResult>(
+        `/api/doctor/appointments/${appointment.id}/exam-result`,
+        {
+          resultText: resultText.trim(),
+          labResults: labResults.trim() || null,
+          followUpDate: followUpDate || null,
+          prescription: prescription.map((item) => ({
+            name: item.name.trim(),
+            dosage: item.dosage.trim(),
+            instructions: item.instructions.trim(),
+          })),
+        },
+      );
+      for (const imageId of deletedIds) {
+        try {
+          await apiClient.delete(`/api/doctor/appointments/${appointment.id}/images/${imageId}`);
+          setExistingImages((items) => items.filter((item) => item.id !== imageId));
+          setDeletedIds((items) => items.filter((id) => id !== imageId));
+        } catch (error) {
+          return { result, deletionError: message(error) };
+        }
+      }
+      return { result, deletionError: null };
     },
-    onSuccess: (result) => {
+    onSuccess: ({ result, deletionError }) => {
       queryClient.setQueryData(['doctor', 'exam-result', appointment.id], result);
+      void queryClient.invalidateQueries({ queryKey: ['doctor', 'exam-result', appointment.id] });
       void queryClient.invalidateQueries({ queryKey: ['doctor', 'appointments'] });
+      if (deletionError) {
+        setPartialSaveError(`Đã lưu kết quả, nhưng chưa xóa được một số ảnh: ${deletionError}`);
+        showToast({ tone: 'error', title: 'Đã lưu kết quả nhưng chưa xóa được ảnh' });
+        return;
+      }
+      setPartialSaveError(null);
       showToast({
         tone: 'success',
         title: 'Đã lưu kết quả khám',
@@ -124,6 +140,8 @@ function ResultForm({
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!resultText.trim()) next.resultText = 'Vui lòng nhập kết quả khám và điều trị.';
+    if (existingImages.length + files.length > MAX_IMAGES_PER_VISIT)
+      next.images = 'Hãy lưu các ảnh cần xóa trước, sau đó thêm ảnh mới.';
     if (prescription.some((item) => !item.name.trim() || !item.dosage.trim()))
       next.prescription = 'Mỗi dòng thuốc cần có tên thuốc và liều dùng.';
     if (
@@ -134,7 +152,8 @@ function ResultForm({
     )
       next.followUpDate = `Ngày tái khám phải là ngày làm việc, sau ngày khám và không quá ${FOLLOW_UP_MAX_DAYS} ngày.`;
     setErrors(next);
-    if (!Object.keys(next).length) save.mutate();
+    setPartialSaveError(null);
+    if (!Object.keys(next).length && !save.isPending) save.mutate();
   }
   return (
     <form
@@ -278,7 +297,7 @@ function ResultForm({
             ))}
           </ul>
           <p className="text-body-14 text-ink-secondary">
-            Ảnh được cập nhật trước khi lưu kết quả khám.
+            Ảnh mới được tải lên trước khi lưu; ảnh cũ chỉ xóa sau khi lưu kết quả thành công.
           </p>
         </section>
         <DateField
@@ -290,6 +309,11 @@ function ResultForm({
           onChange={(event) => setFollowUpDate(event.target.value)}
           helper="Hệ thống gửi email nhắc trước một ngày."
         />
+        {partialSaveError && (
+          <p role="alert" className="text-danger-text">
+            {partialSaveError}
+          </p>
+        )}
         {save.isError && (
           <p role="alert" className="text-danger-text">
             {message(save.error)} Các ảnh đã xử lý thành công sẽ được giữ lại.

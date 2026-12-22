@@ -132,4 +132,58 @@ describe('DoctorExamResultPage', () => {
       ),
     ).toHaveLength(1);
   });
+  it('does not delete an existing image if saving the result fails', async () => {
+    const withImage = {
+      ...result,
+      images: [
+        { id: 7, name: 'Anh cu', fileName: 'anh.jpg', size: 100, url: '/api/files/exam-images/7' },
+      ],
+    };
+    const { user, fetchMock } = renderWithProviders(<DoctorExamResultPage />, {
+      route: '/bac-si/nhap-ket-qua/4',
+      path: '/bac-si/nhap-ket-qua/:id',
+      authUser: doctor,
+      api: {
+        ...api,
+        'GET /api/doctor/appointments/4/exam-result': { body: withImage },
+        'PUT /api/doctor/appointments/4/exam-result': apiError(500, 'INTERNAL_ERROR'),
+      },
+    });
+    await user.type(await screen.findByLabelText(/Kết quả khám và điều trị/), 'Khám bình thường');
+    await user.click(screen.getByRole('button', { name: 'Xóa ảnh' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' }));
+    expect(
+      await screen.findByText(/Các ảnh đã xử lý thành công sẽ được giữ lại/),
+    ).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(
+        ([url, options]) => String(url).endsWith('/images/7') && options?.method === 'DELETE',
+      ),
+    ).toBe(false);
+  });
+  it('reports when the result was saved but an image could not be deleted', async () => {
+    const withImage = {
+      ...result,
+      images: [
+        { id: 7, name: 'Anh cu', fileName: 'anh.jpg', size: 100, url: '/api/files/exam-images/7' },
+      ],
+    };
+    const { user } = renderWithProviders(<DoctorExamResultPage />, {
+      route: '/bac-si/nhap-ket-qua/4',
+      path: '/bac-si/nhap-ket-qua/:id',
+      authUser: doctor,
+      api: {
+        ...api,
+        'GET /api/doctor/appointments/4/exam-result': { body: withImage },
+        'DELETE /api/doctor/appointments/4/images/7': apiError(500, 'INTERNAL_ERROR'),
+      },
+    });
+    await user.type(await screen.findByLabelText(/Kết quả khám và điều trị/), 'Khám bình thường');
+    await user.click(screen.getByRole('button', { name: 'Xóa ảnh' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu kết quả và hoàn tất' }));
+    expect(
+      await screen.findByText(/Đã lưu kết quả, nhưng chưa xóa được một số ảnh/),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+  });
 });
