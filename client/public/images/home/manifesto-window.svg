@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1480" height="912" viewBox="0 0 1480 912" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="B&#195;&#179;ng c&#225;&#187;&#173;a s&#225;&#187;&#149; tuy&#195;&#170;n ng&#195;&#180;n" opacity="0.42" filter="url(#filter0_f_0_126)">
+<path id="Thanh d&#225;&#187;&#141;c 1" d="M562.4 32H580.4L353 732H335L562.4 32Z" fill="black" fill-opacity="0.07"/>
+<path id="Thanh d&#225;&#187;&#141;c 2" d="M282.4 32H300.4L73 732H55L282.4 32Z" fill="black" fill-opacity="0.07"/>
+<path id="Thanh ngang 1" d="M121.8 272H641.8L636 290H116L121.8 272Z" fill="black" fill-opacity="0.07"/>
+<path id="Thanh ngang 2" d="M37.8 532H557.8L552 550H32L37.8 532Z" fill="black" fill-opacity="0.07"/>
+</g>
+<defs>
+<filter id="filter0_f_0_126" x="0" y="-20" width="1512" height="964" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="16" result="effect1_foregroundBlur_0_126"/>
+</filter>
+</defs>
+</svg>
