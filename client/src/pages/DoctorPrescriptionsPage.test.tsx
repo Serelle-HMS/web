@@ -56,7 +56,7 @@ describe('DoctorPrescriptionsPage', () => {
     });
     const panel = await screen.findByRole('complementary', { name: 'Chi tiết đơn thuốc' });
     expect(within(panel).getByText('Penicillin')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Trần Bình' }));
+    await user.click(screen.getByText('Cảm cúm'));
     expect(within(panel).getByText('Thuốc B')).toBeInTheDocument();
     expect(within(panel).getByRole('link', { name: 'Mở hồ sơ bệnh nhân' })).toHaveAttribute(
       'href',

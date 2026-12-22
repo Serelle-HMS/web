@@ -102,7 +102,8 @@ export function DoctorPrescriptionsPage() {
                       {data.items.map((item) => (
                         <tr
                           key={item.appointmentId}
-                          className={`border-t border-line ${selected?.appointmentId === item.appointmentId ? 'bg-sage-50' : ''}`}
+                          onClick={() => setSelectedId(item.appointmentId)}
+                          className={`cursor-pointer border-t border-line ${selected?.appointmentId === item.appointmentId ? 'bg-sage-50' : ''}`}
                         >
                           <td className="p-4">
                             <button
