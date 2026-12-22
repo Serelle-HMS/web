@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { buildMedicationReminderEmail, sendEmail } from '../../lib/email.js';
 import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
-import { fromDbDate, nowVN, todayVN } from '../../lib/time.js';
+import { fromDbDate, nowVN } from '../../lib/time.js';
 import type { CreateReminderBody } from './schema.js';
 
 export interface MedicationSnapshot {
@@ -295,7 +295,6 @@ export async function sendTestMedicationReminder(
     kind: 'MEDICATION_REMINDER',
     to: patient.user.email,
     medicationReminderId: enabledReminders[0].id,
-    refDate: todayVN(),
     subject: emailContent.subject,
     html: emailContent.html,
     skipDedupe: true,
