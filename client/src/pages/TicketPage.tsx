@@ -90,7 +90,7 @@ export function TicketPage() {
               >
                 <p className="flex items-start gap-2">
                   <img src="/images/ticket/mail.svg" alt="" className="mt-0.5 shrink-0" />
-                  Lịch nhắc khám dự kiến: {formatDateVN(addDays(appointment.date, -1))}.
+                  Hệ thống sẽ gửi email nhắc lịch vào {formatDateVN(addDays(appointment.date, -1))}.
                 </p>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Button variant="ghost" size="sm" disabled title="Có ở Sprint 2">
