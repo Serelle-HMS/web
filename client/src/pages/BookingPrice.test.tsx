@@ -146,7 +146,7 @@ describe('SE-40 · Lỗi xác nhận lịch khám', () => {
     const submit = screen.getByRole('button', { name: 'Xác nhận và thanh toán' });
     await user.click(submit);
     const errorText = await screen.findByText(message);
-    const alert = errorText.closest('[role=alert]')!;
+    const alert = errorText.closest<HTMLElement>('[role=alert]')!;
     expect(alert).toHaveTextContent(message);
     if (code === 'TOO_MANY_PENDING') {
       expect(within(alert).getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute(
