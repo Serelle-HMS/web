@@ -8,6 +8,8 @@ export interface AdminColumn<T> {
   width?: number;
   sortable?: boolean;
   align?: 'right';
+  /** Đệm thêm bên phải (px) cho cột mà khung Figma chừa lề riêng, ví dụ cột tiền. */
+  endPadding?: number;
   /** Ẩn chữ tiêu đề trên màn hình (cột nút thao tác) nhưng vẫn đọc được bằng trình đọc màn hình. */
   hideHeader?: boolean;
   render: (row: T) => ReactNode;
@@ -47,6 +49,11 @@ export function AdminTable<T>({
     paddingLeft: index === 0 ? EDGE_PADDING : CELL_PADDING,
     paddingRight: index === columns.length - 1 ? EDGE_PADDING : CELL_PADDING,
   });
+  // Bề rộng cột theo Figma đã gồm phần đệm thêm nên chỉ cộng vào ô, không cộng vào cột.
+  const paddedStyle = (index: number) => {
+    const style = cellStyle(index);
+    return { ...style, paddingRight: style.paddingRight + (columns[index]?.endPadding ?? 0) };
+  };
   const alignClass = (column: AdminColumn<T>) =>
     column.align === 'right' ? 'text-right' : 'text-left';
 
@@ -84,7 +91,7 @@ export function AdminTable<T>({
                       ? 'descending'
                       : undefined
                 }
-                style={cellStyle(index)}
+                style={paddedStyle(index)}
                 className={`text-admin-table-medium text-admin-text-secondary ${alignClass(column)}`}
               >
                 {column.hideHeader ? (
@@ -121,7 +128,7 @@ export function AdminTable<T>({
             {columns.map((column, index) => (
               <td
                 key={column.key}
-                style={cellStyle(index)}
+                style={paddedStyle(index)}
                 className={`truncate text-admin-body ${alignClass(column)}`}
               >
                 {column.render(row)}
