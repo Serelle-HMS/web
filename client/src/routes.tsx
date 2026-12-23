@@ -16,6 +16,7 @@ import { BookingGuidePage } from './pages/BookingGuidePage';
 import { DoctorProfilePage } from './pages/DoctorProfilePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
+import { DoctorAppointmentsPage } from './pages/DoctorAppointmentsPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
 import { DoctorPatientRecordPage } from './pages/DoctorPatientRecordPage';
@@ -243,7 +244,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D3/D4" title="Lịch hẹn hôm nay" />,
+    element: <DoctorAppointmentsPage />,
   },
   {
     code: 'D5',
