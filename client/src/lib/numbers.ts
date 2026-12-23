@@ -24,6 +24,11 @@ export function formatPercentShare(part: number, total: number): string | null {
   return `${ONE_DECIMAL.format(Math.min(percent, 99.9))}%`;
 }
 
+/** Tỷ lệ phần trăm luôn có 1 chữ số thập phân, ví dụ "50,0%". */
+export function formatRate(value: number): string {
+  return `${ONE_DECIMAL.format(value)}%`;
+}
+
 /** Mức thay đổi so với kỳ trước: "+2,7%", "−8,5%" (dấu trừ U+2212 theo Figma). */
 export function formatPercentChange(value: number): string {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';

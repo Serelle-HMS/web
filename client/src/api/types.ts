@@ -686,6 +686,73 @@ export interface DoctorLabResultsResponse extends Paginated<DoctorLabResultListI
   };
 }
 
+// Cổng quản trị: A1 Tổng quan (SE-99, SE-100). Các trường "...Change" là phần trăm so với kỳ trước,
+// null khi kỳ trước không có số liệu để so.
+export type AdminCapacityPeriod = 'WEEK' | 'MONTH';
+export type AdminRecentPeriod = 'LAST_7_DAYS' | 'LAST_30_DAYS';
+export type AdminUpcomingPeriod = 'WEEK' | 'NEXT_WEEK';
+export type AdminWeekCount = 6 | 12;
+export type AdminAgeGroup = 'OVER_60' | '45_60' | '30_45' | '18_30' | 'UNDER_18';
+
+export interface AdminCapacityStats {
+  from: string;
+  to: string;
+  booked: number;
+  capacity: number;
+  rate: number;
+  bookedChange: number | null;
+  capacityChange: number | null;
+  acceptingDoctors: number;
+}
+
+export interface AdminPatientProfileStats {
+  totalProfiles: number;
+  newProfiles: number;
+}
+
+export interface AdminReturnRate {
+  returnVisits: number;
+  totalVisits: number;
+  rate: number;
+  updatedAt: string;
+}
+
+export interface AdminVisitsByMonth {
+  year: number;
+  months: { month: number; completed: number; cancelled: number }[];
+  totalCompleted: number;
+  totalCancelled: number;
+  completedChange: number | null;
+  cancelledChange: number | null;
+}
+
+export interface AdminSpecialtyVisits {
+  specialtyId: number;
+  name: string;
+  booked: number;
+  completed: number;
+}
+
+export interface AdminUpcomingSchedule {
+  doctor: { id: number; fullName: string; title: string };
+  specialty: { id: number; name: string };
+  date: string;
+  count: number;
+}
+
+export interface AdminWeeklyPatients {
+  weekStart: string;
+  newVisits: number;
+  returnVisits: number;
+}
+
+export interface AdminAgeGroupStat {
+  group: AdminAgeGroup;
+  count: number;
+  percent: number;
+  change: number | null;
+}
+
 // Cổng quản trị: A3 Bệnh nhân (SE-103, SE-104) và khóa tài khoản dùng chung với A5.
 export interface AdminPatient {
   userId: number;
