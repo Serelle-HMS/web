@@ -4,6 +4,7 @@ export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from '.
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { DateChip, type DateChipProps, type DateChipState } from './DateChip';
 export { DateField, type DateFieldProps } from './DateField';
+export { DoctorAvatar, type DoctorAvatarProps } from './DoctorAvatar';
 export { DoctorCard, type DoctorCardProps } from './DoctorCard';
 export { DoctorSidebar, type DoctorSidebarProps } from './DoctorSidebar';
 export { EmptyState, type EmptyStateProps } from './EmptyState';

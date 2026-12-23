@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumberVN, formatPercentChange, formatPercentShare } from './numbers';
+import { formatNumberVN, formatPercentChange, formatPercentShare, formatRate } from './numbers';
 
 describe('client/src/lib/numbers.ts', () => {
   it('ngăn nghìn bằng dấu chấm', () => {
@@ -29,5 +29,11 @@ describe('client/src/lib/numbers.ts', () => {
     [0, '0,0%'],
   ])('mức thay đổi %d ghi là %s', (value, expected) => {
     expect(formatPercentChange(value)).toBe(expected);
+  });
+
+  it('formatRate luôn ghi 1 chữ số thập phân', () => {
+    expect(formatRate(50)).toBe('50,0%');
+    expect(formatRate(32.6)).toBe('32,6%');
+    expect(formatRate(0)).toBe('0,0%');
   });
 });
