@@ -13,6 +13,7 @@ import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
+import { DoctorProfilePage } from './pages/DoctorProfilePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
@@ -221,7 +222,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D1" title="Hồ sơ bác sĩ" />,
+    element: <DoctorProfilePage />,
   },
   {
     code: 'D2',
