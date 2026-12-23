@@ -56,7 +56,6 @@ export function PublicOrPatientLayout({
 
 export function DoctorLayout() {
   const { user } = useAuth();
-  const { pathname } = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -72,7 +71,6 @@ export function DoctorLayout() {
   };
 
   const todayLabel = formatDateVN(todayVN());
-  const isSchedule = pathname === '/bac-si/lich-lam-viec';
   const specialtySummary = doctorMe
     ? `${doctorMe.specialty.name}, ${doctorMe.room.toLowerCase()}`
     : undefined;
@@ -82,8 +80,7 @@ export function DoctorLayout() {
       <DoctorSidebar
         todayCount={doctorMe?.todayCount}
         specialtyName={specialtySummary}
-        displayName={isSchedule && doctorMe ? `${doctorMe.title} ${doctorMe.fullName}` : undefined}
-        useScheduleStyle={isSchedule}
+        displayName={doctorMe ? `${doctorMe.title} ${doctorMe.fullName}` : undefined}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-line bg-canvas px-10">
