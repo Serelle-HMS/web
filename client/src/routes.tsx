@@ -13,7 +13,6 @@ import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
-import { NotificationsPage } from './pages/NotificationsPage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
