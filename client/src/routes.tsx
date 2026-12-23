@@ -9,6 +9,7 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
 import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
+import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
@@ -361,7 +362,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-112" />,
+    element: <AdminAuditLogsPage />,
   },
 ];
 
