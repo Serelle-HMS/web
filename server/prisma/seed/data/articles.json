@@ -1,13 +1,112 @@
 [
   {
-    "slug": "mau-cham-soc-da-day-moi-ngay",
-    "title": "[Mẫu] Năm thói quen đơn giản giúp bảo vệ dạ dày mỗi ngày",
-    "excerpt": "[Mẫu] Ăn đúng giờ, hạn chế nằm ngay sau bữa ăn và duy trì giấc ngủ ổn định giúp giảm rõ rệt triệu chứng trào ngược dạ dày.",
-    "content": "## 1. Duy trì giờ ăn ổn định\n\n[Mẫu] Bỏ bữa kéo dài khiến axit dịch vị tăng cao, dễ kích ứng niêm mạc dạ dày. Nên chia đều ba bữa chính và hạn chế ăn quá muộn sau 20:00.\n\n## 2. Không nằm ngay sau khi ăn\n\nGiữ tư thế ngồi hoặc đi bộ nhẹ ít nhất 2 đến 3 giờ sau bữa tối để hạn chế trào ngược axit.\n\n## 3. Khám chuyên khoa khi triệu chứng kéo dài\n\nNếu đau thượng vị, ợ chua hoặc đầy bụng kéo dài quá hai tuần, nên đặt lịch khám chuyên khoa Tiêu hóa để được đánh giá và hướng dẫn điều trị phù hợp.",
-    "coverImageUrl": "/images/clinic/sanh-cho.jpg",
+    "slug": "an-uong-dieu-do-de-bao-ve-da-day",
+    "title": "Ăn uống điều độ để bảo vệ dạ dày",
+    "excerpt": "Những thói quen nhỏ hằng ngày như ăn đúng giờ, không bỏ bữa sáng và hạn chế đồ cay nóng giúp niêm mạc dạ dày khỏe mạnh.",
+    "content": "Ăn đúng giờ, không bỏ bữa sáng và không ăn quá no giúp dạ dày làm việc đều đặn.\n\nHạn chế đồ cay, rượu bia, cà phê khi bụng đói. Nên ăn chậm, nhai kỹ và không nằm ngay sau khi ăn.\n\nNếu đau thượng vị kéo dài, ợ chua thường xuyên hoặc đi ngoài phân đen, bạn nên đi khám chuyên khoa Tiêu hóa để được bác sĩ thăm khám và tư vấn điều trị kịp thời.",
+    "coverImageUrl": "/images/articles/an-uong-dieu-do-de-bao-ve-da-day.jpg",
     "specialtyName": "Tiêu hóa",
+    "readingMinutes": 3,
+    "isFeatured": true,
+    "publishedAt": "2026-11-28T01:00:00.000Z"
+  },
+  {
+    "slug": "kiem-soat-duong-huyet-hang-ngay",
+    "title": "Kiểm soát đường huyết hằng ngày",
+    "excerpt": "Cách phân bổ bữa ăn, vận động nhẹ sau ăn và theo dõi chỉ số glucose định kỳ để giữ đường huyết ổn định.",
+    "content": "Giữ đường huyết ổn định giúp giảm nguy cơ biến chứng ở người tiền đái tháo đường và đái tháo đường.\n\n## Chia bữa hợp lý\n\n- Ăn đúng giờ, không bỏ bữa rồi ăn bù.\n- Mỗi bữa có rau, đạm nạc và một phần tinh bột vừa phải, ưu tiên gạo lứt, yến mạch, khoai.\n- Hạn chế nước ngọt, trà sữa, bánh kẹo.\n\n## Vận động nhẹ sau ăn\n\nĐi bộ 10 đến 15 phút sau bữa ăn giúp cơ thể dùng đường tốt hơn. Mỗi tuần nên vận động vừa sức khoảng 150 phút.\n\n## Theo dõi chỉ số\n\nĐo đường huyết theo lịch bác sĩ hướng dẫn và ghi lại kết quả. Xét nghiệm HbA1c thường làm mỗi 3 đến 6 tháng.\n\n## Khi nào cần đi khám\n\nKhát nhiều, tiểu nhiều, sụt cân không rõ lý do hoặc vết thương lâu lành là những dấu hiệu nên được kiểm tra sớm. Người đang dùng thuốc hạ đường huyết hoặc insulin mà run tay, vã mồ hôi, choáng váng có thể đang bị hạ đường huyết: ăn hoặc uống ngay đồ ngọt hấp thu nhanh rồi báo bác sĩ. Nếu người bệnh lơ mơ hoặc ngất, không cho ăn uống và gọi cấp cứu 115.",
+    "coverImageUrl": "/images/articles/kiem-soat-duong-huyet-hang-ngay.jpg",
+    "specialtyName": "Nội tiết",
     "readingMinutes": 4,
     "isFeatured": true,
-    "publishedAt": "2026-12-01T08:00:00.000Z"
+    "publishedAt": "2026-11-25T01:00:00.000Z"
+  },
+  {
+    "slug": "bao-ve-mat-khi-dung-may-tinh",
+    "title": "Bảo vệ mắt khi dùng máy tính",
+    "excerpt": "Áp dụng quy tắc 20-20-20, điều chỉnh ánh sáng phòng và chớp mắt đủ để giảm mỏi, khô mắt khi làm việc lâu.",
+    "content": "Nhìn màn hình liên tục làm ta chớp mắt ít hơn, dễ khô và mỏi mắt.\n\n## Quy tắc 20-20-20\n\nCứ 20 phút, nhìn một vật cách khoảng 6 mét trong ít nhất 20 giây.\n\n## Chỉnh chỗ ngồi\n\n- Đặt màn hình cách mắt khoảng một cánh tay, mép trên ngang hoặc thấp hơn tầm mắt một chút.\n- Để độ sáng màn hình gần bằng ánh sáng trong phòng, tránh đèn hoặc cửa sổ chiếu thẳng vào màn hình.\n- Chủ động chớp mắt đầy đủ; nếu khô nhiều, hỏi bác sĩ hoặc dược sĩ về nước mắt nhân tạo.\n\n## Khi nào cần đi khám ngay\n\nNhìn mờ đột ngột, thấy chớp sáng hoặc nhiều đốm đen mới, đau mắt kèm đỏ mắt là những dấu hiệu cần được khám ngay, không chờ.",
+    "coverImageUrl": "/images/articles/bao-ve-mat-khi-dung-may-tinh.jpg",
+    "specialtyName": "Mắt",
+    "readingMinutes": 3,
+    "isFeatured": true,
+    "publishedAt": "2026-11-20T01:00:00.000Z"
+  },
+  {
+    "slug": "dau-hieu-hoi-chung-ruot-kich-thich",
+    "title": "Dấu hiệu của hội chứng ruột kích thích",
+    "excerpt": "Đau bụng đi kèm thay đổi thói quen đại tiện kéo dài nhiều tháng có thể là hội chứng ruột kích thích.",
+    "content": "Hội chứng ruột kích thích là rối loạn chức năng của ruột, hay tái đi tái lại và thường nặng lên khi căng thẳng.\n\n## Dấu hiệu thường gặp\n\n- Đau hoặc quặn bụng liên quan đến việc đi ngoài.\n- Tiêu chảy, táo bón hoặc xen kẽ cả hai.\n- Đầy hơi, chướng bụng.\n\n## Chăm sóc hằng ngày\n\nĂn đúng bữa, ghi lại món ăn làm triệu chứng nặng hơn, uống đủ nước, vận động đều và ngủ đủ giấc.\n\n## Dấu hiệu không nên bỏ qua\n\nĐi ngoài ra máu hoặc phân đen, sụt cân không rõ lý do, sốt, thiếu máu, đau làm thức giấc ban đêm, triệu chứng mới xuất hiện sau 50 tuổi hoặc trong nhà có người ung thư đại trực tràng. Khi có một trong các dấu hiệu này, hãy đi khám sớm vì đó có thể không phải hội chứng ruột kích thích.",
+    "coverImageUrl": "/images/articles/dau-hieu-hoi-chung-ruot-kich-thich.jpg",
+    "specialtyName": "Tiêu hóa",
+    "readingMinutes": 4,
+    "isFeatured": false,
+    "publishedAt": "2026-11-18T01:00:00.000Z"
+  },
+  {
+    "slug": "dieu-can-biet-ve-benh-tuyen-giap",
+    "title": "Những điều cần biết về bệnh tuyến giáp",
+    "excerpt": "Mệt mỏi, thay đổi cân nặng hay hồi hộp kéo dài có thể liên quan đến tuyến giáp. Một xét nghiệm máu giúp kiểm tra.",
+    "content": "Tuyến giáp nằm ở trước cổ, điều hòa tốc độ chuyển hóa của cơ thể.\n\n## Suy giáp\n\nHay mệt, tăng cân, sợ lạnh, da khô, táo bón, buồn ngủ nhiều.\n\n## Cường giáp\n\nSụt cân dù ăn nhiều, hồi hộp, tim đập nhanh, sợ nóng, run tay, dễ cáu gắt, mất ngủ.\n\n## Bướu và nhân giáp\n\nMột khối ở cổ di động khi nuốt nên được siêu âm. Phần lớn nhân giáp là lành tính nhưng vẫn cần bác sĩ đánh giá.\n\n## Kiểm tra thế nào\n\nBác sĩ thường cho xét nghiệm TSH, FT4 và siêu âm khi cần. Không tự bổ sung i-ốt liều cao hoặc tự dùng thuốc tuyến giáp. Người định có thai hoặc đang mang thai có bệnh tuyến giáp nên báo sớm cho bác sĩ.\n\nNgười cường giáp bị sốt cao, tim đập rất nhanh hoặc lú lẫn cần đi cấp cứu.",
+    "coverImageUrl": "/images/articles/dieu-can-biet-ve-benh-tuyen-giap.jpg",
+    "specialtyName": "Nội tiết",
+    "readingMinutes": 5,
+    "isFeatured": false,
+    "publishedAt": "2026-11-15T01:00:00.000Z"
+  },
+  {
+    "slug": "cham-soc-da-mun-dung-cach",
+    "title": "Chăm sóc da mụn đúng cách",
+    "excerpt": "Rửa mặt nhẹ nhàng, không nặn mụn và kiên trì dùng thuốc theo hướng dẫn giúp da mụn cải thiện dần.",
+    "content": "Mụn là bệnh da rất thường gặp và điều trị được, nhưng cần thời gian.\n\n## Nên làm\n\n- Rửa mặt ngày hai lần bằng sữa rửa mặt dịu nhẹ.\n- Dùng kem dưỡng và kem chống nắng ghi không gây bít tắc lỗ chân lông.\n- Dùng thuốc bôi đều đặn; thường phải 6 đến 8 tuần mới thấy rõ kết quả.\n\n## Không nên\n\nNặn mụn, chà xát mạnh hoặc bôi thuốc không rõ thành phần, vì dễ để lại sẹo và thâm.\n\n## Khi nào cần đi khám\n\nMụn viêm sâu, mụn bọc, để sẹo hoặc làm bạn mất tự tin thì nên gặp bác sĩ da liễu. Người đang mang thai, định có thai hoặc cho con bú cần hỏi bác sĩ trước khi dùng thuốc trị mụn vì một số thuốc không được dùng.",
+    "coverImageUrl": "/images/articles/cham-soc-da-mun-dung-cach.jpg",
+    "specialtyName": "Da liễu",
+    "readingMinutes": 3,
+    "isFeatured": false,
+    "publishedAt": "2026-11-12T01:00:00.000Z"
+  },
+  {
+    "slug": "bao-ve-da-truoc-anh-nang",
+    "title": "Bảo vệ da trước ánh nắng",
+    "excerpt": "Che chắn, bôi kem chống nắng đúng cách và tránh nắng gắt giữa ngày giúp giảm sạm nám và tổn thương da.",
+    "content": "Tia cực tím làm da sạm, lão hóa sớm và tăng nguy cơ ung thư da.\n\n## Che chắn\n\nHạn chế ra nắng từ 10 đến 16 giờ. Đội nón rộng vành, mặc áo dài tay, đeo kính râm.\n\n## Kem chống nắng\n\n- Chọn loại phổ rộng, SPF từ 30 trở lên.\n- Bôi đủ lượng trước khi ra nắng khoảng 15 phút.\n- Bôi lại sau mỗi 2 giờ, sau khi bơi hoặc ra nhiều mồ hôi.\n\nTrẻ dưới 6 tháng nên được giữ trong bóng râm và che bằng quần áo.\n\n## Theo dõi nốt ruồi\n\nĐi khám khi nốt ruồi không đối xứng, bờ không đều, nhiều màu, to lên, chảy máu hoặc thay đổi nhanh.",
+    "coverImageUrl": "/images/articles/bao-ve-da-truoc-anh-nang.jpg",
+    "specialtyName": "Da liễu",
+    "readingMinutes": 3,
+    "isFeatured": false,
+    "publishedAt": "2026-11-10T01:00:00.000Z"
+  },
+  {
+    "slug": "phong-viem-xoang-khi-giao-mua",
+    "title": "Phòng viêm xoang khi giao mùa",
+    "excerpt": "Giữ mũi sạch, tránh khói bụi và không lạm dụng thuốc xịt co mạch giúp hạn chế viêm xoang lúc thời tiết thay đổi.",
+    "content": "Thời tiết thay đổi dễ làm niêm mạc mũi phù nề, dịch ứ lại trong xoang.\n\n## Giữ mũi xoang thông thoáng\n\n- Uống đủ nước, giữ ấm cổ và ngực khi trời lạnh.\n- Rửa mũi bằng nước muối sinh lý vô khuẩn. Nếu tự pha, chỉ dùng nước đã đun sôi để nguội, không dùng nước máy trực tiếp.\n- Đeo khẩu trang nơi nhiều bụi, tránh khói thuốc.\n- Rửa tay thường xuyên để hạn chế cảm cúm.\n\n## Cẩn thận với thuốc xịt co mạch\n\nThuốc xịt làm thông mũi nhanh nhưng dùng quá 5 ngày dễ gây nghẹt trở lại và nặng hơn.\n\n## Khi nào cần đi khám\n\nTriệu chứng kéo dài trên 10 ngày, đỡ rồi nặng lại, sốt cao hoặc đau nhức mặt nhiều thì nên khám Tai mũi họng. Sưng đỏ quanh mắt, nhìn đôi, đau đầu dữ dội hoặc cứng cổ cần đi cấp cứu.",
+    "coverImageUrl": "/images/articles/phong-viem-xoang-khi-giao-mua.jpg",
+    "specialtyName": "Tai mũi họng",
+    "readingMinutes": 4,
+    "isFeatured": false,
+    "publishedAt": "2026-11-05T01:00:00.000Z"
+  },
+  {
+    "slug": "kham-mat-dinh-ky-cho-tre",
+    "title": "Khám mắt định kỳ cho trẻ",
+    "excerpt": "Nheo mắt, ngồi sát tivi hay hay dụi mắt là lúc nên đưa trẻ đi đo thị lực, dù trẻ không than phiền.",
+    "content": "Trẻ thường không biết mình nhìn mờ, nên phụ huynh cần để ý và cho trẻ khám định kỳ.\n\n## Dấu hiệu nên chú ý\n\n- Nheo mắt, nghiêng đầu khi nhìn.\n- Ngồi sát tivi, cúi sát vở.\n- Hay dụi mắt, than nhức đầu, học tập giảm sút.\n\n## Khám bao lâu một lần\n\nTrẻ đi học nên được đo thị lực ít nhất mỗi năm một lần, hoặc sớm hơn theo lời dặn của bác sĩ.\n\n## Giảm nguy cơ cận thị\n\nCho trẻ hoạt động ngoài trời khoảng 2 giờ mỗi ngày, nghỉ mắt khi đọc và dùng thiết bị, học ở nơi đủ sáng.\n\n## Cần khám ngay\n\nĐồng tử có ánh trắng (nhất là trong ảnh chụp), mắt lác, sụp mi che tầm nhìn hoặc chấn thương mắt cần được khám ngay.",
+    "coverImageUrl": "/images/articles/kham-mat-dinh-ky-cho-tre.jpg",
+    "specialtyName": "Mắt",
+    "readingMinutes": 4,
+    "isFeatured": false,
+    "publishedAt": "2026-11-01T01:00:00.000Z"
+  },
+  {
+    "slug": "nhan-biet-co-giat-do-sot-o-tre",
+    "title": "Nhận biết co giật do sốt ở trẻ",
+    "excerpt": "Biết cách giữ an toàn cho trẻ khi co giật do sốt và những dấu hiệu cần gọi cấp cứu ngay.",
+    "content": "Co giật do sốt thường gặp ở trẻ từ 6 tháng đến 6 tuổi. Cơn thường ngắn, vài phút, nhưng làm cả nhà rất hoảng.\n\n## Biểu hiện\n\nTrẻ mất ý thức, người cứng lại, tay chân giật, có thể tiểu không tự chủ. Sau cơn trẻ buồn ngủ, mệt.\n\n## Nên làm\n\n- Bình tĩnh, xem đồng hồ để biết cơn kéo dài bao lâu.\n- Đặt trẻ nằm nghiêng trên mặt phẳng, dọn vật cứng và vật sắc xung quanh.\n- Nới lỏng quần áo ở cổ.\n\n## Không nên làm\n\n- Không nhét bất cứ thứ gì vào miệng trẻ, kể cả ngón tay, thìa hay thuốc.\n- Không ghì giữ tay chân.\n- Không cho ăn uống khi trẻ chưa tỉnh hẳn.\n\n## Gọi cấp cứu 115 ngay khi\n\n- Cơn kéo dài hơn 5 phút.\n- Đây là lần co giật đầu tiên.\n- Trẻ khó thở, tím tái, hoặc dưới 6 tháng tuổi.\n- Co giật lặp lại, hoặc chỉ giật một bên người.\n- Sau cơn trẻ không tỉnh lại, cứng cổ, phát ban hoặc nôn liên tục.\n\nSau mọi cơn co giật, nên đưa trẻ đi khám để tìm nguyên nhân sốt. Thuốc hạ sốt giúp trẻ dễ chịu nhưng không ngăn được cơn co giật; liều dùng theo bác sĩ hoặc nhãn thuốc.",
+    "coverImageUrl": "/images/articles/nhan-biet-co-giat-do-sot-o-tre.jpg",
+    "specialtyName": "Thần kinh",
+    "readingMinutes": 5,
+    "isFeatured": false,
+    "publishedAt": "2026-10-28T01:00:00.000Z"
   }
 ]

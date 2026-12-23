@@ -261,6 +261,8 @@ async function main() {
 
   // 4. Bài viết sức khỏe (Long điền ở SE-65)
   const articlesData = readJson<ArticleSeed[]>('articles.json');
+  // Bài "[Mẫu]" giữ chỗ trước SE-65: xóa để máy đã seed từ trước không còn hiện.
+  await prisma.article.deleteMany({ where: { slug: 'mau-cham-soc-da-day-moi-ngay' } });
   for (const item of articlesData) {
     const specialtyInfo = specialtyMap.get(item.specialtyName);
     if (!specialtyInfo) {
