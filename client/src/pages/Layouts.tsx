@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { QuickCareBar } from '../components/QuickCareBar';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
@@ -10,20 +12,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { formatDateVN, todayVN } from '../lib/time';
 import { PatientRecordBreadcrumb } from './DoctorPatientRecordPage';
 
-export interface PublicOrPatientLayoutProps {
-  /** Bật cho các trang tràn 1440 px (P0, P0b, P1, P1a, P1b, P18). */
-  fullBleed?: boolean;
-  /** Hiện Footer ở cuối trang (P0, P0b, P18 theo Figma). */
-  showFooter?: boolean;
-}
-
-export function PublicOrPatientLayout({
-  fullBleed = false,
-  showFooter = true,
-}: PublicOrPatientLayoutProps) {
-  const { user } = useAuth();
+export function PublicOrPatientLayout({ auth = false }: { auth?: boolean }) {
+  const { user, isLoading } = useAuth();
   const { pathname } = useLocation();
   const isPatient = user?.role === 'PATIENT';
+  const home = pathname === '/';
+  const showQuickCare = home || pathname === '/chuyen-khoa' || pathname === '/doi-ngu-bac-si';
 
   const { data: unreadData } = useQuery<UnreadCountResponse | null>({
     queryKey: ['notifications', 'unread-count'],
@@ -43,14 +37,30 @@ export function PublicOrPatientLayout({
   });
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <Header unreadCount={unreadData?.count ?? 0} home={pathname === '/'} />
+    <div data-mode={home ? 'light' : undefined} className="site-shell">
+      <a className="skip-content" href="#content">
+        Bỏ qua điều hướng
+      </a>
+      <Header unreadCount={unreadData?.count ?? 0} />
       <main
-        className={fullBleed ? 'w-full flex-1' : 'mx-auto w-full max-w-[1200px] flex-1 px-6 py-10'}
+        id="content"
+        tabIndex={-1}
+        className={
+          home ? 'site-main site-main--home' : auth ? 'site-main site-main--auth' : 'site-main'
+        }
       >
-        <Outlet />
+        {showQuickCare && <QuickCareBar key={pathname} />}
+        <Suspense
+          fallback={
+            <p className="site-loading" role="status">
+              Đang tải trang…
+            </p>
+          }
+        >
+          {auth && isLoading ? <p role="status">Đang tải…</p> : <Outlet />}
+        </Suspense>
       </main>
-      {showFooter && <Footer />}
+      <Footer />
     </div>
   );
 }

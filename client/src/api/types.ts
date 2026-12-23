@@ -120,6 +120,8 @@ export interface Specialty {
 }
 
 export interface DoctorCard {
+  profileUrl?: string;
+  previewPhoto?: number;
   id: number;
   fullName: string;
   title: string;

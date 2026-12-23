@@ -5,15 +5,15 @@ import { DoctorLayout, PublicOrPatientLayout } from './Layouts';
 
 describe('client/src/pages/Layouts.tsx', () => {
   it('Trang chủ (/) dùng chế độ Sáng mặc định đồng nhất với các trang khác', () => {
-    const { container } = renderWithProviders(<PublicOrPatientLayout fullBleed />, {
+    const { container } = renderWithProviders(<PublicOrPatientLayout />, {
       route: '/',
     });
 
-    expect(container.querySelector('[data-mode]')).not.toBeInTheDocument();
+    expect(container.querySelector('.site-shell')).toHaveAttribute('data-mode', 'light');
   });
 
   it('các trang khác dùng chế độ Sáng mặc định, không gắn data-mode', () => {
-    const { container } = renderWithProviders(<PublicOrPatientLayout fullBleed />, {
+    const { container } = renderWithProviders(<PublicOrPatientLayout />, {
       route: '/bai-viet',
     });
 

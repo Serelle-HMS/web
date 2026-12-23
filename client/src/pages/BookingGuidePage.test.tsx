@@ -4,14 +4,14 @@ import { renderWithProviders } from '../test/render';
 import { BookingGuidePage } from './BookingGuidePage';
 
 describe('Hướng dẫn đặt lịch', () => {
-  it('hiện đủ bốn bước và nút đăng nhập cho khách', () => {
+  it('hiện đủ bốn bước và nút mở form đặt lịch cho khách', () => {
     renderWithProviders(<BookingGuidePage />, { route: '/huong-dan-dat-lich' });
 
     expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(4);
-    expect(screen.getByRole('heading', { name: 'Lưu ý nhanh' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Đặt lịch khám' })).toHaveAttribute(
+    expect(screen.getByRole('heading', { name: 'Giờ tiếp nhận ngoại trú' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Đặt lịch khám ngay' })).toHaveAttribute(
       'href',
-      '/dang-nhap',
+      '/dat-lich/chuyen-khoa',
     );
   });
 
@@ -28,7 +28,7 @@ describe('Hướng dẫn đặt lịch', () => {
       },
     });
 
-    const target = await screen.findByRole('link', { name: 'Đặt lịch khám' });
+    const target = await screen.findByRole('link', { name: 'Đặt lịch khám ngay' });
     await waitFor(() => expect(target).toHaveAttribute('href', '/dat-lich/chuyen-khoa'));
     await user.click(target);
     expect(await screen.findByTestId('location')).toHaveTextContent('/dat-lich/chuyen-khoa');

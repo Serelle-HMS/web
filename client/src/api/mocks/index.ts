@@ -1,9 +1,19 @@
 import { getAdminStatsMock } from './admin-stats.mock';
-import { getAppointmentMock } from './appointment.mock';
-import { getSpecialtiesMock, getSpecialtyDoctorsMock } from './specialties.mock';
+import { getAdminAuditLogsMock, MOCK_AUDIT_ACTORS } from './admin-audit-logs.mock';
+import type { AppointmentStatusFilter } from '../types';
 import {
+  findPreviewProvider,
+  getClinicWeekdays,
+  getPreviewDoctors,
+  getPreviewSpecialties,
+} from './booking-providers.mock';
+import { dayjs } from '../../lib/time';
+import {
+  cancelDemoAppointment,
   createAppointmentMock,
-  getCreatedAppointmentMock,
+  findDemoAppointment,
+  getDemoInvoice,
+  listDemoAppointments,
   getDoctorAppointmentDetailMock,
   getDoctorDatesMock,
   getDoctorDayAppointmentsMock,
@@ -11,6 +21,7 @@ import {
   getDoctorPatientsMock,
   getDoctorScheduleMock,
   getDoctorSlotsMock,
+  createMockApiError,
   getPaymentInfoMock,
   getProfileMock,
   getProvincesMock,
@@ -19,7 +30,6 @@ import {
   payAppointmentMock,
   updateProfileMock,
 } from './sprint1.mock';
-import { getAdminAuditLogsMock, MOCK_AUDIT_ACTORS } from './admin-audit-logs.mock';
 
 export { isMockApiError, MOCK_SPRINT1_FLAGS };
 
@@ -76,25 +86,54 @@ export async function resolveMockResponse<T>(
   // P5a & P5b · Chuyên khoa, bác sĩ, ngày, khung giờ
   if (normalizedMethod === 'GET' && pathname === '/api/specialties') {
     await delay(MOCK_DELAY_MS);
-    return getSpecialtiesMock() as T;
+    return getPreviewSpecialties() as T;
   }
   const specialtyDoctorsMatch = pathname.match(/^\/api\/specialties\/(\d+)\/doctors$/);
   if (normalizedMethod === 'GET' && specialtyDoctorsMatch) {
     await delay(MOCK_DELAY_MS);
-    return getSpecialtyDoctorsMock(Number(specialtyDoctorsMatch[1])) as T;
+    const doctors = getPreviewDoctors(Number(specialtyDoctorsMatch[1]));
+    const date = params.get('date');
+    if (!date) return doctors as T;
+    const day = dayjs(date).day() + 1;
+    return doctors.filter((doctor) => getClinicWeekdays(doctor.id)?.includes(day)) as T;
   }
   const doctorDatesMatch = pathname.match(/^\/api\/doctors\/(\d+)\/dates$/);
   if (normalizedMethod === 'GET' && doctorDatesMatch) {
+    if (!findPreviewProvider(Number(doctorDatesMatch[1])))
+      throw createMockApiError(404, 'NOT_FOUND');
     await delay(MOCK_DELAY_MS);
-    return getDoctorDatesMock() as T;
+    const days = getClinicWeekdays(Number(doctorDatesMatch[1]));
+    const dates = getDoctorDatesMock();
+    return (days ? dates.filter(({ date }) => days.includes(dayjs(date).day() + 1)) : dates) as T;
   }
   const doctorSlotsMatch = pathname.match(/^\/api\/doctors\/(\d+)\/slots$/);
   if (normalizedMethod === 'GET' && doctorSlotsMatch) {
+    if (!findPreviewProvider(Number(doctorSlotsMatch[1])))
+      throw createMockApiError(404, 'NOT_FOUND');
     await delay(MOCK_DELAY_MS);
     return getDoctorSlotsMock() as T;
   }
 
   // P6/P7, P8, P9 · Đặt lịch & Thanh toán
+  if (normalizedMethod === 'GET' && pathname === '/api/appointments') {
+    await delay(MOCK_DELAY_MS);
+    return listDemoAppointments((params.get('status') ?? 'ALL') as AppointmentStatusFilter) as T;
+  }
+  const cancelMatch = pathname.match(/^\/api\/appointments\/(\d+)\/cancel$/);
+  if (normalizedMethod === 'POST' && cancelMatch) {
+    await delay(MOCK_DELAY_MS);
+    return cancelDemoAppointment(Number(cancelMatch[1])) as T;
+  }
+  const invoiceMatch = pathname.match(/^\/api\/appointments\/(\d+)\/invoice$/);
+  if (normalizedMethod === 'GET' && invoiceMatch) {
+    await delay(MOCK_DELAY_MS);
+    return getDemoInvoice(Number(invoiceMatch[1])) as T;
+  }
+  if (normalizedMethod === 'GET' && pathname === '/api/me/exam-results') return [] as T;
+  if (normalizedMethod === 'GET' && pathname === '/api/me/notifications/unread-count')
+    return { count: 0 } as T;
+  if (normalizedMethod === 'GET' && pathname === '/api/me/notifications')
+    return { unreadCount: 0, upcoming: null, items: [] } as T;
   if (normalizedMethod === 'POST' && pathname === '/api/appointments') {
     await delay(MOCK_DELAY_MS);
     return createAppointmentMock(body) as T;
@@ -112,8 +151,7 @@ export async function resolveMockResponse<T>(
   const appointmentMatch = pathname.match(/^\/api\/appointments\/(\d+)$/);
   if (normalizedMethod === 'GET' && appointmentMatch) {
     await delay(MOCK_DELAY_MS);
-    const id = Number(appointmentMatch[1]);
-    return (getCreatedAppointmentMock(id) ?? getAppointmentMock(id)) as T;
+    return findDemoAppointment(Number(appointmentMatch[1])) as T;
   }
 
   // D1, D2, D3, D6a · Cổng bác sĩ Sprint 1

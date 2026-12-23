@@ -1,0 +1,100 @@
+.detail-hero {
+  --detail-hero-mask: linear-gradient(to right, transparent 6%, #000 36%, #000 94%, transparent);
+  position: relative;
+  isolation: isolate;
+}
+
+.detail-hero[data-has-photo='true'] {
+  display: grid;
+  align-items: center;
+  min-height: clamp(340px, 31vw, 448px);
+  padding-inline: var(--site-gutter, 40px);
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--color-brand-wash);
+}
+
+.detail-hero[data-has-photo='true'] .detail-hero__copy {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding-block: 44px;
+}
+
+.detail-hero[data-has-photo='true'] .detail-hero__copy > * {
+  max-width: min(48%, 500px);
+}
+
+.detail-hero .site-title {
+  color: var(--color-brand-ink);
+  font-size: clamp(34px, 4.1vw, 52px);
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  outline: none;
+  text-wrap: balance;
+}
+
+.detail-hero p {
+  max-width: 44ch;
+  margin-top: 14px;
+  color: var(--color-ink-secondary);
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.detail-hero__photo {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(58vw, 900px);
+  height: 100%;
+  padding-inline-start: 0;
+  object-fit: cover;
+  object-position: center 26%;
+  -webkit-mask-image: var(--detail-hero-mask);
+  mask-image: var(--detail-hero-mask);
+}
+
+@media (min-width: 1500px) {
+  .detail-hero__photo {
+    right: calc(50% - 750px);
+  }
+}
+
+@media (max-width: 780px) {
+  .detail-hero {
+    --detail-hero-mask: linear-gradient(to bottom, transparent, #000 32%);
+  }
+
+  .detail-hero[data-has-photo='true'] {
+    align-items: start;
+    min-height: 0;
+    padding-inline: 0;
+  }
+
+  .detail-hero[data-has-photo='true'] .detail-hero__copy {
+    width: 100%;
+    padding: 28px var(--site-gutter, 20px) 16px;
+  }
+
+  .detail-hero[data-has-photo='true'] .detail-hero__copy > * {
+    max-width: none;
+  }
+
+  .detail-hero .site-title {
+    font-size: clamp(28px, 7.2vw, 38px);
+  }
+
+  .detail-hero p {
+    margin-top: 10px;
+  }
+
+  .detail-hero__photo {
+    position: static;
+    width: 100%;
+    height: clamp(200px, 50vw, 300px);
+    margin-top: 0;
+  }
+}

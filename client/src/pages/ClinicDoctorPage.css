@@ -1,0 +1,245 @@
+.clinic-profile__banner {
+  background: linear-gradient(95deg, #eef8f9 0%, #d8f0f3 100%);
+  padding-block: clamp(20px, 2.8vw, 34px);
+  margin-top: calc(-1 * var(--site-space));
+  margin-inline: calc(50% - 50vw);
+}
+
+.clinic-profile__container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.clinic-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-brand-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.16s ease;
+}
+
+.clinic-back-link:hover {
+  opacity: 0.78;
+}
+
+.clinic-not-found {
+  padding-block: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.clinic-feature {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5.5vw, 68px);
+  margin-block: clamp(28px, 4vw, 48px) clamp(52px, 6vw, 80px);
+}
+
+.clinic-sidebar {
+  position: sticky;
+  top: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.clinic-portrait-frame {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  background: #e9f3f6;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(7, 85, 107, 0.08);
+}
+
+.clinic-portrait-frame .doctor-portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  aspect-ratio: auto;
+  background: #e9f3f6;
+}
+
+.clinic-sidebar__name {
+  margin-top: 20px;
+  margin-bottom: 6px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-brand-ink);
+}
+
+.clinic-sidebar__meta {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-brand);
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.clinic-sidebar__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.clinic-sidebar__cta:hover {
+  background: var(--color-brand-hover);
+  transform: translateY(-1px);
+}
+
+.clinic-other {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--color-brand-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.clinic-bio {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.clinic-section h2 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-brand-ink);
+  margin-bottom: 12px;
+}
+
+.clinic-section p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-ink);
+}
+
+.clinic-years-line {
+  margin-top: 10px;
+}
+
+.clinic-mock-note {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+}
+
+.clinic-section ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  list-style: disc;
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-ink);
+}
+
+.clinic-section .clinic-cert-list {
+  list-style: none;
+  padding-inline-start: 0;
+  gap: 10px;
+}
+
+.clinic-subsection-title {
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.clinic-section h2 + .clinic-subsection-title {
+  margin-top: 4px;
+}
+
+.clinic-availability {
+  padding-top: 8px;
+  border-top: 1px solid var(--color-line);
+}
+
+.clinic-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.clinic-days a {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 13px;
+  text-decoration: none;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+.clinic-days a:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-wash);
+}
+
+.clinic-days strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+  margin-top: 2px;
+}
+
+@media (max-width: 780px) {
+  .clinic-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .clinic-sidebar {
+    position: static;
+    align-items: stretch;
+  }
+
+  .clinic-portrait-frame {
+    max-width: 340px;
+    margin-inline: auto;
+  }
+
+  .clinic-sidebar__cta {
+    align-self: flex-start;
+  }
+}

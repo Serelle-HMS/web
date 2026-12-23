@@ -1,0 +1,139 @@
+{
+  "specialties": [
+    {
+      "id": "tieuhoa",
+      "name": "Tiêu hóa"
+    },
+    {
+      "id": "noitiet",
+      "name": "Nội tiết"
+    },
+    {
+      "id": "dalieu",
+      "name": "Da liễu"
+    },
+    {
+      "id": "taimuihong",
+      "name": "Tai mũi họng"
+    },
+    {
+      "id": "mat",
+      "name": "Mắt"
+    },
+    {
+      "id": "thankinh",
+      "name": "Thần kinh"
+    }
+  ],
+  "doctors": [
+    {
+      "id": "minh",
+      "name": "TS.BS Nguyễn Đức Minh",
+      "years": 19,
+      "photo": 0,
+      "schedule": [
+        {
+          "dept": "tieuhoa",
+          "days": [2, 4, 6]
+        },
+        {
+          "dept": "noitiet",
+          "days": [3, 5]
+        }
+      ]
+    },
+    {
+      "id": "an",
+      "name": "ThS.BS Lê Hoài An",
+      "years": 12,
+      "photo": 1,
+      "schedule": [
+        {
+          "dept": "dalieu",
+          "days": [2, 3, 5, 6]
+        }
+      ]
+    },
+    {
+      "id": "khoa",
+      "name": "BS.CKII Trần Anh Khoa",
+      "years": 15,
+      "photo": 2,
+      "schedule": [
+        {
+          "dept": "taimuihong",
+          "days": [2, 3, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "ha",
+      "name": "TS.BS Phạm Thu Hà",
+      "years": 18,
+      "photo": 3,
+      "schedule": [
+        {
+          "dept": "mat",
+          "days": [3, 5, 6]
+        },
+        {
+          "dept": "thankinh",
+          "days": [2, 4]
+        }
+      ]
+    }
+  ],
+  "record": {
+    "name": "Nguyễn T. M.",
+    "code": "BN-0428",
+    "birth": "1994",
+    "benefits": [
+      "Đối chiếu ngày khám, chuyên khoa và tên bác sĩ.",
+      "Đọc kết quả khám và xem các tệp đính kèm.",
+      "Xem tên thuốc, liều dùng và hướng dẫn nếu có đơn thuốc.",
+      "Kiểm tra ngày tái khám nếu bác sĩ đã hẹn."
+    ],
+    "visits": [
+      {
+        "date": "10/12/2026",
+        "dept": "noitiet",
+        "doctor": "minh",
+        "reason": "Tái khám tuyến giáp",
+        "diagnosis": "Suy giáp",
+        "prescription": "Levothyroxin",
+        "lab": "TSH",
+        "result": "2,6 mIU/L",
+        "next": "11/03/2027"
+      },
+      {
+        "date": "10/09/2026",
+        "dept": "noitiet",
+        "doctor": "minh",
+        "reason": "Khám tuyến giáp",
+        "diagnosis": "Suy giáp",
+        "prescription": "Levothyroxin",
+        "lab": "TSH",
+        "result": "5,2 mIU/L",
+        "next": "10/12/2026"
+      }
+    ]
+  },
+  "faq": [
+    [
+      "Lịch hẹn có được giữ khi tôi chưa thanh toán?",
+      "Phiếu ở trạng thái “Chờ thanh toán” vẫn giữ chỗ. Mở “Lịch hẹn” và chọn “Thanh toán ngay” để hoàn tất hoặc “Hủy phiếu” nếu không còn nhu cầu."
+    ],
+    [
+      "Tôi muốn đổi giờ khám thì làm thế nào?",
+      "Mở “Lịch hẹn” và chọn “Hủy phiếu” nếu lịch còn chờ thanh toán hoặc chờ khám. Sau đó chọn “Đặt lịch lại” và chọn giờ còn trống."
+    ],
+    [
+      "Tôi xem phiếu khám ở đâu?",
+      "Sau khi thanh toán, mở “Lịch hẹn” và chọn “Xem phiếu khám”. Trên phiếu có ngày giờ, địa điểm khám và số thứ tự."
+    ],
+    [
+      "Khi đi khám cần mang theo gì?",
+      "Mang theo phiếu khám, giấy tờ tùy thân và hồ sơ liên quan nếu có. Nếu sử dụng bảo hiểm y tế, mang theo thẻ BHYT hoặc dùng ứng dụng VssID."
+    ]
+  ]
+}

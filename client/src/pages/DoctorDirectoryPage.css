@@ -1,0 +1,104 @@
+.directory-notice button {
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.directory-notice p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-ink-secondary);
+  margin-top: 12px;
+}
+.doctor-results:focus {
+  outline: none;
+}
+.directory-notice {
+  padding-block: 36px;
+}
+.directory-notice h2 {
+  font-size: 22px;
+  font-weight: 550;
+  margin-bottom: 8px;
+}
+.doctor-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+.doctor-pagination button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  flex-shrink: 1;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+}
+.doctor-pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.doctor-pagination button:not(:disabled):not([aria-current]):hover {
+  background: var(--clinic-wash);
+}
+.doctor-pagination button[aria-current] {
+  color: white;
+  background: var(--color-ink);
+}
+
+.doctor-directory .care-banner {
+  min-height: clamp(260px, 27vw, 408px);
+  margin-bottom: clamp(20px, 2.6vw, 36px);
+}
+.doctor-directory .care-banner h1 {
+  font-size: clamp(30px, 4vw, 53px);
+}
+.doctor-directory .care-banner p {
+  font-size: clamp(14px, 1.25vw, 16px);
+}
+.doctor-directory .care-banner img {
+  width: min(63vw, 1080px);
+  object-position: center 42%;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 23%,
+    black 93%,
+    var(--banner-edge, black)
+  );
+}
+.doctor-directory__intro {
+  max-width: 920px;
+  margin: 0 auto 48px;
+}
+.doctor-directory__clear {
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 680px) {
+  .doctor-directory .care-banner {
+    min-height: 0;
+  }
+  .doctor-directory .care-banner img {
+    position: static;
+    width: 100%;
+    height: clamp(190px, 56vw, 295px);
+    mask-image: none;
+    object-position: center 34%;
+  }
+  .doctor-directory .care-banner > div {
+    max-width: none;
+    padding: 22px var(--site-gutter) 15px;
+  }
+  .doctor-directory .care-banner p {
+    line-height: 1.45;
+  }
+  .doctor-directory__intro {
+    margin-bottom: 26px;
+  }
+}

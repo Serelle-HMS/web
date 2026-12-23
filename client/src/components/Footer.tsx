@@ -1,59 +1,60 @@
+import { ArrowRight, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { clinicAddress, clinicDays, clinicTimes, supportEmail } from '../lib/homeContact';
+import { Logo } from './Logo';
+import './HomeFooter.css';
 
-/**
- * Footer theo Figma v4.6 (Footer 1440×640): chữ SERELLE khổng lồ màu mist, chim bói cá đậu
- * trên chữ R, hàng thông tin ba cột canh đáy. Không còn logo, tranh hàng cây hay khối xanh.
- *
- * Kích thước chữ và vị trí chim tính theo đơn vị cqw (1 cqw = 1% chiều rộng khung 1440 px, nên
- * khung này không được có padding ngang) và co giãn cùng chiều rộng Footer. Hai con số gốc lấy
- * từ Figma là 363 px (cỡ chữ) và 145 px (đỉnh chim).
- */
 export function Footer() {
+  const { user } = useAuth();
   return (
-    <footer className="mt-auto w-full bg-canvas text-ink">
-      <div className="@container relative mx-auto w-full max-w-[1440px] overflow-hidden pb-8">
-        {/* Chiều cao dành cho "Khoảng trên" (202) và khung chữ SERELLE (270) của Figma. */}
-        <div aria-hidden="true" className="h-[32.778cqw]" />
-
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[0.278cqw] top-[9.861cqw] select-none whitespace-nowrap font-extrabold leading-none tracking-[-0.04em] text-mist text-[25.208cqw]"
-        >
-          SERELLE
-        </span>
-        <img
-          src="/images/illustrations/chim-boi-ca-dau.png"
-          alt=""
-          aria-hidden="true"
-          width={126}
-          height={134}
-          className="pointer-events-none absolute left-[33.924%] top-[10.042cqw] w-[4.375%] select-none"
-        />
-
-        <div className="relative mt-12 flex items-end px-4 max-lg:flex-col max-lg:items-start max-lg:gap-8">
-          <div className="flex flex-col text-body-14 lg:w-1/2 lg:shrink-0">
-            <p>© 2026 SERELLE</p>
-            <p>Khu phố 34, Phường Linh Xuân, TP. Hồ Chí Minh</p>
-            <p>hotro@serelle.vn</p>
-            <p>Thứ 2 – Thứ 6, 07:00–11:00 và 13:00–17:00</p>
-          </div>
-
-          <nav aria-label="Liên kết chân trang" className="flex flex-col text-body-14 lg:flex-1">
-            <Link to="/dat-lich/chuyen-khoa" className="w-fit hover:underline">
-              Đặt lịch khám
+    <footer className="home-footer">
+      <div className="home-footer__inner">
+        <div className="home-footer__groups">
+          <section aria-label="SERELLE">
+            <Link className="home-footer__brand" to="/" aria-label="SERELLE, về trang chủ">
+              <Plus size={24} strokeWidth={3} aria-hidden="true" />
+              <Logo tone="ivory" />
             </Link>
-            <Link to="/huong-dan-dat-lich" className="w-fit hover:underline">
-              Hướng dẫn đặt lịch
-            </Link>
-            <Link to="/bai-viet" className="w-fit hover:underline">
-              Bài viết sức khỏe
-            </Link>
+            <p>Đặt lịch khám và theo dõi hồ sơ sức khỏe của bạn.</p>
+            {user?.role !== 'DOCTOR' && (
+              <Link className="home-footer__booking" to="/dat-lich/chuyen-khoa">
+                Đặt lịch khám <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            )}
+          </section>
+          <nav aria-label="Khám bệnh">
+            <h2>Khám bệnh</h2>
+            <Link to="/chuyen-khoa">Chuyên khoa</Link>
+            <Link to="/doi-ngu-bac-si">Đội ngũ bác sĩ</Link>
+            {user?.role !== 'DOCTOR' && <Link to="/dat-lich/chuyen-khoa">Đặt lịch khám</Link>}
           </nav>
-
-          <div className="flex flex-col text-body-14 lg:items-end lg:text-right">
-            <p>Đồ án môn SE347</p>
-            <p>Trường Đại học Công nghệ Thông tin</p>
-          </div>
+          <nav aria-label="Hỗ trợ">
+            <h2>Hỗ trợ</h2>
+            <Link to="/ve-chung-toi">Về chúng tôi</Link>
+            <Link to="/huong-dan-dat-lich">Hướng dẫn đặt lịch</Link>
+            <Link to="/bai-viet">Góc sức khỏe</Link>
+            <Link to="/#sr-hoi-dap">Câu hỏi thường gặp</Link>
+          </nav>
+          <section aria-labelledby="footer-contact">
+            <h2 id="footer-contact">Liên hệ</h2>
+            <address>
+              <a href={'mailto:' + supportEmail}>{supportEmail}</a>
+              <p>{clinicAddress}</p>
+              <p>
+                {clinicDays}
+                <br />
+                {clinicTimes}
+              </p>
+            </address>
+          </section>
+        </div>
+        <div className="home-footer__bottom">
+          <span>
+            <span>© 2026 SERELLE</span> ·{' '}
+            <span>Đồ án môn SE347, Trường Đại học Công nghệ Thông tin</span>
+          </span>
+          {!user && <Link to="/dang-nhap">Đăng nhập cho bác sĩ</Link>}
         </div>
       </div>
     </footer>

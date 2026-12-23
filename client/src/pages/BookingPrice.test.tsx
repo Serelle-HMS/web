@@ -66,11 +66,12 @@ describe('SE-40 · Giá khám', () => {
         },
       },
     });
+    await screen.findByRole('heading', { name: 'Lịch khám của bạn' });
     const summary = within(screen.getByRole('complementary'));
     expect(await summary.findByText('300.000 đ')).toBeInTheDocument();
-    expect(summary.getByText('Phòng 205')).toBeInTheDocument();
+    expect(summary.queryByText('Phòng 205')).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Xác nhận và thanh toán' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Vui lòng chọn');
+    expect(screen.getByText('Cho biết bạn có thẻ bảo hiểm y tế hay không.')).toBeInTheDocument();
     expect(requestBodies(fetchMock, 'POST /api/appointments')).toEqual([]);
     await user.click(screen.getByRole('radio', { name: /^Có thẻ BHYT/ }));
     expect(summary.getByText('Có thẻ BHYT')).toBeInTheDocument();
@@ -102,13 +103,11 @@ describe('SE-40 · Lỗi xác nhận lịch khám', () => {
     const submit = screen.getByRole('button', { name: 'Xác nhận và thanh toán' });
     await user.click(submit);
     const dialog = await screen.findByRole('dialog', { name: 'Khung giờ này đã hết chỗ' });
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/Có người vừa đặt kịp/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Đóng' }));
     expect(dialog).not.toBeInTheDocument();
-    await user.click(submit);
-    await user.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Chọn giờ khác' }),
-    );
+    expect(submit).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Chọn khung giờ khác' }));
     expect(await screen.findByTestId('location')).toHaveTextContent('/dat-lich/bac-si');
   });
 
@@ -129,7 +128,7 @@ describe('SE-40 · Lỗi xác nhận lịch khám', () => {
     }
     expect(await screen.findByTestId('location')).toHaveTextContent('/ho-so');
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Vui lòng tạo hồ sơ bệnh nhân trước khi đặt khám.',
+      'Vui lòng hoàn tất hồ sơ bệnh nhân trước khi đặt lịch.',
     );
   });
 
@@ -146,7 +145,8 @@ describe('SE-40 · Lỗi xác nhận lịch khám', () => {
     await user.click(await screen.findByRole('radio', { name: /^Có thẻ BHYT/ }));
     const submit = screen.getByRole('button', { name: 'Xác nhận và thanh toán' });
     await user.click(submit);
-    const alert = await screen.findByRole('alert');
+    const errorText = await screen.findByText(message);
+    const alert = errorText.closest('[role=alert]')!;
     expect(alert).toHaveTextContent(message);
     if (code === 'TOO_MANY_PENDING') {
       expect(within(alert).getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute(
@@ -156,7 +156,7 @@ describe('SE-40 · Lỗi xác nhận lịch khám', () => {
     }
     if (code === 'SLOT_PASSED') {
       expect(submit).toBeDisabled();
-      await user.click(within(alert).getByRole('button', { name: 'Chọn giờ khác' }));
+      await user.click(within(alert).getByRole('button', { name: 'Chọn khung giờ khác' }));
       expect(await screen.findByTestId('location')).toHaveTextContent('/dat-lich/bac-si');
     }
   });

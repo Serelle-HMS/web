@@ -1,0 +1,110 @@
+.quick-care {
+  position: fixed;
+  z-index: 22;
+  inset-inline: 0;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(calc(100% - 2 * var(--site-gutter)), 1160px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  color: var(--color-brand-ink);
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 8px 30px rgb(7 85 107 / 13%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .quick-care {
+    background: rgb(255 255 255 / 90%);
+    backdrop-filter: blur(20px) saturate(135%);
+  }
+}
+.quick-care[data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+.quick-care a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: clamp(60px, 6vw, 82px);
+  padding: 10px;
+  font-size: clamp(14px, 1.45vw, 19px);
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.quick-care a svg {
+  flex: none;
+}
+.quick-care a + a {
+  border-inline-start: 1px solid var(--color-line);
+}
+.quick-care a:first-child {
+  background: var(--color-brand-tint);
+}
+.quick-care a:hover {
+  background: var(--color-brand-wash);
+}
+.quick-care a:first-child:hover {
+  background: var(--color-mist);
+}
+.quick-care a:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -4px;
+}
+@media (min-width: 700px) {
+  .site-main--home .quick-care a {
+    gap: clamp(8px, 0.85vw, 12px);
+  }
+}
+@media (700px <= width < 1024px) {
+  .site-main--home .quick-care {
+    width: min(66vw, 916px);
+  }
+}
+@media (min-width: 1024px) {
+  .quick-care {
+    width: calc(min(100%, var(--site-wide-max)) - 2 * var(--site-gutter));
+  }
+}
+@media (max-width: 600px) {
+  .quick-care {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    border-radius: 12px;
+  }
+  .quick-care a {
+    display: grid;
+    grid-template-rows: 20px 1fr;
+    align-items: start;
+    justify-items: center;
+    gap: 5px;
+    min-height: 66px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .quick-care a svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-care {
+    transition:
+      opacity 150ms,
+      transform 150ms,
+      visibility 150ms;
+  }
+  .quick-care a {
+    transition: background 150ms;
+  }
+}

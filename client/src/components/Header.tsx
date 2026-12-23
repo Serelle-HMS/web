@@ -1,216 +1,209 @@
-import { Bell, ChevronDown, LogOut, User } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  Bell,
+  CalendarDays,
+  ChevronDown,
+  FileText,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  User,
+  X,
+} from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Logo } from './Logo';
+import { useToast } from './Toast';
+import './Header.css';
 
-const GUEST_LINKS = [
-  { to: '/huong-dan-dat-lich', label: 'Hướng dẫn đặt lịch' },
-  { to: '/bai-viet', label: 'Bài viết sức khỏe' },
-];
+const publicLinks = [
+  ['/chuyen-khoa', 'Chuyên khoa'],
+  ['/doi-ngu-bac-si', 'Đội ngũ bác sĩ'],
+  ['/huong-dan-dat-lich', 'Hướng dẫn'],
+  ['/goi-kham', 'Gói khám'],
+  ['/bai-viet', 'Góc sức khỏe'],
+] as const;
 
-const PATIENT_LINKS = [
-  { to: '/dat-lich/chuyen-khoa', label: 'Đặt lịch khám' },
-  { to: '/lich-hen', label: 'Lịch hẹn' },
-  { to: '/ket-qua-kham', label: 'Kết quả khám' },
-  { to: '/bai-viet', label: 'Bài viết sức khỏe' },
-  { to: '/huong-dan-dat-lich', label: 'Hướng dẫn' },
-];
-
-const HOME_PILL =
-  'inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface/75 text-overline-12 text-ink backdrop-blur-md hover:bg-surface';
-
-function getInitials(name: string | null, email: string): string {
-  if (name && name.trim()) {
-    const parts = name.trim().split(/\s+/);
-    const first = parts[0]?.[0] ?? '';
-    const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
-    return (first + last).toUpperCase();
-  }
-  return email.slice(0, 2).toUpperCase();
+function getInitials(name: string | null, email: string) {
+  const parts = name?.trim().split(/\s+/).filter(Boolean);
+  if (!parts?.length) return email.slice(0, 2).toUpperCase();
+  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0][0]).toUpperCase();
 }
 
-export function Header({
-  unreadCount = 0,
-  home = false,
-}: {
-  unreadCount?: number;
-  home?: boolean;
-}) {
-  const { user, logout } = useAuth();
+type Panel = 'navigation' | 'account';
+
+export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
+  const { user, isLoading, logout } = useAuth();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { showToast } = useToast();
+  const location = useLocation();
+  const headerRef = useRef<HTMLElement>(null);
+  const navigationTrigger = useRef<HTMLButtonElement>(null);
+  const accountTrigger = useRef<HTMLButtonElement>(null);
+  const navigationId = useId();
+  const accountId = useId();
+  const [open, setOpen] = useState<{ panel: Panel; locationKey: string } | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const panel = open?.locationKey === location.key ? open.panel : null;
+  const patient = user?.role === 'PATIENT';
+  const appointmentPath = patient ? '/lich-hen' : '/bac-si/lich-hen';
+  const profilePath = patient ? '/ho-so' : '/bac-si/ho-so';
+
+  function togglePanel(next: Panel) {
+    setOpen(panel === next ? null : { panel: next, locationKey: location.key });
+  }
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
+    if (!panel) return;
+    function closeOnOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setOpen(null);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setOpen(null);
+      (panel === 'account' ? accountTrigger : navigationTrigger).current?.focus();
+    }
+    document.addEventListener('pointerdown', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside);
+      document.removeEventListener('keydown', closeOnEscape);
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [menuOpen]);
+  }, [panel]);
 
-  const handleLogout = async () => {
+  async function signOut() {
     if (loggingOut) return;
     setLoggingOut(true);
-    setMenuOpen(false);
     try {
       await logout();
-      navigate('/dang-nhap', { replace: true });
+    } catch {
+      showToast({ tone: 'error', title: 'Không thể xác nhận đăng xuất. Vui lòng thử lại.' });
     } finally {
       setLoggingOut(false);
+      setOpen(null);
+      navigate('/dang-nhap', { replace: true });
     }
-  };
-
-  const isPatient = user?.role === 'PATIENT';
-  const navLinks = isPatient ? (home ? PATIENT_LINKS.slice(0, 4) : PATIENT_LINKS) : GUEST_LINKS;
+  }
 
   return (
-    <header className={`sticky top-0 z-30 h-20 ${home ? '-mb-20' : 'bg-canvas'}`}>
-      <div
-        className={
-          home
-            ? 'mx-auto flex h-full max-w-[1440px] items-center gap-1.5 px-10'
-            : 'mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-10'
-        }
-      >
-        <Link to="/" className="flex w-fit items-center">
-          <Logo tone="forest" />
+    <header
+      className="site-header"
+      ref={headerRef}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+          setOpen(null);
+      }}
+    >
+      <div className="site-header__inner">
+        <Link className="site-header__logo" to="/" aria-label="SERELLE, về trang chủ">
+          <Logo />
         </Link>
-
-        <nav
-          aria-label="Điều hướng chính"
-          className={`flex items-center gap-1.5 ${home ? 'ml-auto' : ''}`}
-        >
-          {navLinks.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                home
-                  ? `${HOME_PILL} px-4`
-                  : [
-                      'flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-surface px-4 text-overline-12 text-ink transition-colors',
-                      isActive
-                        ? 'border-[1.5px] border-ink'
-                        : 'border border-line hover:border-line-strong',
-                    ].join(' ')
-              }
-            >
-              {home && isPatient && item.to === '/bai-viet' ? 'Bài viết' : item.label}
-            </NavLink>
-          ))}
+        <nav className="site-header__nav" aria-label="Điều hướng chính">
+          <button
+            className="site-header__menu-button"
+            type="button"
+            ref={navigationTrigger}
+            onClick={() => togglePanel('navigation')}
+            aria-label={panel === 'navigation' ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+            aria-controls={navigationId}
+            aria-expanded={panel === 'navigation'}
+          >
+            {panel === 'navigation' ? (
+              <X size={22} aria-hidden="true" />
+            ) : (
+              <Menu size={22} aria-hidden="true" />
+            )}
+          </button>
+          <ul className="site-header__links" id={navigationId} data-open={panel === 'navigation'}>
+            {publicLinks.map(([to, label]) => (
+              <li key={to}>
+                <NavLink to={to} onClick={() => setOpen(null)}>
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
         </nav>
-
-        <div className={`flex items-center justify-end ${home ? 'gap-1.5' : 'gap-4'}`}>
-          {isPatient && user ? (
+        <div className="site-header__actions">
+          {user ? (
             <>
-              <NavLink
-                to="/thong-bao"
-                aria-label="Thông báo"
-                className={({ isActive }) =>
-                  [
-                    'relative flex h-10 w-10 items-center justify-center rounded-full transition-colors',
-                    isActive
-                      ? 'border border-forest bg-sage text-ink'
-                      : 'text-ink hover:bg-sage-50',
-                  ].join(' ')
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Bell size={20} strokeWidth={1.75} />
-                    {!isActive && unreadCount > 0 && (
-                      <span className="absolute left-[22px] top-[2px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-forest px-1 text-caption-12-medium text-ink-on-brand">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    )}
-                  </>
-                )}
-              </NavLink>
-
-              <div className="relative" ref={menuRef}>
+              {!patient && (
+                <NavLink className="site-header__appointments" to={appointmentPath}>
+                  <CalendarDays size={17} aria-hidden="true" /> Lịch hẹn
+                </NavLink>
+              )}
+              {patient && (
+                <NavLink
+                  className="site-header__notifications"
+                  to="/thong-bao"
+                  aria-label="Thông báo"
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Bell size={19} aria-hidden="true" />
+                      {!isActive && unreadCount > 0 && (
+                        <span>{unreadCount > 99 ? '99+' : unreadCount}</span>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              )}
+              <div className="site-header__account">
                 <button
                   type="button"
-                  onClick={() => setMenuOpen((prev) => !prev)}
+                  className="site-header__account-button"
+                  ref={accountTrigger}
                   aria-label="Menu tài khoản"
-                  aria-expanded={menuOpen}
-                  className={
-                    home
-                      ? `${HOME_PILL} gap-2 px-2 cursor-pointer`
-                      : 'flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-sage-50 cursor-pointer'
-                  }
+                  aria-controls={accountId}
+                  aria-expanded={panel === 'account'}
+                  onClick={() => togglePanel('account')}
                 >
-                  <span
-                    className={
-                      home
-                        ? 'flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-caption-12-medium text-ink-on-brand'
-                        : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-body-14-semibold text-ink'
-                    }
-                  >
+                  <span className="site-header__initials" aria-hidden="true">
                     {getInitials(user.fullName, user.email)}
                   </span>
-                  {!home && (
-                    <span className="max-w-[160px] truncate text-body-14-medium text-ink">
-                      {user.fullName ?? user.email}
-                    </span>
-                  )}
-                  <ChevronDown
-                    size={16}
-                    strokeWidth={1.75}
-                    className="shrink-0 text-ink-secondary"
-                  />
+                  <span className="site-header__name">{user.fullName ?? user.email}</span>
+                  <ChevronDown size={15} aria-hidden="true" />
                 </button>
-
-                {menuOpen && (
-                  <div className="absolute right-0 mt-2 flex w-[240px] flex-col gap-1 rounded-lg border border-line bg-surface p-2 drop-shadow-[0_8px_12px_rgba(17,17,17,0.1)]">
-                    <Link
-                      to="/ho-so"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50"
-                    >
-                      <User size={16} strokeWidth={1.75} />
-                      <span>Hồ sơ bệnh nhân</span>
-                    </Link>
-                    <div className="h-px w-full bg-line" />
-                    <button
-                      type="button"
-                      disabled={loggingOut}
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-body-14-medium text-danger-text transition-colors hover:bg-danger-bg cursor-pointer disabled:opacity-50"
-                    >
-                      <LogOut size={16} strokeWidth={1.75} />
-                      <span>Đăng xuất</span>
-                    </button>
-                  </div>
-                )}
+                <div
+                  className="site-header__account-links"
+                  id={accountId}
+                  hidden={panel !== 'account'}
+                >
+                  {patient && (
+                    <NavLink to="/tong-quan" onClick={() => setOpen(null)}>
+                      <LayoutGrid size={17} aria-hidden="true" /> Tổng quan
+                    </NavLink>
+                  )}
+                  <NavLink to={profilePath} onClick={() => setOpen(null)}>
+                    <User size={17} aria-hidden="true" /> Hồ sơ cá nhân
+                  </NavLink>
+                  {patient &&
+                    (location.pathname.startsWith('/phieu-kham/') ? (
+                      <Link to="/lich-hen" aria-current="location" onClick={() => setOpen(null)}>
+                        <CalendarDays size={17} aria-hidden="true" /> Lịch hẹn
+                      </Link>
+                    ) : (
+                      <NavLink to="/lich-hen" onClick={() => setOpen(null)}>
+                        <CalendarDays size={17} aria-hidden="true" /> Lịch hẹn
+                      </NavLink>
+                    ))}
+                  {patient && (
+                    <NavLink to="/ket-qua-kham" onClick={() => setOpen(null)}>
+                      <FileText size={17} aria-hidden="true" /> Kết quả &amp; đơn thuốc
+                    </NavLink>
+                  )}
+                  <button type="button" onClick={() => void signOut()} disabled={loggingOut}>
+                    <LogOut size={17} aria-hidden="true" /> Đăng xuất
+                  </button>
+                </div>
               </div>
             </>
           ) : (
-            <div className="flex items-center gap-3">
-              <Link
-                to="/dang-nhap"
-                className={
-                  home
-                    ? `${HOME_PILL} px-4`
-                    : 'inline-flex h-9 items-center justify-center rounded-full px-3.5 text-body-14-medium text-ink transition-colors hover:bg-sage-50'
-                }
-              >
+            !isLoading && (
+              <NavLink className="site-header__login" to="/dang-nhap" state={{ from: location }}>
                 Đăng nhập
-              </Link>
-              {!home && (
-                <Link
-                  to="/dang-nhap"
-                  className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3.5 text-body-14-semibold text-ink-on-brand transition-colors hover:bg-forest-hover"
-                >
-                  Đặt lịch khám
-                </Link>
-              )}
-            </div>
+              </NavLink>
+            )
           )}
         </div>
       </div>

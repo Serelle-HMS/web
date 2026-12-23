@@ -42,7 +42,7 @@ export function Toast({ item, onClose }: { item: ToastItem; onClose: (id: number
   return (
     <div
       role="status"
-      className="flex w-[420px] max-w-[calc(100vw-3rem)] items-start gap-3 rounded-lg border border-line bg-surface p-4 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]"
+      className="flex w-full items-start gap-3 rounded-lg border border-line bg-surface p-4 drop-shadow-[0_8px_12px_rgba(30,38,33,0.1)]"
     >
       <div
         className={[
@@ -99,7 +99,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed right-6 top-6 z-50 flex flex-col gap-3">
+      <div className="fixed right-3 top-3 z-50 flex w-[min(420px,calc(100vw-24px))] flex-col gap-3 sm:right-6 sm:top-6">
         {items.map((item) => (
           <Toast key={item.id} item={item} onClose={dismiss} />
         ))}
