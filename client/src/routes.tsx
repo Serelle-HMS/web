@@ -3,11 +3,13 @@ import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { homePathFor } from './lib/roles';
+import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage';
 import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
 import { AdminPaymentsPage } from './pages/AdminPaymentsPage';
-import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
+import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
@@ -300,7 +302,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-100" />,
+    element: <AdminDashboardPage />,
   },
   {
     code: 'A2',
@@ -310,7 +312,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-102" />,
+    element: <AdminAppointmentsPage />,
   },
   {
     code: 'A3',
@@ -360,7 +362,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-112" />,
+    element: <AdminAuditLogsPage />,
   },
 ];
 

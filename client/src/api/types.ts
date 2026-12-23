@@ -686,6 +686,73 @@ export interface DoctorLabResultsResponse extends Paginated<DoctorLabResultListI
   };
 }
 
+// Cổng quản trị: A1 Tổng quan (SE-99, SE-100). Các trường "...Change" là phần trăm so với kỳ trước,
+// null khi kỳ trước không có số liệu để so.
+export type AdminCapacityPeriod = 'WEEK' | 'MONTH';
+export type AdminRecentPeriod = 'LAST_7_DAYS' | 'LAST_30_DAYS';
+export type AdminUpcomingPeriod = 'WEEK' | 'NEXT_WEEK';
+export type AdminWeekCount = 6 | 12;
+export type AdminAgeGroup = 'OVER_60' | '45_60' | '30_45' | '18_30' | 'UNDER_18';
+
+export interface AdminCapacityStats {
+  from: string;
+  to: string;
+  booked: number;
+  capacity: number;
+  rate: number;
+  bookedChange: number | null;
+  capacityChange: number | null;
+  acceptingDoctors: number;
+}
+
+export interface AdminPatientProfileStats {
+  totalProfiles: number;
+  newProfiles: number;
+}
+
+export interface AdminReturnRate {
+  returnVisits: number;
+  totalVisits: number;
+  rate: number;
+  updatedAt: string;
+}
+
+export interface AdminVisitsByMonth {
+  year: number;
+  months: { month: number; completed: number; cancelled: number }[];
+  totalCompleted: number;
+  totalCancelled: number;
+  completedChange: number | null;
+  cancelledChange: number | null;
+}
+
+export interface AdminSpecialtyVisits {
+  specialtyId: number;
+  name: string;
+  booked: number;
+  completed: number;
+}
+
+export interface AdminUpcomingSchedule {
+  doctor: { id: number; fullName: string; title: string };
+  specialty: { id: number; name: string };
+  date: string;
+  count: number;
+}
+
+export interface AdminWeeklyPatients {
+  weekStart: string;
+  newVisits: number;
+  returnVisits: number;
+}
+
+export interface AdminAgeGroupStat {
+  group: AdminAgeGroup;
+  count: number;
+  percent: number;
+  change: number | null;
+}
+
 // Cổng quản trị: A3 Bệnh nhân (SE-103, SE-104) và khóa tài khoản dùng chung với A5.
 export interface AdminPatient {
   userId: number;
@@ -715,6 +782,34 @@ export interface AccountLockResult {
   /** Chỉ có với tài khoản bác sĩ. */
   isAcceptingBookings?: boolean;
 }
+
+// Cổng quản trị: A7 Nhật ký hoạt động (SE-111, SE-112).
+export type AuditAction =
+  | 'LOGIN'
+  | 'LOCK_ACCOUNT'
+  | 'UNLOCK_ACCOUNT'
+  | 'CREATE_DOCTOR'
+  | 'UPDATE_CATALOG'
+  | 'CREATE_RECORD'
+  | 'UPDATE_RECORD'
+  | 'COMPLETE_RECORD'
+  | 'OPEN_PATIENT_RECORD';
+
+export interface AuditActor {
+  userId: number;
+  name: string;
+  role: Role;
+}
+
+export interface AuditLogItem {
+  id: number;
+  createdAt: string;
+  actor: AuditActor & { subtitle: string };
+  action: AuditAction;
+  targetLabel: string;
+}
+
+export type AuditLogsResponse = Paginated<AuditLogItem>;
 
 export type DoctorTitle = (typeof DOCTOR_TITLES)[number];
 
@@ -819,4 +914,31 @@ export interface UpdateSpecialtyBody {
   /** null khi ô giá để trống, máy chủ trả lỗi cho đúng ô. */
   price?: number | null;
   isActive?: boolean;
+}
+
+/** Một phiếu ở màn Lịch đặt khám của cổng quản trị (A2). Không có tên người bệnh (mục 5.47). */
+export interface AdminAppointment {
+  id: number;
+  code: string;
+  date: string;
+  timeSlot: string;
+  specialty: { id: number; name: string };
+  doctor: { id: number; fullName: string; title: string };
+  patientCode: string;
+  price: number;
+  status: VisitStatus | 'CANCELLED';
+}
+
+export interface AdminAppointmentsResponse extends Paginated<AdminAppointment> {
+  /** Theo kỳ, chuyên khoa và bác sĩ đang lọc; không theo trạng thái và từ khóa. */
+  summary: {
+    from: string;
+    to: string;
+    total: number;
+    /** So với kỳ liền trước; null khi kỳ trước không có phiếu. */
+    totalChange: number | null;
+    waiting: number;
+    completed: number;
+    noShowOrCancelled: number;
+  };
 }
