@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppointmentTicket } from '../api/useAppointmentTicket';
 import { Button, DemoChip } from '../components';
+import { SendReminderButton } from '../components/SendReminderButton';
 import { addDays, formatDateVN } from '../lib/time';
 import { AppointmentTicket, TicketUnavailable } from './AppointmentTicket';
 
@@ -93,9 +94,7 @@ export function TicketPage() {
                   Hệ thống sẽ gửi email nhắc lịch vào {formatDateVN(addDays(appointment.date, -1))}.
                 </p>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Button variant="ghost" size="sm" disabled title="Có ở Sprint 2">
-                    Gửi thử email nhắc
-                  </Button>
+                  <SendReminderButton appointmentId={appointment.id} />
                   <DemoChip />
                 </div>
               </section>

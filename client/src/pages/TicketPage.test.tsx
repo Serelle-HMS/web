@@ -9,7 +9,7 @@ import { TicketPage } from './TicketPage';
 const options = { route: '/phieu-kham/1', path: '/phieu-kham/:id' };
 
 describe('Phiếu khám điện tử', () => {
-  it('hiện dữ liệu từ API và để các tác vụ Sprint 2 ở trạng thái tắt', async () => {
+  it('hiện dữ liệu từ API và bật nút gửi thử email nhắc', async () => {
     renderWithProviders(<TicketPage />, {
       ...options,
       api: { 'GET /api/appointments/1': { body: { ...MOCK_APPOINTMENT, hasInsurance: false } } },
@@ -20,9 +20,35 @@ describe('Phiếu khám điện tử', () => {
     expect(screen.getByText('Dị ứng penicillin')).toBeInTheDocument();
     expect(screen.getByText('Mang thẻ BHYT hoặc ứng dụng VssID.')).toBeInTheDocument();
     expect(screen.queryByText(/Phiếu khám đã được gửi/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Gửi thử email nhắc' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Gửi thử email nhắc' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Xem hóa đơn' })).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute('href', '/lich-hen');
+  });
+
+  it('gửi thử email và hiện thông báo thành công', async () => {
+    const { user } = renderWithProviders(<TicketPage />, {
+      ...options,
+      api: {
+        'GET /api/appointments/1': { body: MOCK_APPOINTMENT },
+        'POST /api/appointments/1/send-reminder': { status: 202, body: { sent: true } },
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Gửi thử email nhắc' }));
+    expect(await screen.findByText('Đã gửi email nhắc thử')).toBeInTheDocument();
+  });
+
+  it('báo lỗi khi máy chủ không gửi được email', async () => {
+    const { user } = renderWithProviders(<TicketPage />, {
+      ...options,
+      api: {
+        'GET /api/appointments/1': { body: MOCK_APPOINTMENT },
+        'POST /api/appointments/1/send-reminder': { status: 202, body: { sent: false } },
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Gửi thử email nhắc' }));
+    expect(
+      await screen.findByText('Chưa gửi được email nhắc. Vui lòng thử lại.'),
+    ).toBeInTheDocument();
   });
 
   it('làm mới phiếu sau vô hiệu hóa cache từ luồng thanh toán và hủy', async () => {
