@@ -1,11 +1,4 @@
-import { Check } from 'lucide-react';
-
-const BOOKING_STEPS = [
-  { step: 1, label: 'Chuyên khoa' },
-  { step: 2, label: 'Lịch khám' },
-  { step: 3, label: 'Xác nhận' },
-  { step: 4, label: 'Thanh toán' },
-] as const;
+const BOOKING_STEPS = ['Chuyên khoa', 'Lịch khám', 'Xác nhận', 'Thanh toán'] as const;
 
 export interface StepperProps {
   currentStep: 1 | 2 | 3 | 4;
@@ -14,53 +7,16 @@ export interface StepperProps {
 
 export function Stepper({ currentStep, className = '' }: StepperProps) {
   return (
-    <ol className={['flex h-10 w-full items-center gap-3', className].join(' ')}>
-      {BOOKING_STEPS.map(({ step, label }, index) => {
-        const isDone = step < currentStep;
-        const isActive = step === currentStep;
-        return (
-          <li
-            key={step}
-            className={[
-              'flex items-center gap-3',
-              index < BOOKING_STEPS.length - 1 ? 'flex-1' : 'shrink-0',
-            ].join(' ')}
-          >
-            <div className="flex shrink-0 items-center gap-2.5">
-              <span
-                className={[
-                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-                  isDone
-                    ? 'bg-forest text-ink-on-brand'
-                    : isActive
-                      ? 'border-[1.5px] border-forest bg-surface text-body-14-semibold text-forest'
-                      : 'border border-line-strong bg-surface text-body-14-medium text-ink-secondary',
-                ].join(' ')}
-              >
-                {isDone ? <Check size={15} strokeWidth={1.75} /> : step}
-              </span>
-              <span
-                className={[
-                  'whitespace-nowrap',
-                  isActive
-                    ? 'text-title-16 text-forest'
-                    : isDone
-                      ? 'text-body-14-medium text-forest'
-                      : 'text-body-14 text-ink-secondary',
-                ].join(' ')}
-              >
-                {label}
-              </span>
-            </div>
-            {index < BOOKING_STEPS.length - 1 && (
-              <span
-                className={['h-px flex-1', isDone ? 'bg-forest' : 'bg-line'].join(' ')}
-                aria-hidden="true"
-              />
-            )}
-          </li>
-        );
-      })}
+    <ol className={`booking-steps ${className}`} aria-label="Các bước đặt lịch">
+      {BOOKING_STEPS.map((label, index) => (
+        <li
+          key={label}
+          aria-current={index + 1 === currentStep ? 'step' : undefined}
+          data-complete={index + 1 < currentStep}
+        >
+          {label}
+        </li>
+      ))}
     </ol>
   );
 }

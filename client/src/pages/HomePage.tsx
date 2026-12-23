@@ -1,13 +1,12 @@
 import { HomeHero } from '../components/HomeHero';
-import { HomeManifesto } from '../components/HomeManifesto';
-import { useAuth } from '../contexts/AuthContext';
+import { HomeBelowHero } from './HomeBelowHero';
+import './HomePage.css';
 
 export function HomePage() {
-  const { user } = useAuth();
   return (
     <div className="home-v46">
-      <HomeHero loggedIn={user?.role === 'PATIENT'} />
-      <HomeManifesto />
+      <HomeHero />
+      <HomeBelowHero />
     </div>
   );
 }

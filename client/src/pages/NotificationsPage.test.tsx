@@ -1,3 +1,4 @@
+import { PatientNotificationsPage } from './PatientBookingPages';
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MOCK_APPOINTMENT } from '../api/mocks/appointment.mock';
@@ -243,7 +244,7 @@ describe('P12 · Trang Thông báo', () => {
   it('route /thong-bao dùng trang Thông báo', () => {
     const route = APP_ROUTES.find((entry) => entry.path === '/thong-bao');
 
-    expect(route?.element).toMatchObject({ type: NotificationsPage });
+    expect(route?.element).toMatchObject({ type: PatientNotificationsPage });
     expect(route?.roles).toEqual(['PATIENT']);
   });
 });

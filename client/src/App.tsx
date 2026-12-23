@@ -1,11 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Link,
+  matchPath,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import { setOnAccountLocked, setOnUnauthorized } from './api/client';
 import { ToastProvider, useToast } from './components';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AdminLayout } from './pages/AdminLayout';
-import { AuthLayout } from './pages/AuthLayout';
 import { DoctorLayout, PublicOrPatientLayout } from './pages/Layouts';
 import { APP_ROUTES, RouteGuard } from './routes';
 
@@ -18,9 +25,9 @@ const queryClient = new QueryClient({
   },
 });
 
-const publicFullRoutes = APP_ROUTES.filter((r) => r.layout === 'public-full');
-const authRoutes = APP_ROUTES.filter((r) => r.layout === 'auth');
-const patientRoutes = APP_ROUTES.filter((r) => r.layout === 'patient');
+const siteRoutes = APP_ROUTES.filter(
+  (route) => route.layout !== 'doctor' && route.layout !== 'admin',
+);
 const doctorRoutes = APP_ROUTES.filter((r) => r.layout === 'doctor');
 const adminRoutes = APP_ROUTES.filter((r) => r.layout === 'admin');
 
@@ -28,6 +35,11 @@ function UnauthorizedSessionBridge() {
   const { user, clearSession, setAccountLocked } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationRef = useRef(location);
+  useEffect(() => {
+    locationRef.current = location;
+  }, [location]);
   const userRef = useRef(user);
   const handlingRef = useRef(false);
 
@@ -51,7 +63,7 @@ function UnauthorizedSessionBridge() {
           description: 'Vui lòng đăng nhập lại để tiếp tục.',
         });
       }
-      navigate('/dang-nhap', { replace: true });
+      navigate('/dang-nhap', { replace: true, state: { from: locationRef.current } });
     });
 
     return () => setOnUnauthorized(null);
@@ -73,6 +85,37 @@ function UnauthorizedSessionBridge() {
   return null;
 }
 
+function PageNavigation() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    const route = APP_ROUTES.find((item) => matchPath(item.path, pathname));
+    if (route?.layout === 'admin' || route?.layout === 'doctor') return;
+    document.title = (route?.title ?? 'Không tìm thấy trang') + ' · SERELLE';
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
+
+function SiteLayout() {
+  const { pathname } = useLocation();
+  const auth = siteRoutes.some(
+    (route) => route.layout === 'auth' && matchPath(route.path, pathname),
+  );
+  return <PublicOrPatientLayout auth={auth} />;
+}
+
+function NotFoundPage() {
+  return (
+    <section className="max-w-prose">
+      <h1 className="site-title">Không tìm thấy trang</h1>
+      <p className="my-5">Kiểm tra lại đường dẫn hoặc về trang chủ để tìm thông tin bạn cần.</p>
+      <Link className="booking-button" to="/">
+        Về trang chủ
+      </Link>
+    </section>
+  );
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -80,11 +123,12 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <UnauthorizedSessionBridge />
+            <PageNavigation />
             <Routes>
-              <Route element={<PublicOrPatientLayout fullBleed showFooter />}>
-                {publicFullRoutes.map((route) => (
+              <Route element={<SiteLayout />}>
+                {siteRoutes.map((route) => (
                   <Route
-                    key={`${route.code}-${route.path}`}
+                    key={route.path}
                     path={route.path}
                     element={
                       <RouteGuard isPublic={route.isPublic} roles={route.roles}>
@@ -93,34 +137,7 @@ export default function App() {
                     }
                   />
                 ))}
-              </Route>
-
-              <Route element={<AuthLayout />}>
-                {authRoutes.map((route) => (
-                  <Route
-                    key={`${route.code}-${route.path}`}
-                    path={route.path}
-                    element={
-                      <RouteGuard isPublic={route.isPublic} roles={route.roles}>
-                        {route.element}
-                      </RouteGuard>
-                    }
-                  />
-                ))}
-              </Route>
-
-              <Route element={<PublicOrPatientLayout fullBleed={false} showFooter={false} />}>
-                {patientRoutes.map((route) => (
-                  <Route
-                    key={`${route.code}-${route.path}`}
-                    path={route.path}
-                    element={
-                      <RouteGuard isPublic={route.isPublic} roles={route.roles}>
-                        {route.element}
-                      </RouteGuard>
-                    }
-                  />
-                ))}
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
 
               <Route element={<DoctorLayout />}>
@@ -153,8 +170,6 @@ export default function App() {
                   />
                 ))}
               </Route>
-
-              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
         </AuthProvider>

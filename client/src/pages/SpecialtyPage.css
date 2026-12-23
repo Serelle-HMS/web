@@ -1,0 +1,246 @@
+.site-main:has(> .specialty-detail) {
+  max-width: none;
+  padding: 0 0 var(--site-space);
+}
+.specialty-detail {
+  --detail-inset: max(var(--site-gutter), (100% - 1160px)/2);
+}
+.specialty-detail__hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 420px;
+  background: linear-gradient(44deg, #e1e0dc, white 32%);
+}
+.specialty-detail__banner {
+  position: absolute;
+  right: 0;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  mask-image: linear-gradient(to right, transparent 4%, black 20%);
+}
+.specialty-detail__copy {
+  margin-left: var(--detail-inset);
+  width: min(33%, 395px);
+  padding: 42px 0;
+}
+.specialty-detail__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 40px;
+}
+.specialty-detail__back:hover {
+  text-decoration: underline;
+}
+.specialty-detail__copy .site-title {
+  margin: 12px 0 18px;
+  font-size: 45px;
+  line-height: 1.2;
+  font-weight: 700;
+  outline: none;
+}
+.specialty-detail__copy p {
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.specialty-detail__copy .booking-button {
+  margin-top: 32px;
+  width: min(100%, 313px);
+  min-height: 48px;
+  justify-content: center;
+  gap: 16px;
+}
+.specialty-detail__content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--color-surface);
+}
+.specialty-detail__overview {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  max-height: 620px;
+  align-self: start;
+  object-fit: cover;
+}
+.specialty-detail__main {
+  align-self: center;
+  padding: 48px clamp(32px, 4vw, 64px);
+  max-width: 650px;
+}
+.specialty-detail__main > p:first-of-type {
+  line-height: 1.65;
+  margin-bottom: 14px;
+  text-wrap: pretty;
+}
+.specialty-detail__main h3 {
+  font-weight: 650;
+}
+.specialty-detail__main details {
+  border-bottom: 1px solid var(--color-line);
+}
+.specialty-detail__main summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  padding: 16px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.specialty-detail__main summary::-webkit-details-marker {
+  display: none;
+}
+.specialty-detail__main summary::after {
+  content: '+';
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+.specialty-detail__main details[open] summary::after {
+  content: '−';
+}
+.specialty-detail__conditions {
+  padding-bottom: 18px;
+}
+.specialty-detail__price {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+.specialty-detail__section,
+.specialty-detail__inner > [role='alert'] {
+  margin-inline: var(--detail-inset);
+}
+.specialty-detail .quick-care a:first-child {
+  background: rgb(0 0 0 / 7%);
+}
+@media (max-width: 960px) {
+  .specialty-detail__hero {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(150deg, #eeede9, white 60%);
+  }
+  .specialty-detail__copy {
+    width: 100%;
+    margin: 0;
+    padding: 24px var(--site-gutter) 0;
+    text-align: center;
+  }
+  .specialty-detail__copy .site-title {
+    font-size: 32px;
+  }
+  .specialty-detail__copy p {
+    max-width: 48ch;
+    margin-inline: auto;
+  }
+  .specialty-detail__copy .booking-button {
+    margin-top: 24px;
+  }
+  .specialty-detail__banner {
+    order: 1;
+    position: static;
+    width: 100%;
+    height: max(250px, 50vw);
+    mask-image: linear-gradient(transparent, black 18%);
+  }
+  .specialty-detail__content {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .specialty-detail__main {
+    width: 100%;
+    max-width: none;
+    padding: 36px var(--site-gutter);
+  }
+  .specialty-detail__overview {
+    min-height: 0;
+    aspect-ratio: 3/2;
+  }
+}
+@media (max-height: 590px) {
+  .specialty-detail .quick-care {
+    display: none;
+  }
+}
+.specialty-detail__section {
+  margin-top: clamp(42px, 5vw, 76px);
+  scroll-margin-top: 90px;
+}
+.specialty-detail__section > h2 {
+  text-align: center;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin-bottom: clamp(24px, 3vw, 42px);
+}
+.specialty-detail__main > h2 {
+  margin-bottom: 20px;
+  font-size: clamp(22px, 2.2vw, 29px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.specialty-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(16px, 3vw, 32px);
+}
+
+.specialty-detail__info {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-block: 18px;
+  border-top: 1px solid var(--color-line);
+}
+
+.specialty-detail__info > svg {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--clinic-wash);
+}
+
+.specialty-detail__info h3 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.specialty-detail__info p,
+.specialty-detail__conditions {
+  margin-top: 6px;
+  color: var(--color-ink-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.specialty-detail__conditions {
+  padding-inline-start: 1.05em;
+  list-style: disc;
+}
+
+.specialty-detail__conditions li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 980px) {
+  .specialty-detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

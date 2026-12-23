@@ -1,0 +1,161 @@
+.care-banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(292px, 27vw, 404px);
+  margin: calc(-1 * var(--site-space)) 0 clamp(24px, 3vw, 42px);
+  --banner-bleed: max(
+    var(--site-gutter),
+    calc((100vw - var(--site-content-max)) / 2 + var(--site-gutter))
+  );
+  clip-path: inset(0 calc(-1 * var(--banner-bleed)));
+}
+.care-banner::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0 calc(-1 * var(--banner-bleed));
+  content: '';
+  background: linear-gradient(120deg, var(--color-brand-tint), var(--color-surface) 58%);
+}
+.care-banner img {
+  position: absolute;
+  z-index: -1;
+  right: calc(-1 * var(--banner-bleed));
+  width: min(58vw, 870px);
+  height: 100%;
+  object-fit: cover;
+  object-position: center var(--focus-y, 37%);
+  mask-image: linear-gradient(
+    to right,
+    transparent 8%,
+    black 36%,
+    black 93%,
+    var(--banner-edge, black)
+  );
+}
+.care-banner [data-photo='team'] {
+  --focus-y: 48%;
+}
+.care-banner [data-photo='specialties'] {
+  --focus-y: 60%;
+}
+.care-banner [data-photo='guide'] {
+  --focus-y: 22%;
+}
+.care-banner [data-photo='reading'] {
+  --focus-y: 24%;
+}
+.care-banner > div {
+  max-width: 48%;
+  padding-block: 32px;
+}
+.care-banner h1 {
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.care-banner p {
+  max-width: 42ch;
+  text-wrap: pretty;
+  margin-top: 14px;
+  line-height: 1.6;
+  font-size: clamp(15px, 1.16vw, 17px);
+}
+.care-banner a:not(.booking-button) {
+  color: var(--color-brand-ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(7, 85, 107, 0.3);
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.care-banner a:not(.booking-button):hover {
+  color: var(--color-brand);
+  border-bottom-color: var(--color-brand);
+}
+
+.care-banner a.booking-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-ink-on-brand);
+  font-weight: 600;
+  font-size: 14.5px;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.care-banner a.booking-button:hover {
+  background: var(--color-brand-hover);
+  color: var(--color-ink-on-brand);
+}
+@media (max-width: 680px) {
+  .care-banner {
+    --banner-bleed: 0px;
+    min-height: 0;
+    margin-inline: calc(-1 * var(--site-gutter));
+    overflow: hidden;
+  }
+  .care-banner > div {
+    max-width: none;
+    padding: 24px var(--site-gutter) 0;
+  }
+  .care-banner img {
+    position: static;
+    width: 100%;
+    height: clamp(178px, 48vw, 232px);
+    order: 1;
+    mask-image: linear-gradient(transparent, black 22%);
+  }
+  .care-banner p {
+    margin-top: 9px;
+  }
+}
+
+.care-banner--with-tools {
+  margin-bottom: 0;
+}
+.care-banner--with-tools > div {
+  padding-bottom: 66px;
+}
+
+.care-tools {
+  position: relative;
+  width: min(100% - 32px, 1040px);
+  margin: -34px auto clamp(30px, 4vw, 56px);
+  padding: 16px 22px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.care-tools :is(input, select) {
+  background: var(--color-paper);
+}
+.care-results-heading {
+  margin-block: 0 22px;
+  color: var(--color-brand-ink);
+  font-weight: 600;
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+@media (max-width: 680px) {
+  .care-banner--with-tools > div {
+    padding-bottom: 0;
+  }
+  .care-banner--with-tools img {
+    height: max(214px, 48vw);
+  }
+  .care-tools {
+    width: 100%;
+    margin-top: -24px;
+    padding: 12px 14px;
+  }
+}

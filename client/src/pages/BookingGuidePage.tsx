@@ -1,93 +1,126 @@
-import { Link } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import {
+  ArrowRight,
+  CalendarCheck2,
+  ClipboardCheck,
+  Clock3,
+  CreditCard,
+  FileHeart,
+  HelpCircle,
+  ShieldAlert,
+  Stethoscope,
+} from 'lucide-react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { CareBanner } from '../components/CareBanner';
+import './BookingGuidePage.css';
 
-const steps = [
+const GUIDE_STEPS = [
   {
-    title: 'Chọn chuyên khoa',
-    description:
-      'Mở Đặt lịch khám và chọn 1 trong 6 chuyên khoa. Giá khám cố định 150.000 đ, riêng Thần kinh 300.000 đ.',
+    number: '01',
+    icon: Stethoscope,
+    title: 'Chọn hình thức khám phù hợp',
+    detail:
+      'Chọn Khám chuyên khoa nếu bạn muốn tự chọn chuyên khoa và bác sĩ cụ thể, hoặc chọn Đặt gói khám sức khỏe để phòng khám điều phối đa chuyên khoa theo gói.',
   },
   {
-    title: 'Chọn ngày, bác sĩ và giờ',
-    description:
-      'Chọn ngày trên lịch (Thứ 2 – Thứ 6, đặt trước tối đa 30 ngày), xem các bác sĩ còn lịch hôm đó rồi chọn một khung 2 tiếng. Mỗi khung nhận tối đa 15 người; khung sắp đầy hoặc hết chỗ được đánh dấu rõ.',
+    number: '02',
+    icon: CalendarCheck2,
+    title: 'Chọn ngày và khung giờ tiếp nhận',
+    detail:
+      'Xem các ngày làm việc còn trống và nhấn chọn khung giờ thuận tiện. Thông tin cá nhân và tiền sử dị ứng từ hồ sơ bệnh nhân sẽ được điền sẵn tự động.',
   },
   {
-    title: 'Xác nhận và thanh toán',
-    description:
-      'Kiểm tra thông tin, cho biết bạn có thẻ BHYT hay không, rồi bấm Xác nhận và thanh toán. Thanh toán bằng chuyển khoản QR hoặc ví điện tử.',
+    number: '03',
+    icon: CreditCard,
+    title: 'Xác nhận thông tin & thanh toán',
+    detail:
+      'Rà soát lại thông tin người khám, cảnh báo dị ứng lâm sàng, thẻ BHYT (nếu có) rồi chọn Thanh toán trực tuyến (QR) hoặc Thanh toán tại phòng khám.',
   },
   {
-    title: 'Nhận phiếu và đi khám',
-    description:
-      'Bạn nhận ngay số thứ tự và phiếu khám điện tử qua email; hệ thống nhắc lịch trước 1 ngày. Sau buổi khám, xem chẩn đoán, ảnh cận lâm sàng và đơn thuốc trong Kết quả khám, và bật nhắc uống thuốc trong Thông báo.',
+    number: '04',
+    icon: ClipboardCheck,
+    title: 'Nhận phiếu hẹn & chuẩn bị trước khám',
+    detail:
+      'Sau khi đặt lịch thành công, bạn nhận mã phiếu khám trong mục Lịch hẹn và có thể điền trước thông tin liên hệ khẩn cấp, thuốc đang dùng hoặc tài liệu y tế.',
   },
-];
-
-const notes = [
-  {
-    title: 'Giờ khám',
-    description:
-      'Thứ 2 – Thứ 6, các khung 07:00–09:00, 09:00–11:00, 13:00–15:00, 15:00–17:00. Nghỉ Thứ 7 và Chủ nhật.',
-  },
-  {
-    title: 'Hủy lịch',
-    description:
-      'Hủy được trong Lịch hẹn trước khi bạn đến phòng khám. Phiếu đã thanh toán được hoàn tiền.',
-  },
-  {
-    title: 'Hóa đơn',
-    description: 'Tải hóa đơn PDF trong Lịch hẹn.',
-  },
-];
+] as const;
 
 export function BookingGuidePage() {
-  const { user } = useAuth();
-  const bookingPath = user?.role === 'PATIENT' ? '/dat-lich/chuyen-khoa' : '/dang-nhap';
+  const { hash } = useLocation();
+  if (hash === '#cau-hoi-thuong-gap') return <Navigate replace to="/#sr-hoi-dap" />;
 
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-[120px] py-16">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-heading-40">Đặt lịch khám trong 4 bước</h1>
-        <p className="text-ink-secondary">
-          Chỉ mất vài phút, không cần giấy tờ, không cần nhập số thẻ BHYT.
-        </p>
-      </div>
-      <ol className="divide-y divide-line" role="list">
-        {steps.map(({ title, description }, index) => (
-          <li key={title} className="grid grid-cols-[88px_1fr] gap-12 py-8">
-            <span aria-hidden="true" className="text-[48px] leading-[56px]">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <div className="flex max-w-[680px] flex-col gap-2">
-              <h2 className="text-heading-24">{title}</h2>
-              <p className="text-ink-secondary">{description}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <section
-        className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-8"
-        aria-labelledby="guide-notes"
-      >
-        <h2 id="guide-notes" className="text-heading-20">
-          Lưu ý nhanh
-        </h2>
-        <dl className="grid grid-cols-3 gap-8">
-          {notes.map(({ title, description }) => (
-            <div key={title} className="flex flex-col gap-1.5">
-              <dt className="text-title-16">{title}</dt>
-              <dd className="text-body-14 text-ink-secondary">{description}</dd>
-            </div>
+    <section className="booking-guide" aria-labelledby="directory-title">
+      <CareBanner title="Hướng dẫn đặt lịch" photo="guide">
+        Đặt lịch khám trực tuyến trong hai bước đơn giản. Hoàn tất hồ sơ bệnh nhân trước để tiết
+        kiệm thời gian tại quầy tiếp nhận.
+      </CareBanner>
+
+      <div className="booking-guide__container">
+        <header className="booking-guide__head">
+          <h2>Quy trình 4 bước đặt lịch tại SERELLE</h2>
+          <p>
+            Áp dụng thống nhất cho cả lượt khám chuyên khoa riêng lẻ và các gói tầm soát sức khỏe
+            tổng quát.
+          </p>
+        </header>
+
+        <ol className="booking-guide__steps">
+          {GUIDE_STEPS.map(({ number, icon: Icon, title, detail }) => (
+            <li key={number} className="booking-guide__card">
+              <div className="booking-guide__card-top">
+                <span className="booking-guide__num">{number}</span>
+                <span className="booking-guide__icon" aria-hidden="true">
+                  <Icon size={20} strokeWidth={1.8} />
+                </span>
+              </div>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </li>
           ))}
-        </dl>
-      </section>
-      <Link
-        to={bookingPath}
-        className="flex h-[52px] w-fit items-center rounded-full bg-forest px-7 text-body-16-medium text-ink-on-brand hover:bg-forest-hover"
-      >
-        Đặt lịch khám
-      </Link>
-    </div>
+        </ol>
+
+        <div className="booking-guide__notes" aria-label="Lưu ý quan trọng">
+          <div className="booking-guide__note">
+            <Clock3 size={20} strokeWidth={1.8} aria-hidden="true" />
+            <div>
+              <h3>Giờ tiếp nhận ngoại trú</h3>
+              <p>Thứ 2 – Thứ 6 · Buổi sáng 07:00 – 11:00 và buổi chiều 13:00 – 17:00.</p>
+            </div>
+          </div>
+          <div className="booking-guide__note">
+            <ShieldAlert size={20} strokeWidth={1.8} aria-hidden="true" />
+            <div>
+              <h3>Khai báo tiền sử dị ứng</h3>
+              <p>
+                Cập nhật dị ứng thuốc, thực phẩm và mức độ phản ứng trong hồ sơ để bác sĩ sàng lọc
+                an toàn.
+              </p>
+            </div>
+          </div>
+          <div className="booking-guide__note">
+            <FileHeart size={20} strokeWidth={1.8} aria-hidden="true" />
+            <div>
+              <h3>Theo dõi phiếu khám &amp; đơn thuốc</h3>
+              <p>
+                Mọi lịch hẹn, phiếu chuẩn bị và kết quả sau khám được lưu đồng bộ trong tài khoản
+                bệnh nhân.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="booking-guide__actions">
+          <Link className="booking-button" to="/dat-lich/chuyen-khoa">
+            Đặt lịch khám ngay <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="booking-guide__btn-outline" to="/ho-so">
+            Cập nhật hồ sơ bệnh nhân <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <Link className="booking-guide__btn-outline" to="/#sr-hoi-dap">
+            <HelpCircle size={16} aria-hidden="true" /> Câu hỏi thường gặp
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

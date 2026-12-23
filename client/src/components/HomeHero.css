@@ -55,7 +55,7 @@
   font-weight: 600;
   line-height: 20px;
   color: var(--color-ink-on-brand);
-  background: var(--color-ink);
+  background: var(--color-brand);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -96,6 +96,7 @@
 }
 
 .home-v46__tagline {
+  color: var(--color-brand-ink);
   position: absolute;
   top: 80.89%;
   left: 8.33%;
@@ -130,91 +131,32 @@
   outline-offset: 4px;
 }
 
-.home-v46__manifesto {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: min(62.5vw, 900px);
-  padding: min(20.83vw, 300px) 24px 80px;
-  overflow: hidden;
-  text-align: center;
-}
-
-.home-v46__light {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  max-width: 1440px;
-  margin-inline: auto;
-  container-type: inline-size;
-  pointer-events: none;
-}
-
-.home-v46__light img {
-  position: absolute;
-  max-width: none;
-}
-.home-v46__light-sun {
-  top: 0.97cqw;
-  left: -6.67cqw;
-}
-.home-v46__light-window {
-  top: 3.34cqw;
-  left: -2.78cqw;
-}
-.home-v46__light-curtain {
-  top: -8.18cqw;
-  left: 34.28cqw;
-}
-
-.home-v46__manifesto h2 {
-  font-size: clamp(32px, 3.89vw, 56px);
-  line-height: 1.18;
-  letter-spacing: -0.02em;
-  font-weight: 500;
-}
-
-.home-v46__manifesto h2 span {
-  display: block;
-}
-.home-v46__manifesto-details {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin-top: 48px;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--color-ink-secondary);
-}
-
-.home-v46__manifesto-details::before {
-  content: '';
-  width: 1px;
-  height: 64px;
-  background: var(--color-line-strong);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .home-v46__manifesto h2 span,
-  .home-v46__manifesto-details {
-    transition:
-      opacity 600ms ease,
-      transform 600ms ease;
+@media (max-width: 1100px) {
+  .home-v46__stage {
+    margin-bottom: max(0px, calc(144px - 11.9vw));
   }
-  .home-v46__manifesto[data-reveal='pending'] :is(h2 span, .home-v46__manifesto-details) {
-    opacity: 0;
-    transform: translateY(24px);
+}
+@media (max-width: 800px) {
+  .home-v46__booking {
+    min-height: 44px;
+    gap: 8px;
+    padding: 6px 16px 6px 8px;
+    font-size: 14px;
   }
-  .home-v46__manifesto h2 span:nth-child(2) {
-    transition-delay: 120ms;
+  .home-v46__arrow {
+    width: 26px;
+    height: 26px;
   }
-  .home-v46__manifesto h2 span:nth-child(3) {
-    transition-delay: 240ms;
+}
+@media (max-width: 600px) {
+  .home-v46__booking {
+    top: calc(32% - 44px);
   }
-  .home-v46__manifesto-details {
-    transition-delay: 360ms;
+  .home-v46__tagline {
+    top: 96%;
+    left: 6%;
+  }
+  .home-v46__stage {
+    margin-bottom: 144px;
   }
 }

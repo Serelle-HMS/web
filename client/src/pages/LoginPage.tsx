@@ -1,56 +1,66 @@
-import { type FormEvent, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { PatientInput as Input } from '../components/PatientInput';
+import { Eye, EyeOff } from 'lucide-react';
+import { type FormEvent, useId, useState } from 'react';
+import { Link, Navigate, useLocation, type Location } from 'react-router-dom';
 import { ApiError, authApi } from '../api/client';
-import { Button, DemoChip, Input, useToast } from '../components';
+import { Button, useToast } from '../components';
 import { useAuth } from '../contexts/AuthContext';
-import { NETWORK_ERROR_MESSAGE, validateEmail } from '../lib/authValidation';
 import { ERROR_MESSAGES } from '../lib/errorMessages';
 import { homePathFor } from '../lib/roles';
-import { AuthFormError, AuthPanel, PasswordInput } from './AuthFields';
+import { AuthForm } from './AuthForm';
 
 export function LoginPage() {
-  const { setUser, accountLocked, setAccountLocked } = useAuth();
+  const { user: currentUser, setUser, accountLocked, setAccountLocked } = useAuth();
   const { showToast } = useToast();
-  const navigate = useNavigate();
+  const { state } = useLocation();
+  const from = (state as { from?: Location } | null)?.from;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
+  const [showPassword, setShowPassword] = useState(false);
+  const passwordId = useId();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (submitting) return;
-    setErrorMessage('');
-    setAccountLocked(false);
-    const errors = {
-      email: validateEmail(email),
-      password: password ? undefined : 'Vui lòng nhập mật khẩu.',
-    };
-    setFieldErrors(errors);
-    if (errors.email || errors.password) return;
+  if (currentUser) {
+    if (currentUser.role !== 'PATIENT')
+      return <Navigate to={homePathFor(currentUser.role)} replace />;
+    if (
+      from &&
+      /^\/(dat-lich\/|phieu-kham\/|lich-hen$|thong-bao$|ho-so$|ket-qua-kham$|(?:chuyen-khoa|bai-viet)(?:\/|$)|doi-ngu-bac-si(?:\/|$)|huong-dan-dat-lich$|tong-quan$|goi-kham(?:\/|$))/.test(
+        from.pathname,
+      )
+    ) {
+      return (
+        <Navigate to={{ pathname: from.pathname, search: from.search, hash: from.hash }} replace />
+      );
+    }
+    return <Navigate to="/tong-quan" replace />;
+  }
 
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setAccountLocked(false);
+    setErrorMessage(null);
+    setFieldErrors({});
     setSubmitting(true);
+
     try {
       const { user } = await authApi.login({ email: email.trim(), password });
       setUser(user);
       showToast({
         tone: 'success',
         title: 'Đăng nhập thành công',
-        description: `Xin chào ${user.fullName ?? user.email}.`,
       });
-      navigate(homePathFor(user.role), { replace: true });
-    } catch (error) {
-      if (
-        error instanceof ApiError &&
-        (error.code === 'INVALID_CREDENTIALS' || error.code === 'ACCOUNT_LOCKED')
-      ) {
-        setFieldErrors({ password: error.message });
-      } else if (error instanceof ApiError && error.fields) {
-        setFieldErrors(error.fields);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.code === 'ACCOUNT_LOCKED') setAccountLocked(true);
+        else setErrorMessage(err.message);
+        if (err.fields) setFieldErrors(err.fields);
       } else {
-        setErrorMessage(error instanceof ApiError ? error.message : NETWORK_ERROR_MESSAGE);
+        setErrorMessage('Không thể đăng nhập. Vui lòng thử lại.');
       }
     } finally {
       setSubmitting(false);
@@ -58,57 +68,65 @@ export function LoginPage() {
   };
 
   return (
-    <AuthPanel
-      title="Chào mừng trở lại"
-      description="Dùng chung cho bệnh nhân và bác sĩ. Tài khoản bác sĩ do phòng khám cấp sẵn."
-      footer={
-        <div className="flex flex-wrap items-center justify-center gap-2.5 text-center text-caption-12 text-ink-secondary">
-          <DemoChip />
-          <span>Tài khoản dùng thử: benhnhan@serelle.test hoặc bs.tieuhoa1@serelle.test</span>
-        </div>
-      }
-    >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+    <AuthForm title="Đăng nhập" variant="login">
+      <form onSubmit={handleSubmit} className="auth-form__fields" aria-busy={submitting} noValidate>
         <Input
+          name="email"
           label="Email"
           type="email"
           autoComplete="username"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="benhnhan@serelle.test"
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="ten@example.com"
           error={fieldErrors.email}
-          strongBorder
           required
-          showRequiredMarker={false}
         />
-        <PasswordInput
+        <Input
+          id={passwordId}
+          name="password"
           label="Mật khẩu"
-          labelAction={
-            <Link className="text-body-14 underline" to="/quen-mat-khau">
-              Quên mật khẩu?
-            </Link>
-          }
-          eyeSrc="/images/auth/eye-login.svg"
+          type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(e) => setPassword(e.target.value)}
           error={
             fieldErrors.password ?? (accountLocked ? ERROR_MESSAGES.ACCOUNT_LOCKED : undefined)
           }
+          trailingIcon={
+            <button
+              type="button"
+              className="auth-form__password-toggle"
+              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              aria-controls={passwordId}
+              onClick={() => setShowPassword((shown) => !shown)}
+            >
+              {showPassword ? (
+                <EyeOff size={19} aria-hidden="true" />
+              ) : (
+                <Eye size={19} aria-hidden="true" />
+              )}
+            </button>
+          }
           required
-          showRequiredMarker={false}
         />
-        <AuthFormError>{errorMessage}</AuthFormError>
-        <Button type="submit" size="lg" className="min-h-13" isLoading={submitting}>
+        <Link to="/quen-mat-khau" state={state} className="auth-form__forgot">
+          Quên mật khẩu?
+        </Link>
+        {errorMessage && (
+          <p role="alert" className="auth-form__error">
+            {errorMessage}
+          </p>
+        )}
+        <Button type="submit" size="lg" isLoading={submitting} className="auth-form__submit">
           Đăng nhập
         </Button>
       </form>
-      <p className="text-center text-body-14 text-ink-secondary">
+      <p className="auth-form__footer">
         Chưa có tài khoản?{' '}
-        <Link to="/dang-ky" className="text-body-14-medium text-ink underline">
+        <Link to="/dang-ky" state={state}>
           Đăng ký
         </Link>
       </p>
-    </AuthPanel>
+    </AuthForm>
   );
 }

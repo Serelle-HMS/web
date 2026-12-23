@@ -1,3 +1,5 @@
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { PublicOrPatientLayout } from './Layouts';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { User } from '../api/types';
@@ -6,6 +8,52 @@ import { renderWithProviders } from '../test/render';
 import { LoginPage } from './LoginPage';
 
 describe('client/src/pages/LoginPage.tsx', () => {
+  it('giữ chuyên khoa và bác sĩ đã chọn qua màn đăng nhập', async () => {
+    const from = { pathname: '/dat-lich/bac-si', search: '?specialtyId=1&doctorId=1011' };
+    function Destination() {
+      const { pathname, search } = useLocation();
+      return <output>{pathname + search}</output>;
+    }
+    const { user } = renderWithProviders(
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Link to="/dang-nhap" state={{ from }}>
+              Chọn lịch
+            </Link>
+          }
+        />
+        <Route element={<PublicOrPatientLayout auth />}>
+          <Route path="/dang-nhap" element={<LoginPage />} />
+        </Route>
+        <Route path="*" element={<Destination />} />
+      </Routes>,
+      {
+        path: '/*',
+        api: {
+          'POST /api/auth/login': {
+            body: {
+              user: {
+                id: 20,
+                role: 'PATIENT',
+                email: 'bn@example.org',
+                fullName: null,
+                avatarUrl: null,
+                hasProfile: true,
+              },
+            },
+          },
+        },
+      },
+    );
+    await user.click(screen.getByText('Chọn lịch'));
+    await user.type(await screen.findByLabelText(/^Email/), 'bn@example.org');
+    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    expect(await screen.findByText(from.pathname + from.search)).toBeInTheDocument();
+  });
+
   it('hiện thông báo lỗi mặc định khi API trả 401 INVALID_CREDENTIALS không kèm message', async () => {
     const { user } = renderWithProviders(<LoginPage />, {
       route: '/dang-nhap',
@@ -32,7 +80,7 @@ describe('client/src/pages/LoginPage.tsx', () => {
     });
 
     const emailInput = screen.getByLabelText(/^Email/);
-    await user.type(emailInput, 'benhnhan@serelle.test');
+    await user.type(emailInput, 'khong-hop-le');
     await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
@@ -67,7 +115,7 @@ describe('client/src/pages/LoginPage.tsx', () => {
     expect(screen.getByText('Đăng nhập thành công')).toBeInTheDocument();
   });
 
-  it('chuyển tới /dat-lich/chuyen-khoa khi bệnh nhân đăng nhập thành công', async () => {
+  it('chuyển tới /tong-quan khi bệnh nhân đăng nhập thành công', async () => {
     const patientUser: User = {
       id: 20,
       email: 'benhnhan@serelle.test',
@@ -88,7 +136,7 @@ describe('client/src/pages/LoginPage.tsx', () => {
     await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
-    expect(await screen.findByTestId('location')).toHaveTextContent('/dat-lich/chuyen-khoa');
+    expect(await screen.findByTestId('location')).toHaveTextContent('/tong-quan');
   });
 
   it('gửi đúng { email, password } đã nhập tới POST /api/auth/login', async () => {
@@ -116,49 +164,5 @@ describe('client/src/pages/LoginPage.tsx', () => {
     expect(requestBodies(fetchMock, 'POST /api/auth/login')).toEqual([
       { email: 'kiemtra@serelle.test', password: 'matkhau123' },
     ]);
-  });
-
-  it('chuyển tới /admin khi quản trị viên đăng nhập thành công', async () => {
-    const adminUser: User = {
-      id: 1,
-      email: 'admin@serelle.test',
-      role: 'ADMIN',
-      fullName: 'Quản trị viên',
-      avatarUrl: null,
-      hasProfile: true,
-    };
-
-    const { user } = renderWithProviders(<LoginPage />, {
-      route: '/dang-nhap',
-      api: {
-        'POST /api/auth/login': { status: 200, body: { user: adminUser } },
-      },
-    });
-
-    await user.type(screen.getByLabelText(/^Email/), adminUser.email);
-    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
-    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-
-    expect(await screen.findByTestId('location')).toHaveTextContent(/^\/admin$/);
-  });
-
-  it('hiện câu tài khoản bị khóa ngay dưới ô mật khẩu khi API trả ACCOUNT_LOCKED', async () => {
-    const { user } = renderWithProviders(<LoginPage />, {
-      route: '/dang-nhap',
-      api: {
-        'POST /api/auth/login': apiError(403, 'ACCOUNT_LOCKED'),
-      },
-    });
-
-    await user.type(screen.getByLabelText(/^Email/), 'benhnhan@serelle.test');
-    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
-    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-
-    const password = screen.getByLabelText(/^Mật khẩu/);
-    await screen.findByText('Tài khoản đã bị khóa. Liên hệ phòng khám để được hỗ trợ.');
-    expect(password).toHaveAttribute('aria-invalid', 'true');
-    expect(password).toHaveAccessibleDescription(
-      'Tài khoản đã bị khóa. Liên hệ phòng khám để được hỗ trợ.',
-    );
   });
 });

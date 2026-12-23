@@ -1,0 +1,187 @@
+.specialty-gallery {
+  --gap: clamp(16px, 1.7vw, 24px);
+  --columns: 3;
+  position: relative;
+}
+.specialty-list {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--gap);
+}
+.specialty-gallery--carousel .specialty-list {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.specialty-list li {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.specialty-list .specialty-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  aspect-ratio: 1.49;
+  min-height: 235px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: clamp(18px, 1.85vw, 28px);
+  border-radius: 12px;
+  background: var(--color-brand-ink);
+  color: white;
+  line-height: 1.4;
+}
+.specialty-tile img,
+.specialty-tile::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+}
+.specialty-tile::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(transparent 28%, rgb(6 41 54 / 84%));
+}
+.specialty-tile strong {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  font-size: clamp(22px, 1.8vw, 28px);
+}
+.specialty-tile__description,
+.specialty-tile__more {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.specialty-tile__arrow {
+  margin-top: 10px;
+}
+.specialty-tile__more {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 99px;
+  font-weight: 600;
+  background: white;
+  color: var(--color-brand-ink);
+  padding-inline: 16px;
+  font-size: 14px;
+}
+.specialty-list .specialty-tile:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -7px;
+}
+.specialty-tile:is(:hover, :focus-visible) {
+  & img {
+    opacity: 0.23;
+    transform: scale(1.045);
+  }
+  & .specialty-tile__arrow {
+    display: none;
+  }
+  & .specialty-tile__description {
+    opacity: 1;
+    max-height: 12em;
+    margin-block: 8px 15px;
+    flex: 1;
+  }
+  & .specialty-tile__more {
+    opacity: 1;
+    max-height: 44px;
+    min-height: 40px;
+  }
+}
+.specialty-controls {
+  position: absolute;
+  inset: 50% -22px auto;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.specialty-controls button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.specialty-controls button:hover {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+.specialty-controls button:disabled {
+  visibility: hidden;
+}
+@media (max-width: 1020px) {
+  .specialty-gallery {
+    --columns: 2;
+  }
+}
+@media (max-width: 760px) {
+  .specialty-controls {
+    inset-inline: -12px;
+  }
+}
+@media (max-width: 655px) {
+  .specialty-gallery {
+    --columns: 1;
+  }
+  .specialty-list .specialty-tile {
+    min-height: 248px;
+    padding: 24px;
+  }
+  .specialty-tile__description {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .specialty-gallery--carousel .specialty-tile:is(:hover, :focus-visible) {
+    padding-inline: 36px;
+  }
+}
+@media (hover: none) {
+  .specialty-tile .specialty-tile__arrow {
+    display: none;
+  }
+  .specialty-tile .specialty-tile__more {
+    max-height: none;
+    opacity: 1;
+    background: transparent;
+    color: white;
+    padding: 0;
+    margin-top: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .specialty-list {
+    scroll-behavior: smooth;
+  }
+  .specialty-tile img {
+    transition:
+      transform 0.45s,
+      opacity 0.25s;
+  }
+  .specialty-tile__description,
+  .specialty-tile__more {
+    transition: opacity 0.25s;
+  }
+}

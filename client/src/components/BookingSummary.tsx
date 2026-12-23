@@ -9,8 +9,8 @@ export interface BookingSummaryProps {
   dateLabel?: string | null;
   timeSlotLabel?: string | null;
   room?: string | null;
+  hideRoom?: boolean;
   hasInsurance?: boolean | null;
-  insurancePending?: boolean;
   statusLabel?: string | null;
   price?: number | null;
   priceLabel?: string;
@@ -46,8 +46,8 @@ export function BookingSummary({
   dateLabel,
   timeSlotLabel,
   room,
+  hideRoom = false,
   hasInsurance,
-  insurancePending = false,
   statusLabel,
   price,
   priceLabel = 'Giá khám',
@@ -59,9 +59,9 @@ export function BookingSummary({
       ? 'Có thẻ BHYT'
       : hasInsurance === false
         ? 'Không có thẻ BHYT'
-        : insurancePending
-          ? 'Chọn ở bước 3'
-          : null;
+        : hasInsurance === null
+          ? 'Chưa chọn'
+          : 'Chọn ở bước 3';
 
   return (
     <aside
@@ -72,7 +72,7 @@ export function BookingSummary({
         .filter(Boolean)
         .join(' ')}
     >
-      <h3 className="text-heading-20 text-forest">{title}</h3>
+      <h2 className="text-heading-20 text-forest">{title}</h2>
       <div className="h-px w-full bg-line" />
 
       <div className="flex flex-col gap-3">
@@ -82,10 +82,8 @@ export function BookingSummary({
             <SummaryRow label="Bác sĩ" value={doctorName} />
             <SummaryRow label="Ngày khám" value={dateLabel} />
             <SummaryRow label="Khung giờ" value={timeSlotLabel} />
-            <SummaryRow label="Phòng khám" value={room} />
-            {(hasInsurance !== undefined || insurancePending) && (
-              <SummaryRow label="Bảo hiểm y tế" value={insuranceLabel} />
-            )}
+            {!hideRoom && <SummaryRow label="Phòng khám" value={room} />}
+            <SummaryRow label="Bảo hiểm y tế" value={insuranceLabel} />
           </>
         )}
         {statusLabel && (

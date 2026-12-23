@@ -125,3 +125,10 @@ export function formatVND(amount: number): string {
 }
 
 export { dayjs };
+
+/** Ngày trên hóa đơn có thể là ngày địa phương hoặc thời điểm UTC. */
+export function formatIssuedDate(value: string): string {
+  if (!value.includes('T')) return formatShortDateVN(value);
+  const date = dayjs(value);
+  return date.isValid() ? date.tz(VN_TIMEZONE).format('DD/MM/YYYY, HH:mm') : 'Chưa có ngày';
+}

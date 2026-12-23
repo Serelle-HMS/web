@@ -1,0 +1,123 @@
+.home-footer {
+  color: var(--color-ink-on-brand);
+  background: var(--color-brand);
+}
+
+.home-footer__inner {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(32px, 5vw, 72px) var(--site-gutter, 16px) clamp(18px, 2vw, 32px);
+}
+
+.home-footer__groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: clamp(22px, 4vw, 62px);
+}
+
+.home-footer__groups > * {
+  min-width: 0;
+}
+
+.home-footer__groups :is(nav, section),
+.home-footer address {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.6;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.home-footer__groups h2 {
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.home-footer__groups p,
+.home-footer__groups address {
+  color: var(--color-ink-on-brand-muted);
+}
+
+.home-footer__groups nav a {
+  padding-block: 4px;
+}
+
+.home-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.home-footer a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.home-footer__brand {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+
+.home-footer__brand > span {
+  font-size: clamp(21px, 2.6vw, 32px);
+}
+
+.home-footer .home-footer__booking {
+  display: flex;
+  width: min(100%, 270px);
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-brand-ink);
+  font-weight: 700;
+}
+
+.home-footer .home-footer__booking:focus-visible {
+  outline-color: var(--color-ink-on-brand);
+}
+
+.home-footer address {
+  font-style: normal;
+}
+
+.home-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: clamp(24px, 4vw, 44px);
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 32%);
+  color: var(--color-ink-on-brand-muted);
+  font-size: 13px;
+}
+
+.home-footer__bottom a {
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 780px) {
+  .home-footer__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+}
+
+@media (max-width: 460px) {
+  .home-footer__groups > section {
+    grid-column: 1 / -1;
+  }
+
+  .home-footer__groups nav a {
+    min-height: 40px;
+  }
+}
