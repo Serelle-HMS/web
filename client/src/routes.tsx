@@ -7,7 +7,7 @@ import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage';
 import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
-import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
+import { AdminPaymentsPage } from './pages/AdminPaymentsPage';
 import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
 import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -355,7 +355,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-110" />,
+    element: <AdminPaymentsPage />,
   },
   {
     code: 'A7',
