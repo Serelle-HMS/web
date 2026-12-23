@@ -15,7 +15,7 @@ import { emailRouter } from './modules/p12-email/routes.js'; // SE-57 (POST /:id
 import { invoiceRouter } from './modules/p17-invoice/routes.js'; // SE-63 (GET /:id/invoice, /:id/invoice.pdf)
 import { ticketRouter } from './modules/p9-ticket/routes.js'; // SE-45 (GET /api/appointments/:id)
 import { examFilesRouter } from './modules/p13-exam-results/routes.js'; // SE-59 (GET /api/files/exam-images/:imageId)
-// import { articlesRouter } from './modules/p18-articles/routes.js'; // SE-65 (GET /api/articles, /:slug)
+import { articlesRouter } from './modules/p18-articles/routes.js'; // SE-65 (GET /api/articles, /:slug)
 
 // --- Nhóm /api/me (bệnh nhân về chính mình) ---
 import { profileRouter } from './modules/p2-profile/routes.js'; // SE-33 (GET, PUT /api/me/profile)
@@ -63,7 +63,7 @@ app.use('/api/appointments', emailRouter); // SE-57
 app.use('/api/appointments', invoiceRouter); // SE-63
 app.use('/api/appointments', ticketRouter); // SE-45
 app.use('/api/files', examFilesRouter); // SE-59
-// app.use('/api/articles', articlesRouter); // SE-65
+app.use('/api/articles', articlesRouter); // SE-65
 
 // --- Nhóm /api/me ---
 app.use('/api/me/profile', profileRouter); // SE-33
