@@ -10,8 +10,10 @@ import { AdminPatientsPage } from './pages/AdminPatientsPage';
 import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
 import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
 import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
@@ -198,7 +200,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P12/P15" title="Thông báo và nhắc uống thuốc" />,
+    element: <NotificationsPage />,
   },
   {
     code: 'P13',
