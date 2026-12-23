@@ -16,6 +16,7 @@ import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
+import { DoctorPatientRecordPage } from './pages/DoctorPatientRecordPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
 
@@ -290,7 +291,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D6" title="Hồ sơ bệnh nhân" />,
+    element: <DoctorPatientRecordPage />,
   },
 
   // Quản trị (cần đăng nhập, vai trò ADMIN). Tiêu đề hiện ở thanh trên cùng của AdminLayout.
