@@ -248,3 +248,41 @@ describe('P12 · Trang Thông báo', () => {
     expect(route?.roles).toEqual(['PATIENT']);
   });
 });
+
+describe('P12 · Trang đang dùng ở /thong-bao', () => {
+  function renderRoutedPage(api: MockApiRoutes = {}) {
+    return renderWithProviders(<PatientNotificationsPage />, {
+      route: '/thong-bao',
+      authUser: patient,
+      api: {
+        'GET /api/me/notifications': { body: response() },
+        'POST /api/me/notifications/read-all': { status: 204 },
+        ...api,
+      },
+    });
+  }
+
+  it('mở trang thì báo đã đọc hết, số trên chuông về 0 và vẫn giữ chữ Chưa đọc', async () => {
+    const { queryClient, fetchMock } = renderRoutedPage();
+    queryClient.setQueryData(['notifications', 'unread-count'], { count: 2 });
+
+    expect(await screen.findByRole('heading', { name: 'Nhắc uống thuốc' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(queryClient.getQueryData(['notifications', 'unread-count'])).toEqual({ count: 0 }),
+    );
+    const posts = fetchMock.mock.calls.filter(([url]) => url === '/api/me/notifications/read-all');
+    expect(posts).toHaveLength(1);
+    expect(screen.getAllByText(/Chưa đọc ·/)).toHaveLength(2);
+  });
+
+  it('tải lỗi thì không đánh dấu đã đọc', async () => {
+    const { fetchMock } = renderRoutedPage({
+      'GET /api/me/notifications': apiError(500, 'INTERNAL_ERROR'),
+    });
+
+    expect(await screen.findByRole('button', { name: /Thử lại/ })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => url === '/api/me/notifications/read-all')).toBe(
+      false,
+    );
+  });
+});

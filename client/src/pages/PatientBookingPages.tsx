@@ -23,6 +23,7 @@ import { formatDateVN, formatIssuedDate, formatTimeSlot, formatVND, todayVN } fr
 import { BookingFrame, BookingMessage } from './BookingFrame';
 import { BookingInvoice, CancelBooking } from './BookingPaymentPages';
 import { canCancel, canPay, paymentPath, statusLabels, visitLabels } from '../lib/bookingJourney';
+import { useMarkNotificationsRead } from '../lib/useMarkNotificationsRead';
 
 const filters: AppointmentStatusFilter[] = ['ALL', 'PENDING_PAYMENT', 'PAID', 'CANCELLED'];
 const groups = [
@@ -275,8 +276,12 @@ export function PatientNotificationsPage() {
   const query = useQuery({
     queryKey: ['notifications'],
     queryFn: () => api.get<NotificationsResponse>('/api/me/notifications'),
+    // Tải lại giữa chừng sẽ làm mất chữ "Chưa đọc" của những dòng người dùng đang xem.
+    refetchOnWindowFocus: false,
     retry: false,
   });
+  // Chế độ mock hiện thông báo mẫu nên không đánh dấu thông báo thật.
+  useMarkNotificationsRead(!USE_MOCKS && query.isSuccess && query.isFetchedAfterMount);
   return (
     <BookingFrame
       title="Thông báo"
