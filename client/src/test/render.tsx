@@ -11,17 +11,23 @@ import { apiError, mockApi, type MockApiRoutes } from './mockApi';
 export interface RenderWithProvidersOptions {
   route?: string;
   path?: string;
+  state?: unknown;
   authUser?: User | null;
   api?: MockApiRoutes;
 }
 
 function LocationDisplay() {
   const location = useLocation();
-  return <div data-testid="location">{location.pathname}</div>;
+  return (
+    <>
+      <div data-testid="location">{location.pathname}</div>
+      <div data-testid="location-search">{location.search}</div>
+    </>
+  );
 }
 
 export function renderWithProviders(ui: ReactElement, options: RenderWithProvidersOptions = {}) {
-  const { route = '/', path, authUser = null, api = {} } = options;
+  const { route = '/', path, state, authUser = null, api = {} } = options;
   const resolvedPath = path ?? route.split('?')[0];
 
   const fetchMock = mockApi({
@@ -42,7 +48,15 @@ export function renderWithProviders(ui: ReactElement, options: RenderWithProvide
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <AuthProvider>
-          <MemoryRouter initialEntries={[route]}>
+          <MemoryRouter
+            initialEntries={[
+              {
+                pathname: route.split('?')[0],
+                search: route.includes('?') ? `?${route.split('?').slice(1).join('?')}` : '',
+                state,
+              },
+            ]}
+          >
             <Routes>
               <Route path={resolvedPath} element={ui} />
               <Route path="*" element={<LocationDisplay />} />

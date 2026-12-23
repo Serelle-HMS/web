@@ -20,6 +20,7 @@ import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
 import { DoctorPatientRecordPage } from './pages/DoctorPatientRecordPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { TicketPage } from './pages/TicketPage';
 
 const HomePage = lazy(() =>
@@ -131,7 +132,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P2" title="Hồ sơ bệnh nhân" />,
+    element: <ProfilePage />,
   },
   {
     code: 'P5a',

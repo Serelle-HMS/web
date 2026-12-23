@@ -66,7 +66,7 @@ export async function resolveMockResponse<T>(
   }
   if (normalizedMethod === 'PUT' && pathname === '/api/me/profile') {
     await delay(MOCK_DELAY_MS);
-    return updateProfileMock(body) as T;
+    return { profile: updateProfileMock(body) } as T;
   }
   if (normalizedMethod === 'GET' && pathname === '/api/locations/provinces') {
     await delay(MOCK_DELAY_MS);
