@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Calendar, CreditCard, FileText, Pill, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient, ApiError } from '../api/client';
 import type {
@@ -11,6 +11,7 @@ import type {
 } from '../api/types';
 import { Button, EmptyState } from '../components';
 import { formatDateVN, formatShortDateVN, formatTimeSlot, nowVN, todayVN } from '../lib/time';
+import { useMarkNotificationsRead } from '../lib/useMarkNotificationsRead';
 import { ExamTicketModal } from './ExamTicketModal';
 
 const BOOKING_PATH = '/dat-lich/chuyen-khoa';
@@ -207,9 +208,7 @@ function RecentCard({
 }
 
 export function NotificationsPage() {
-  const queryClient = useQueryClient();
   const [ticketId, setTicketId] = useState<number | null>(null);
-  const markedRead = useRef(false);
   const list = useQuery({
     queryKey: ['notifications', 'list'],
     queryFn: ({ signal }) =>
@@ -218,21 +217,7 @@ export function NotificationsPage() {
     refetchOnWindowFocus: false,
     retry: false,
   });
-  const loaded = list.isSuccess && list.isFetchedAfterMount;
-
-  useEffect(() => {
-    if (!loaded || markedRead.current) return;
-    markedRead.current = true;
-    void apiClient
-      .post('/api/me/notifications/read-all')
-      .then(async () => {
-        const unreadKey = ['notifications', 'unread-count'];
-        await queryClient.cancelQueries({ queryKey: unreadKey });
-        queryClient.setQueryData(unreadKey, { count: 0 });
-      })
-      // Thao tác nền: nếu lỗi thì số trên chuông giữ nguyên và lần mở sau thử lại.
-      .catch(() => undefined);
-  }, [loaded, queryClient]);
+  useMarkNotificationsRead(list.isSuccess && list.isFetchedAfterMount);
 
   const forbidden =
     list.error instanceof ApiError && (list.error.status === 403 || list.error.status === 404);
