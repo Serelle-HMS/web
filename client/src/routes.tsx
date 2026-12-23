@@ -21,6 +21,7 @@ import { LoginPage } from './pages/LoginPage';
 import { DoctorPatientRecordPage } from './pages/DoctorPatientRecordPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
+import { ExamResultsPage } from './pages/ExamResultsPage';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then(({ HomePage }) => ({ default: HomePage })),
@@ -211,7 +212,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P13" title="Kết quả khám" />,
+    element: <ExamResultsPage />,
   },
 
   // Bác sĩ (cần đăng nhập, vai trò DOCTOR)
