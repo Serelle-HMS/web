@@ -41,6 +41,7 @@ import { adminDoctorsRouter } from './modules/a5-doctors/routes.js'; // SE-107 (
 import { adminPaymentsRouter } from './modules/a6-payments/routes.js'; // SE-109 (GET /api/admin/payments)
 import { adminSpecialtiesRouter } from './modules/a4-specialties/routes.js'; // SE-105 (GET /api/admin/specialties, PATCH /api/admin/specialties/:id)
 import { adminAppointmentsRouter } from './modules/a2-appointments/routes.js'; // SE-101 (GET /api/admin/appointments)
+import { adminDashboardRouter } from './modules/a1-dashboard/routes.js'; // SE-99 (GET /api/admin/stats/*)
 
 const app = express();
 
@@ -88,6 +89,7 @@ app.use('/api/admin', adminDoctorsRouter); // SE-107
 app.use('/api/admin', adminPaymentsRouter); // SE-109
 app.use('/api/admin', adminSpecialtiesRouter); // SE-105
 app.use('/api/admin', adminAppointmentsRouter); // SE-101
+app.use('/api/admin', adminDashboardRouter); // SE-99
 
 app.use('/api', (_req, _res, next) => {
   next(new AppError('NOT_FOUND'));
