@@ -1,3 +1,4 @@
+import { getAdminStatsMock } from './admin-stats.mock';
 import { getAppointmentMock } from './appointment.mock';
 import { getSpecialtiesMock, getSpecialtyDoctorsMock } from './specialties.mock';
 import {
@@ -18,6 +19,7 @@ import {
   payAppointmentMock,
   updateProfileMock,
 } from './sprint1.mock';
+import { getAdminAuditLogsMock, MOCK_AUDIT_ACTORS } from './admin-audit-logs.mock';
 
 export { isMockApiError, MOCK_SPRINT1_FLAGS };
 
@@ -50,6 +52,12 @@ export async function resolveMockResponse<T>(
   const normalizedMethod = method.toUpperCase();
   const { pathname, query } = splitPathAndQuery(path);
   const params = new URLSearchParams(query);
+
+  // A1 · Số liệu màn Tổng quan
+  if (normalizedMethod === 'GET' && pathname.startsWith('/api/admin/stats/')) {
+    await delay(MOCK_DELAY_MS);
+    return getAdminStatsMock(pathname.slice('/api/admin/stats/'.length), params) as T | undefined;
+  }
 
   // P2 · Hồ sơ & Địa chỉ
   if (normalizedMethod === 'GET' && pathname === '/api/me/profile') {
@@ -129,6 +137,16 @@ export async function resolveMockResponse<T>(
   if (normalizedMethod === 'GET' && pathname === '/api/doctor/patients') {
     await delay(MOCK_DELAY_MS);
     return getDoctorPatientsMock(query) as T;
+  }
+
+  // A7 · Nhật ký hoạt động
+  if (normalizedMethod === 'GET' && pathname === '/api/admin/audit-logs') {
+    await delay(MOCK_DELAY_MS);
+    return getAdminAuditLogsMock(params) as T;
+  }
+  if (normalizedMethod === 'GET' && pathname === '/api/admin/audit-logs/actors') {
+    await delay(MOCK_DELAY_MS);
+    return MOCK_AUDIT_ACTORS as T;
   }
 
   return undefined;

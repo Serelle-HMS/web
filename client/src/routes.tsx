@@ -3,16 +3,22 @@ import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { homePathFor } from './lib/roles';
+import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage';
 import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminPatientsPage } from './pages/AdminPatientsPage';
-import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage';
+import { AdminPaymentsPage } from './pages/AdminPaymentsPage';
 import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
+import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { RegisterPage, ResetPasswordPage } from './pages/AccountSetupPage';
 import { BookingGuidePage } from './pages/BookingGuidePage';
+import { DoctorProfilePage } from './pages/DoctorProfilePage';
 import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingSpecialtyPage } from './pages/BookingSpecialtyPage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
 import { LoginPage } from './pages/LoginPage';
+import { DoctorPatientRecordPage } from './pages/DoctorPatientRecordPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { TicketPage } from './pages/TicketPage';
 
@@ -195,7 +201,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PlaceholderPage code="P12/P15" title="Thông báo và nhắc uống thuốc" />,
+    element: <NotificationsPage />,
   },
   {
     code: 'P13',
@@ -217,7 +223,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D1" title="Hồ sơ bác sĩ" />,
+    element: <DoctorProfilePage />,
   },
   {
     code: 'D2',
@@ -287,7 +293,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D6" title="Hồ sơ bệnh nhân" />,
+    element: <DoctorPatientRecordPage />,
   },
 
   // Quản trị (cần đăng nhập, vai trò ADMIN). Tiêu đề hiện ở thanh trên cùng của AdminLayout.
@@ -299,7 +305,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-100" />,
+    element: <AdminDashboardPage />,
   },
   {
     code: 'A2',
@@ -309,7 +315,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-102" />,
+    element: <AdminAppointmentsPage />,
   },
   {
     code: 'A3',
@@ -349,7 +355,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-110" />,
+    element: <AdminPaymentsPage />,
   },
   {
     code: 'A7',
@@ -359,7 +365,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPlaceholderPage ticket="SE-112" />,
+    element: <AdminAuditLogsPage />,
   },
 ];
 
