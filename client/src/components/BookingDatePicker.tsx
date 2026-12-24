@@ -15,6 +15,7 @@ export function BookingDatePicker({
   maxDate,
   disabled,
   placeholder = 'Chọn ngày',
+  ariaLabel,
   onChange,
 }: {
   name?: string;
@@ -24,6 +25,7 @@ export function BookingDatePicker({
   maxDate?: string;
   disabled?: boolean;
   placeholder?: string;
+  ariaLabel?: string;
   onChange: (nextDate: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -79,7 +81,7 @@ export function BookingDatePicker({
         type="button"
         className="booking-ctrl__trigger"
         aria-expanded={open}
-        aria-label={enableYearMonthSelect ? 'Chọn ngày sinh' : 'Chọn ngày khám'}
+        aria-label={ariaLabel ?? (enableYearMonthSelect ? 'Chọn ngày sinh' : 'Chọn ngày khám')}
         disabled={disabled}
         onClick={() => {
           if (open) setCalView('days');
