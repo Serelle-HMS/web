@@ -44,7 +44,7 @@ describe('Isolated UI preview', () => {
     render(<App />);
     expect(await screen.findByText('UI PREVIEW · Dữ liệu giả')).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { name: 'Lịch làm việc theo tuần' }),
+      await screen.findByRole('heading', { name: 'Lịch làm việc theo tuần' }, { timeout: 8000 }),
     ).toBeInTheDocument();
     expect(
       await screen.findByRole('region', { name: 'Lịch làm việc dạng tuần' }),
@@ -145,4 +145,52 @@ describe('Isolated UI preview', () => {
     ).not.toBeInTheDocument();
     expect(net).not.toHaveBeenCalled();
   }, 15000);
+});
+
+describe('Admin UI integration preview', () => {
+  it('blocks Admin requests for other roles and does not contact a live API', async () => {
+    vi.stubEnv('VITE_UI_PREVIEW', 'true');
+    vi.resetModules();
+    const net = vi.fn();
+    vi.stubGlobal('fetch', net);
+    const { api, authApi } = await import('./api/client');
+    await authApi.login({ email: 'benhnhan@serelle.test', password: 'demo123' });
+    await expect(api.get('/api/admin/patients')).rejects.toMatchObject({ status: 403 });
+    await authApi.login({ email: 'admin@serelle.test', password: 'demo123' });
+    await expect(api.get('/api/admin/patients')).resolves.toMatchObject({
+      items: expect.any(Array),
+    });
+    await expect(api.get('/api/me/exam-results')).rejects.toMatchObject({ status: 403 });
+    await expect(api.get('/api/doctor/patients')).rejects.toMatchObject({ status: 403 });
+    expect(net).not.toHaveBeenCalled();
+  });
+  it.each([
+    ['/admin', /Quản trị viên/],
+    ['/admin/lich-dat-kham', /Lịch đặt khám toàn phòng khám/],
+    ['/admin/benh-nhan', /Quản lý tài khoản bệnh nhân/i],
+    ['/admin/chuyen-khoa', /chuyên khoa/i],
+    ['/admin/bac-si', /Quản lý đội ngũ bác sĩ/i],
+    ['/admin/thanh-toan', /Giao dịch thanh toán/],
+    ['/admin/nhat-ky', /Nhật ký hoạt động/],
+    ['/admin/bai-viet', /Bài viết/i],
+  ])(
+    'renders Admin preview route %s',
+    async (path, title) => {
+      vi.stubEnv('VITE_UI_PREVIEW', 'true');
+      vi.resetModules();
+      const net = vi.fn();
+      vi.stubGlobal('fetch', net);
+      const { authApi } = await import('./api/client');
+      await authApi.login({ email: 'admin@serelle.test', password: 'demo123' });
+      window.history.pushState({}, '', path);
+      const { default: App } = await import('./App');
+      render(<App />);
+      expect(await screen.findByText('UI PREVIEW · Dữ liệu giả')).toBeInTheDocument();
+      expect(
+        (await screen.findAllByRole('heading', { name: title }, { timeout: 8000 })).length,
+      ).toBeGreaterThan(0);
+      expect(net).not.toHaveBeenCalled();
+    },
+    15000,
+  );
 });

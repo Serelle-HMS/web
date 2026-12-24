@@ -69,7 +69,6 @@ export interface AppRouteConfig {
 }
 
 // Bảng cấu hình route dùng chung cho App.tsx, đặt cùng route guards (RequireAuth/RequireGuest).
-// eslint-disable-next-line react-refresh/only-export-components
 const PreviewPages = lazy(() => import('./pages/PreviewPages'));
 function preview(screen: string, standard: ReactNode): ReactNode {
   if (!UI_PREVIEW) return standard;
@@ -197,7 +196,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Góc sức khỏe',
     isPublic: true,
     layout: 'public-full',
-    element: <HealthArticlesPage />,
+    element: preview('HealthArticlesPage', <HealthArticlesPage />),
   },
   {
     code: 'P18',
@@ -206,7 +205,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Chi tiết bài viết',
     isPublic: true,
     layout: 'public-full',
-    element: <HealthArticlesPage />,
+    element: preview('HealthArticlesPage', <HealthArticlesPage />),
   },
 
   // Bệnh nhân (cần đăng nhập, vai trò PATIENT) — khung 1200 px căn giữa
@@ -433,7 +432,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminDashboardPage />,
+    element: preview('AdminOverviewPage', <AdminDashboardPage />),
   },
   {
     code: 'A2',
@@ -443,7 +442,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminAppointmentsPage />,
+    element: preview('AdminAppointmentsPage', <AdminAppointmentsPage />),
   },
   {
     code: 'A3',
@@ -453,7 +452,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPatientsPage />,
+    element: preview('AdminPatientsPage', <AdminPatientsPage />),
   },
   {
     code: 'A4',
@@ -463,7 +462,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminSpecialtiesPage />,
+    element: preview('AdminSpecialtiesPage', <AdminSpecialtiesPage />),
   },
   {
     code: 'A5',
@@ -473,7 +472,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminDoctorsPage />,
+    element: preview('AdminDoctorsPage', <AdminDoctorsPage />),
   },
   {
     code: 'A6',
@@ -483,7 +482,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminPaymentsPage />,
+    element: preview('AdminPaymentsPage', <AdminPaymentsPage />),
   },
   {
     code: 'A7',
@@ -493,8 +492,23 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminAuditLogsPage />,
+    element: preview('AdminAuditLogsPage', <AdminAuditLogsPage />),
   },
+
+  ...(UI_PREVIEW
+    ? [
+        {
+          code: 'MR11',
+          ticket: '',
+          path: '/admin/bai-viet',
+          title: 'Quản lý bài viết',
+          isPublic: false,
+          roles: ['ADMIN'] as Role[],
+          layout: 'admin' as const,
+          element: preview('AdminArticlesPage', null),
+        },
+      ]
+    : []),
 ];
 
 export function RouteGuard({

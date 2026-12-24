@@ -1,3 +1,16 @@
+import { AdminOverviewPage } from './PreviewAdminOverviewPage';
+import {
+  AdminAppointmentsPage,
+  AdminPaymentsPage,
+  AdminAuditLogsPage,
+} from './PreviewAdminOperationsPages';
+import {
+  AdminPatientsPage,
+  AdminSpecialtiesPage,
+  AdminDoctorsPage,
+  AdminArticlesPage,
+} from './PreviewAdminManagementPages';
+import { HealthArticlesPage } from './PreviewHealthArticlesPage';
 import { DoctorDayPage, DoctorProfilePage, DoctorWeekPage } from './PreviewDoctorPages';
 import {
   DoctorAmendmentsPage,
@@ -18,6 +31,15 @@ import { BookingFormPage } from './PreviewBookingFormPage';
 import { BookingPreparationPage } from './PreviewBookingPreparationPage';
 
 const screens = {
+  AdminOverviewPage,
+  AdminAppointmentsPage,
+  AdminPaymentsPage,
+  AdminAuditLogsPage,
+  AdminPatientsPage,
+  AdminSpecialtiesPage,
+  AdminDoctorsPage,
+  AdminArticlesPage,
+  HealthArticlesPage,
   DoctorDayPage,
   DoctorProfilePage,
   DoctorSchedulePage: DoctorWeekPage,

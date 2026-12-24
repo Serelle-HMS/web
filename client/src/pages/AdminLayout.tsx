@@ -1,9 +1,22 @@
+import { Suspense, lazy } from 'react';
+import { UI_PREVIEW } from '../api/uiPreview';
+const PreviewAdminLayout = lazy(() => import('./PreviewAdminLayout'));
 import { matchPath, Outlet, useLocation } from 'react-router-dom';
 import { AdminSidebar } from '../components/admin/AdminSidebar';
 import { APP_ROUTES } from '../routes';
 
 /** Khung chung A1–A7: thanh bên, thanh trên cùng chỉ có tiêu đề trang và vùng nội dung. */
 export function AdminLayout() {
+  return UI_PREVIEW ? (
+    <Suspense fallback={<p>Đang tải bản xem thử…</p>}>
+      <PreviewAdminLayout />
+    </Suspense>
+  ) : (
+    <StandardAdminLayout />
+  );
+}
+
+function StandardAdminLayout() {
   const { pathname } = useLocation();
   const title = APP_ROUTES.find(
     (route) => route.layout === 'admin' && matchPath(route.path, pathname),

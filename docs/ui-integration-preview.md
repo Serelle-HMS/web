@@ -19,3 +19,23 @@ Dùng **chỉ** dữ liệu minh họa: tài khoản `bacsi@serelle.test` hoặc
 Preview giữ lại cách đồng bộ state của prototype local để review hình ảnh/tương tác. Các màn preview phải được refactor, test tích hợp và đối chiếu nghiệp vụ trước khi bật trong production.
 
 - Phiên đăng nhập demo được ghi bằng token vai trò giả trong sessionStorage của tab, giữ khi F5; đăng xuất vẫn có hiệu lực. Từ chối yêu cầu hiệu chỉnh trống sẽ hiện lỗi ngay dưới form.
+
+## Bổ sung Admin (PR nối tiếp #86)
+
+Cùng chạy bằng VITE_UI_PREVIEW=true (chỉ Vite DEV). Tài khoản demo:
+
+- admin@serelle.test / demo123
+- bacsi@serelle.test / demo123
+- benhnhan@serelle.test / demo123
+
+A1–A7: tổng quan; lịch đặt khám chỉ xem; quản lý tài khoản bệnh nhân;
+chuyên khoa và giá; bác sĩ/nhận khám; thanh toán chỉ xem; nhật ký metadata.
+Gói khám, quản trị bài viết và audit phiên bản/hiệu chỉnh là UI đề xuất ngoài
+phạm vi Wiki gốc. Các thao tác dùng dữ liệu giả trong mock riêng; không gọi
+server. Tài khoản bác sĩ demo mới tạo tồn tại trong phiên chạy mock; tải lại
+có thể reset dữ liệu. Đăng nhập chỉ dùng tài khoản giả. Không nhập thông tin
+bệnh nhân thật hoặc mật khẩu thật. Backend/API thật và quyền production không
+đổi; người phụ trách tích hợp API cần đối chiếu Wiki và hợp đồng hiện hành.
+
+PR Admin review dựa trên nhánh #86 để tránh trùng diff; không merge độc lập
+vào main trước khi team thống nhất hướng tích hợp cả hai PR.

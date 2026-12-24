@@ -200,6 +200,7 @@ export function BookingFormPage() {
         date,
         timeSlot,
         hasInsurance: insurance === 'yes',
+        ...(isPackageMode && selectedPackage ? { packageSlug: selectedPackage.slug } : {}),
       }),
     onSuccess: (appointment) => {
       void queryClient.invalidateQueries({ queryKey: ['appointments', 'list'] });

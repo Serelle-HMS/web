@@ -58,7 +58,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     try {
       return (await resolveUiPreviewResponse<T>(method, path, body)) as T;
     } catch (err) {
-      if (isMockApiError(err)) throw new ApiError(err.status, err.code, err.message, err.fields);
+      if (isMockApiError(err)) {
+        if (err.code === 'ACCOUNT_LOCKED' && path !== '/api/auth/login') accountLockedListener?.();
+        throw new ApiError(err.status, err.code, err.message, err.fields);
+      }
       throw err;
     }
   }
