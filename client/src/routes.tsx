@@ -8,6 +8,7 @@ import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
 import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
 import { DoctorProfilePage } from './pages/DoctorProfilePage';
 import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
+import { DoctorLabResultsPage } from './pages/DoctorLabResultsPage';
 import { DoctorPatientRecordPage } from './pages/DoctorPatientRecordPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { lazy, type ReactNode } from 'react';
@@ -365,7 +366,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5c" title="Kết quả cận lâm sàng" />,
+    element: <DoctorLabResultsPage />,
   },
   {
     code: 'D6a',
