@@ -81,7 +81,7 @@
   text-wrap: pretty;
 }
 .specialty-detail__main h3 {
-  font-weight: 650;
+  font-weight: 600;
 }
 .specialty-detail__main details {
   border-bottom: 1px solid var(--color-line);
@@ -182,14 +182,14 @@
   font-size: clamp(26px, 3vw, 38px);
   line-height: 1.2;
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
   margin-bottom: clamp(24px, 3vw, 42px);
 }
 .specialty-detail__main > h2 {
   margin-bottom: 20px;
   font-size: clamp(22px, 2.2vw, 29px);
-  font-weight: 650;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.2;
   text-wrap: balance;
 }
@@ -218,7 +218,7 @@
 
 .specialty-detail__info h3 {
   font-size: 17px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.35;
 }
 

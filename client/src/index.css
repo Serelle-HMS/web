@@ -503,10 +503,10 @@ html:has(.booking-review-bar) {
   stroke-width: 1.55;
 }
 .patient-editor legend {
-  font-weight: 550;
+  font-weight: 600;
   margin-bottom: 14px;
 }
-.site-.site-shell main :is(.patient-editor, .auth-form) :is(input:not([type='radio']), select) {
+.site-shell main :is(.patient-editor, .auth-form) :is(input:not([type='radio']), select) {
   min-height: 48px;
   border-radius: 14px;
   font-size: 16px;

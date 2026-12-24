@@ -286,7 +286,7 @@
 .service-card__price strong {
   color: var(--color-ink);
   font-size: 1.125rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .service-card__price span {
