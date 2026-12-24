@@ -107,7 +107,7 @@ export function PatientOverview() {
                 </p>
               </div>
               <Link className="portal-card__action" to={ticketPath(next.id)}>
-                Xem phiếu hẹn →
+                Xem phiếu khám
               </Link>
             </>
           ) : (
@@ -135,7 +135,7 @@ export function PatientOverview() {
                 )}
               </div>
               <Link className="portal-card__action" to={detail(latest.appointmentId)}>
-                Đọc kết quả →
+                Xem kết quả khám
               </Link>
             </>
           ) : (
@@ -158,6 +158,10 @@ export function PatientOverview() {
           )}
           <Link to="/ho-so">
             <span>Thông tin cá nhân và dị ứng</span>
+            <ArrowUpRight aria-hidden="true" />
+          </Link>
+          <Link to="/thong-bao">
+            <span>Thông báo</span>
             <ArrowUpRight aria-hidden="true" />
           </Link>
         </div>

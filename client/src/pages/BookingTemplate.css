@@ -996,3 +996,18 @@
   font-size: 13.5px;
   font-weight: 600;
 }
+
+.booking-consent-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-ink);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booking-consent-link:hover {
+  color: var(--color-brand);
+}

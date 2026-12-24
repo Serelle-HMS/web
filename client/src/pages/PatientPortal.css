@@ -137,12 +137,19 @@
 }
 
 .portal-text-action {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 8px;
   color: var(--color-brand-ink);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.portal-text-action:hover {
+  color: var(--color-brand);
 }
 
 .portal-records {

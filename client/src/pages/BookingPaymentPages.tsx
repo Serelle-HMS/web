@@ -1,7 +1,6 @@
 import { PatientModal as Modal } from '../components/PatientModal';
-import { PatientAllergyAlert } from '../components/PatientAllergyAlert';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ClipboardList, Copy, FileText } from 'lucide-react';
+import { Check, ClipboardList, Copy, FileText, Mail, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
@@ -13,10 +12,12 @@ import type {
   PaymentInfo,
   PaymentMethod,
 } from '../api/types';
-import { BookingSummary } from '../components';
+import { BookingSummary, useToast } from '../components';
+import { PrintableInvoiceSheet, PrintableTicketSheet } from '../components/ClinicalPrintDocuments';
+import { useAuth } from '../contexts/AuthContext';
 import { PAYMENT_METHOD_LABELS as paymentLabels } from '../lib/labels';
 import { canPay, endpoint, paymentPath, statusLabels, ticketPath } from '../lib/bookingJourney';
-import { formatIssuedDate, formatDateVN, formatTimeSlot, formatVND } from '../lib/time';
+import { formatDateVN, formatTimeSlot, formatVND } from '../lib/time';
 import { BookingBack, BookingFrame, BookingMessage } from './BookingFrame';
 
 function useAppointment() {
@@ -328,7 +329,8 @@ export function BookingInvoice({ id, onClose }: { id: number; onClose: () => voi
   return (
     <Modal
       open
-      title="Hóa đơn khám bệnh"
+      title="Xem trước hóa đơn khám chữa bệnh"
+      maxWidthClass="max-w-[780px]"
       onClose={onClose}
       actions={
         <>
@@ -339,48 +341,26 @@ export function BookingInvoice({ id, onClose }: { id: number; onClose: () => voi
           >
             Đóng
           </button>
-          {item &&
-            (USE_MOCKS ? (
-              <button type="button" className="booking-button" onClick={() => window.print()}>
-                In hoặc lưu PDF
-              </button>
-            ) : (
-              <a className="booking-button" href={endpoint(id) + '/invoice.pdf'} download>
-                Tải PDF
-              </a>
-            ))}
+          {item && (
+            <button type="button" className="booking-button" onClick={() => window.print()}>
+              <Printer size={16} aria-hidden="true" />
+              In / Lưu PDF
+            </button>
+          )}
+          {item && !USE_MOCKS && (
+            <a
+              className="booking-button booking-button--secondary"
+              href={endpoint(id) + '/invoice.pdf'}
+              download
+            >
+              Tải PDF gốc
+            </a>
+          )}
         </>
       }
     >
       {item ? (
-        <div className="booking-stack booking-invoice">
-          <p>
-            <strong>{item.invoiceNumber}</strong> · {formatIssuedDate(item.issuedDate)}
-          </p>
-          <dl className="booking-details">
-            <div>
-              <dt>Đơn vị</dt>
-              <dd>{item.seller.name}</dd>
-              <dd>{item.seller.address}</dd>
-            </div>
-            <div>
-              <dt>Người khám</dt>
-              <dd>
-                {item.buyer.fullName} · {item.buyer.patientCode}
-              </dd>
-            </div>
-          </dl>
-          <p>Thanh toán bằng {paymentLabels[item.paymentMethod].toLocaleLowerCase('vi')}</p>
-          {item.items.map(({ description, amount }, index) => (
-            <div className="flex justify-between gap-3" key={index}>
-              <span>{description}</span>
-              <span>{formatVND(amount)}</span>
-            </div>
-          ))}
-          <p className="border-t border-line pt-2 font-semibold">
-            Tổng cộng {formatVND(item.total)}
-          </p>
-        </div>
+        <PrintableInvoiceSheet invoice={item} isPrintTarget />
       ) : (
         <BookingMessage
           loading={invoice.isPending}
@@ -392,9 +372,10 @@ export function BookingInvoice({ id, onClose }: { id: number; onClose: () => voi
   );
 }
 
-function readPrepCompletedCount(appointmentId: number): number {
+function readPrepCompletedCount(appointmentId: number, userId?: number): number {
+  if (!USE_MOCKS || !userId) return 0;
   try {
-    const raw = localStorage.getItem(`serelle-prep-${appointmentId}`);
+    const raw = localStorage.getItem(`serelle-prep-${userId}-${appointmentId}`);
     if (!raw) return 0;
     const parsed = JSON.parse(raw) as { completedSteps?: unknown };
     return Array.isArray(parsed.completedSteps) ? parsed.completedSteps.length : 0;
@@ -407,7 +388,29 @@ export function BookingTicketPage() {
   const ticket = useAppointment();
   const item = ticket.data;
   const navigate = useNavigate();
+  const { showToast } = useToast();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
+  const sendReminder = useMutation({
+    mutationFn: (appointmentId: number) =>
+      api.post(`/api/appointments/${appointmentId}/send-reminder`),
+    onSuccess: () => {
+      showToast({
+        tone: 'success',
+        title: 'Đã gửi thử email nhắc lịch',
+        description: USE_MOCKS
+          ? 'Mô phỏng gửi email nhắc lịch.'
+          : 'Email nhắc lịch khám đã được gửi đến hộp thư đăng ký của bạn.',
+      });
+    },
+    onError: (err) => {
+      showToast({
+        tone: 'error',
+        title: 'Chưa gửi được email nhắc',
+        description: err instanceof ApiError ? err.message : 'Vui lòng thử lại sau.',
+      });
+    },
+  });
   const isDetailView = searchParams.get('view') === 'detail';
   const location =
     item &&
@@ -416,7 +419,7 @@ export function BookingTicketPage() {
       .join(', ');
   const isPaid = item?.status === 'PAID';
   const ticketCode = item ? `SL-${String(item.id).padStart(5, '0')}` : '';
-  const prepCompleted = item ? readPrepCompletedCount(item.id) : 0;
+  const prepCompleted = item ? readPrepCompletedCount(item.id, user?.id) : 0;
   const isPrepComplete = prepCompleted >= 6;
 
   return (
@@ -447,112 +450,98 @@ export function BookingTicketPage() {
             </h1>
             <p>
               {isDetailView
-                ? 'Thông tin phiếu hẹn khám và trạng thái chuẩn bị trước buổi khám.'
+                ? 'Thông tin phiếu hẹn khám và phần chuẩn bị trước buổi khám.'
                 : isPaid
-                  ? 'Lịch khám của bạn đã được xác nhận.'
+                  ? 'Lịch khám của bạn đã được xác nhận. Xem các bước chuẩn bị trước buổi khám bên dưới.'
                   : 'Kiểm tra thông tin lịch hẹn và hoàn tất thanh toán để giữ chỗ.'}
             </p>
           </div>
 
-          <section className="booking-ticket-card" aria-labelledby="ticket-detail-title">
-            <div className="booking-ticket-card__head">
-              <h2 id="ticket-detail-title">Phiếu hẹn khám</h2>
-              <div className="booking-ticket-card__meta">
-                <span className="booking-ticket-code">{ticketCode}</span>
-                <span className="booking-pill" data-state={item.status}>
-                  {isPaid && <Check aria-hidden="true" size={14} />}
-                  {statusLabels[item.status]}
-                </span>
+          {isPaid && (
+            <section className="ticket-prep-callout no-print" aria-label="Chuẩn bị trước buổi khám">
+              <div>
+                <div className="ticket-prep-callout__eyebrow">
+                  <span>
+                    {isPrepComplete ? 'Đã hoàn tất khai báo' : 'Bước tiếp theo khuyên làm'}
+                  </span>
+                  <span className="ticket-prep-callout__progress">
+                    {USE_MOCKS ? `${Math.min(prepCompleted, 6)}/6 mục` : 'Hướng dẫn 6 bước'}
+                  </span>
+                </div>
+                <h2>
+                  {isPrepComplete
+                    ? 'Hồ sơ chuẩn bị trước khám đã sẵn sàng'
+                    : 'Chuẩn bị thông tin trước khi đến khám'}
+                </h2>
+                <p>
+                  {isPrepComplete
+                    ? 'Bạn có thể mở lại để chỉnh sửa triệu chứng, thuốc đang dùng hoặc tài liệu đính kèm bất cứ lúc nào.'
+                    : 'Chuẩn bị trước triệu chứng, tiền sử bệnh và thuốc đang dùng; chức năng lưu/gửi bản nháp chỉ có trong chế độ minh họa.'}
+                </p>
+              </div>
+              <Link
+                className="booking-button no-underline-link shrink-0"
+                to={`/phieu-kham/${item.id}/chuan-bi`}
+              >
+                {isPrepComplete ? 'Cập nhật khai báo' : 'Bắt đầu chuẩn bị'}
+              </Link>
+            </section>
+          )}
+
+          {isPaid && (
+            <div className="ticket-utility-bar no-print">
+              <span className="ticket-utility-bar__label">Phiếu khám điện tử · {ticketCode}</span>
+              <div className="ticket-utility-bar__actions">
+                <button type="button" className="ticket-utility-btn" onClick={() => window.print()}>
+                  <Printer size={15} aria-hidden="true" />
+                  In / Lưu PDF
+                </button>
+                <button
+                  type="button"
+                  className="ticket-utility-btn"
+                  disabled={sendReminder.isPending}
+                  onClick={() => sendReminder.mutate(item.id)}
+                >
+                  <Mail size={15} aria-hidden="true" />
+                  {sendReminder.isPending ? 'Đang gửi…' : 'Gửi email nhắc'}
+                </button>
               </div>
             </div>
+          )}
 
-            <dl className="booking-ticket-kv">
-              <div>
-                <dt>Bệnh nhân</dt>
-                <dd>
-                  {item.patient.fullName} ({item.patient.patientCode})
-                </dd>
-              </div>
-              <div>
-                <dt>Dịch vụ</dt>
-                <dd>Khám {item.specialty.name}</dd>
-              </div>
-              <div>
-                <dt>Bác sĩ</dt>
-                <dd>
-                  {item.doctor.title} {item.doctor.fullName}
-                </dd>
-              </div>
-              <div>
-                <dt>Ngày khám</dt>
-                <dd>
-                  {formatDateVN(item.date)} · {formatTimeSlot(item.timeSlot)}
-                </dd>
-              </div>
-              {item.ticketNumber != null && (
-                <div>
-                  <dt>Số thứ tự</dt>
-                  <dd>Số {String(item.ticketNumber).padStart(2, '0')}</dd>
-                </div>
-              )}
-              <div>
-                <dt>Địa điểm</dt>
-                <dd>{location || 'Phòng khám Đa khoa SERELLE'}</dd>
-              </div>
-              <div>
-                <dt>Chi phí</dt>
-                <dd>
-                  {formatVND(item.price)}
-                  {item.payment ? ` · ${paymentLabels[item.payment.method]}` : ''}
-                </dd>
-              </div>
-            </dl>
+          <PrintableTicketSheet
+            item={item}
+            ticketCode={ticketCode}
+            location={location ?? ''}
+            isPaid={isPaid}
+            isPrintTarget
+          />
 
-            {item.patient.allergyStatus === 'HAS' && (
-              <div className="mt-4">
-                <PatientAllergyAlert status="HAS" note={item.patient.allergyNote} />
-              </div>
-            )}
-
-            {isDetailView && isPaid ? (
-              <div className="booking-ticket-card__actions">
-                <Link className="booking-button booking-button--secondary" to="/lich-hen">
+          <div className="no-print flex w-full items-center justify-between gap-3">
+            {isPaid ? (
+              <button
+                type="button"
+                className="booking-button booking-button--secondary"
+                onClick={() => navigate('/lich-hen')}
+              >
+                Về lịch hẹn của tôi
+              </button>
+            ) : (
+              <>
+                <Link
+                  className="booking-button booking-button--secondary no-underline-link"
+                  to="/lich-hen"
+                >
                   Lịch hẹn của tôi
                 </Link>
-                <Link className="booking-button" to={`/phieu-kham/${item.id}/chuan-bi`}>
-                  {isPrepComplete ? 'Cập nhật khai báo →' : 'Chuẩn bị trước khám →'}
-                </Link>
-              </div>
-            ) : (
-              <div className="booking-ticket-card__actions">
-                {isPaid ? (
-                  <>
-                    <button
-                      type="button"
-                      className="booking-button booking-button--secondary"
-                      onClick={() => navigate('/lich-hen')}
-                    >
-                      Để sau
-                    </button>
-                    <Link className="booking-button" to={`/phieu-kham/${item.id}/chuan-bi`}>
-                      Chuẩn bị trước khám →
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link className="booking-button booking-button--secondary" to="/lich-hen">
-                      Lịch hẹn của tôi
-                    </Link>
-                    {canPay(item) && (
-                      <Link className="booking-button" to={paymentPath(item.id)}>
-                        Thanh toán ngay →
-                      </Link>
-                    )}
-                  </>
+                {canPay(item) && (
+                  <Link className="booking-button no-underline-link" to={paymentPath(item.id)}>
+                    Thanh toán ngay
+                  </Link>
                 )}
-              </div>
+              </>
             )}
-          </section>
+          </div>
         </div>
       )}
     </section>

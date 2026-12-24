@@ -32,11 +32,11 @@
 }
 .booking-panel h2 {
   font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 .booking-panel h3 {
-  font-weight: 650;
+  font-weight: 600;
 }
 .booking-panel p + p {
   margin-top: 4px;
@@ -170,12 +170,23 @@
   align-items: start;
 }
 .booking-copy {
-  min-width: 36px;
-  min-height: 36px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 8px;
+  color: var(--color-brand-ink);
+  text-decoration: none;
   cursor: pointer;
   font-size: 13px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.booking-copy:hover {
+  background: var(--color-brand-wash);
+  color: var(--color-brand);
 }
 .booking-ticket-number {
   font-size: clamp(34px, 5vw, 60px);
@@ -255,21 +266,6 @@
   border-radius: 10px;
   background: var(--color-surface);
   padding: 0 12px;
-}
-@media print {
-  body:has(.booking-invoice) * {
-    visibility: hidden;
-  }
-  body:has(.booking-invoice) .booking-invoice,
-  body:has(.booking-invoice) .booking-invoice * {
-    visibility: visible;
-  }
-  body:has(.booking-invoice) .booking-invoice {
-    position: absolute;
-    inset: 0;
-    background: white;
-    padding: 24px;
-  }
 }
 .booking-ticket {
   display: grid;
@@ -378,8 +374,11 @@
 .booking-ticket-support {
   font-size: 14px;
   font-weight: 600;
-  text-underline-offset: 3px;
-  text-decoration: underline;
+  color: var(--color-brand-ink);
+  text-decoration: none;
+}
+.booking-ticket-support:hover {
+  color: var(--color-brand);
 }
 .booking-ticket-demo {
   margin-top: 18px;
@@ -552,8 +551,8 @@
 }
 .booking-specialty__name {
   font-size: 22px;
-  font-weight: 550;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   margin-bottom: 8px;
 }
 .booking-specialty[data-selected='true'] img {
@@ -575,7 +574,7 @@
 .booking-specialty__price {
   margin-top: 8px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .booking-specialty__price small {
   color: var(--color-ink-secondary);
@@ -583,21 +582,22 @@
 }
 .booking-specialty__details {
   min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  color: var(--color-ink-secondary);
-  font-size: 13px;
+  text-decoration: none;
+  color: var(--color-brand-ink);
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
 }
 .booking-specialty__details:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
+  color: var(--color-brand);
 }
 .booking-provider-filter button,
 .booking-context a {
   min-height: 36px;
   font-size: 14px;
-  text-decoration: underline;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+  text-decoration: none;
   text-underline-offset: 4px;
   cursor: pointer;
 }
@@ -665,7 +665,7 @@
 }
 .booking-quick-dates button span {
   font-size: 11px;
-  font-weight: 450;
+  font-weight: 500;
 }
 .booking-calendar-toggle {
   display: inline-flex;
@@ -1076,7 +1076,7 @@
 .booking-flow .booking-confirm-section h2,
 .visit-review h2 {
   font-size: clamp(20px, 2.1vw, 28px);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
 }
 .patient-editor dl {
   border-radius: 10px;
@@ -1132,7 +1132,7 @@
 .booking-availability--split .booking-date-heading h2,
 .booking-availability--split .booking-provider-heading h2 {
   font-size: clamp(19px, 2vw, 24px);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }
 .booking-availability--split .booking-quick-dates {
   max-width: none;
@@ -1615,7 +1615,7 @@
 }
 
 .booking-ticket-centered {
-  max-width: 680px;
+  max-width: 780px;
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -2054,5 +2054,21 @@
   .profile-allergy-cards,
   .profile-allergy-severity {
     grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body:has(.booking-invoice) * {
+    visibility: hidden;
+  }
+  body:has(.booking-invoice) .booking-invoice,
+  body:has(.booking-invoice) .booking-invoice * {
+    visibility: visible;
+  }
+  body:has(.booking-invoice) .booking-invoice {
+    position: absolute;
+    inset: 0;
+    background: white;
+    padding: 24px;
   }
 }

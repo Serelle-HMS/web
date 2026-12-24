@@ -256,6 +256,7 @@ describe('P12 · Trang đang dùng ở /thong-bao', () => {
       authUser: patient,
       api: {
         'GET /api/me/notifications': { body: response() },
+        'GET /api/me/medication-reminders': { body: { latestPrescription: null, items: [] } },
         'POST /api/me/notifications/read-all': { status: 204 },
         ...api,
       },
@@ -266,7 +267,9 @@ describe('P12 · Trang đang dùng ở /thong-bao', () => {
     const { queryClient, fetchMock } = renderRoutedPage();
     queryClient.setQueryData(['notifications', 'unread-count'], { count: 2 });
 
-    expect(await screen.findByRole('heading', { name: 'Nhắc uống thuốc' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Nhắc uống thuốc' }),
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(queryClient.getQueryData(['notifications', 'unread-count'])).toEqual({ count: 0 }),
     );
@@ -283,6 +286,36 @@ describe('P12 · Trang đang dùng ở /thong-bao', () => {
     expect(await screen.findByRole('button', { name: /Thử lại/ })).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([url]) => url === '/api/me/notifications/read-all')).toBe(
       false,
+    );
+  });
+  it('tạo lịch nhắc theo toàn bộ đơn thuốc gần nhất bằng prescriptionItemIds', async () => {
+    const create = vi.fn(({ body }: { body: unknown }) => ({
+      body: { ...(body as object), id: 100 },
+    }));
+    const { user } = renderRoutedPage({
+      'GET /api/me/medication-reminders': {
+        body: {
+          latestPrescription: {
+            appointmentId: 7,
+            date: '2026-11-23',
+            items: [
+              { id: 11, name: 'Thuốc A', dosage: 'Theo đơn', instructions: 'Theo bác sĩ' },
+              { id: 12, name: 'Thuốc B', dosage: 'Theo đơn', instructions: 'Theo bác sĩ' },
+            ],
+          },
+          items: [],
+        },
+      },
+      'POST /api/me/medication-reminders': create,
+    });
+    await user.click(await screen.findByRole('button', { name: /Thêm giờ/ }));
+    await user.click(screen.getByRole('button', { name: 'Lưu giờ nhắc' }));
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: { appointmentId: 7, time: '12:00', prescriptionItemIds: [11, 12] },
+        }),
+      ),
     );
   });
 });

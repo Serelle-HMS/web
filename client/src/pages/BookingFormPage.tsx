@@ -1,7 +1,8 @@
 import { USE_MOCKS } from '../api/mocks';
 import { PatientAllergyAlert } from '../components/PatientAllergyAlert';
+import { PatientModal } from '../components/PatientModal';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/client';
 import type { Appointment, Profile, SlotInfo, Specialty } from '../api/types';
@@ -65,6 +66,8 @@ export function BookingFormPage() {
   const [payMethod, setPayMethod] = useState<'ONLINE' | 'CLINIC'>('ONLINE');
   const [submitError, setSubmitError] = useState('');
   const [consent, setConsent] = useState(state?.consent === true);
+  const [policyOpen, setPolicyOpen] = useState(false);
+  const consentId = useId();
   const [params, setParams] = useSearchParams();
   const [error, setError] = useState('');
   const packageIdParam = params.get('packageId') ?? '';
@@ -800,8 +803,10 @@ export function BookingFormPage() {
               {isPatient ? (
                 <>
                   <div>
-                    <label className="booking-template-consent">
+                    <div className="booking-template-consent">
                       <input
+                        id={consentId}
+                        aria-label="Tôi đồng ý với chính sách bảo mật thông tin"
                         name="consent"
                         type="checkbox"
                         required
@@ -809,9 +814,19 @@ export function BookingFormPage() {
                         onChange={(event) => setConsent(event.target.checked)}
                       />
                       <span>
-                        Tôi đồng ý với chính sách bảo mật thông tin. <ReqStar />
+                        <label htmlFor={consentId} className="cursor-pointer">
+                          Tôi đồng ý với
+                        </label>{' '}
+                        <button
+                          type="button"
+                          className="booking-consent-link"
+                          onClick={() => setPolicyOpen(true)}
+                        >
+                          chính sách bảo mật thông tin
+                        </button>
+                        . <ReqStar />
                       </span>
-                    </label>
+                    </div>
                     {error && (
                       <p role="alert" className="booking-template-error">
                         {error}
@@ -934,6 +949,64 @@ export function BookingFormPage() {
           </section>
         </aside>
       </div>
+      <PatientModal
+        open={policyOpen}
+        onClose={() => setPolicyOpen(false)}
+        title="Chính sách bảo mật thông tin"
+        maxWidthClass="max-w-[640px]"
+        actions={
+          <>
+            <button
+              type="button"
+              className="booking-button booking-button--secondary"
+              onClick={() => setPolicyOpen(false)}
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              className="booking-button"
+              onClick={() => {
+                setConsent(true);
+                setPolicyOpen(false);
+              }}
+            >
+              Đồng ý và áp dụng
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-4 text-body-14 leading-relaxed text-ink-secondary">
+          <p>
+            Đây là thông tin về sử dụng dữ liệu trong bản đồ án SERELLE, không thay thế chính sách
+            bảo mật chính thức của cơ sở khám chữa bệnh.
+          </p>
+          <div className="space-y-1.5 rounded-lg border border-line bg-paper p-3.5">
+            <h3 className="text-body-14-semibold text-ink">1. Phạm vi và mục đích sử dụng</h3>
+            <p>
+              Thông tin hành chính, lý do khám và tiền sử dị ứng chỉ được dùng để tiếp nhận lịch
+              hẹn, cấp phiếu khám điện tử và hỗ trợ bác sĩ sàng lọc an toàn trước khi thăm khám, kê
+              đơn.
+            </p>
+          </div>
+          <div className="space-y-1.5 rounded-lg border border-line bg-paper p-3.5">
+            <h3 className="text-body-14-semibold text-ink">2. Phân quyền truy cập hồ sơ</h3>
+            <p>
+              Chỉ bạn và bác sĩ phụ trách chuyên môn mới có quyền xem nội dung lâm sàng (chẩn đoán,
+              kết quả xét nghiệm, đơn thuốc). Bộ phận quản trị vận hành chỉ theo dõi trạng thái
+              phiếu hẹn và hóa đơn, không đọc chi tiết bệnh án.
+            </p>
+          </div>
+          <div className="space-y-1.5 rounded-lg border border-line bg-paper p-3.5">
+            <h3 className="text-body-14-semibold text-ink">3. Quyền của người bệnh</h3>
+            <p>
+              Bạn có thể xem lại, chỉnh sửa thông tin cá nhân bất cứ lúc nào tại mục Hồ sơ cá nhân
+              hoặc liên hệ <strong className="text-ink">{supportEmail}</strong> khi cần hỗ trợ về dữ
+              liệu.
+            </p>
+          </div>
+        </div>
+      </PatientModal>
     </BookingTemplate>
   );
 }
