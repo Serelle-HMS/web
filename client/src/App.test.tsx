@@ -178,6 +178,8 @@ describe('client/src/App.tsx · tài khoản bị khóa', () => {
     await user.type(screen.getByLabelText(/^Nhập lại mật khẩu/), 'serelle123');
     await user.click(screen.getByRole('button', { name: 'Đăng ký' }));
 
+    // Đợi điều hướng sau đăng ký hoàn tất; Header đóng menu khi location thay đổi.
+    await screen.findByRole('heading', { name: 'Hồ sơ bệnh nhân' });
     await user.click(await screen.findByRole('button', { name: 'Menu tài khoản' }));
     await user.click(screen.getByRole('button', { name: 'Đăng xuất' }));
 
