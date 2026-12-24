@@ -944,3 +944,107 @@ export interface AdminAppointmentsResponse extends Paginated<AdminAppointment> {
     noShowOrCancelled: number;
   };
 }
+
+// DTOs for local UI preview only; these are not server contracts.
+export interface DoctorPreVisitDeclaration {
+  appointmentId: number;
+  hasDeclaration: boolean;
+  submittedAt: string | null;
+  confirmedAt: string | null;
+  confirmedByDoctor: string | null;
+  emergencyContact: {
+    name: string;
+    relation: string;
+    phone: string;
+  } | null;
+  reason: string;
+  symptom: string;
+  onset: string;
+  severity: string;
+  diagnosedHistory: string;
+  allergySummary: string;
+  currentMedications: {
+    name: string;
+    dose: string;
+    usage: string;
+  }[];
+  attachments: {
+    name: string;
+    type: string;
+    url?: string;
+  }[];
+}
+
+// ============================================================================
+// MR04–MR09 · Quản lý phiên bản bệnh án & Yêu cầu hiệu chỉnh
+// ============================================================================
+
+export type RecordVersionStatus = 'DRAFT' | 'PUBLISHED';
+
+export interface MedicalRecordVersion {
+  id: number;
+  versionNumber: number;
+  status: RecordVersionStatus;
+  resultText: string;
+  labResults: string | null;
+  followUpDate: string | null;
+  prescription: PrescriptionMedication[];
+  images: {
+    id: number;
+    name: string;
+    url: string;
+  }[];
+  authorDoctorName: string;
+  reason: string;
+  linkedRequestCode: string | null;
+  createdAt: string;
+  publishedAt: string | null;
+}
+
+export interface MedicalRecordVersionsResponse {
+  appointmentId: number;
+  recordCode: string;
+  patientName: string;
+  patientCode: string;
+  specialtyName: string;
+  visitDate: string;
+  currentPublishedVersion: number;
+  versions: MedicalRecordVersion[];
+}
+
+export type AmendmentCategory = 'DIAGNOSIS' | 'LAB' | 'PRESCRIPTION' | 'FOLLOW_UP' | 'OTHER';
+
+export type AmendmentRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface AmendmentRequestItem {
+  id: number;
+  requestCode: string;
+  appointmentId: number;
+  recordCode: string;
+  targetVersionNumber: number;
+  patientId: number;
+  patientName: string;
+  patientCode: string;
+  doctorName: string;
+  specialtyName: string;
+  visitDate: string;
+  category: AmendmentCategory;
+  requestedContent: string;
+  reason: string;
+  status: AmendmentRequestStatus;
+  createdAt: string;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  reviewerNote: string | null;
+  publishedVersionNumber: number | null;
+}
+
+export interface DoctorAmendmentsResponse {
+  counts: {
+    all: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+  };
+  items: AmendmentRequestItem[];
+}

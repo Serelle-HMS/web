@@ -1,3 +1,5 @@
+import { UI_PREVIEW } from './api/uiPreview';
+import { Suspense } from 'react';
 import { homePathFor } from './lib/roles';
 import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage';
 import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
@@ -67,6 +69,16 @@ export interface AppRouteConfig {
 }
 
 // Bảng cấu hình route dùng chung cho App.tsx, đặt cùng route guards (RequireAuth/RequireGuest).
+// eslint-disable-next-line react-refresh/only-export-components
+const PreviewPages = lazy(() => import('./pages/PreviewPages'));
+function preview(screen: string, standard: ReactNode): ReactNode {
+  if (!UI_PREVIEW) return standard;
+  return (
+    <Suspense fallback={<p>Đang tải bản xem thử…</p>}>
+      <PreviewPages screen={screen} />
+    </Suspense>
+  );
+}
 // eslint-disable-next-line react-refresh/only-export-components
 export const APP_ROUTES: AppRouteConfig[] = [
   // Công khai (Khách và Đã đăng nhập) — tràn 1440 px
@@ -207,7 +219,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PatientProfilePage />,
+    element: preview('PatientProfilePage', <PatientProfilePage />),
   },
   {
     code: 'P5a',
@@ -216,7 +228,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Đặt lịch khám',
     isPublic: true,
     layout: 'public-full',
-    element: <BookingFormPage />,
+    element: preview('BookingFormPage', <BookingFormPage />),
   },
   {
     code: 'P4/P5b',
@@ -225,7 +237,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     title: 'Đặt lịch khám',
     isPublic: true,
     layout: 'public-full',
-    element: <BookingFormPage />,
+    element: preview('BookingFormPage', <BookingFormPage />),
   },
   {
     code: 'P6/P7',
@@ -265,7 +277,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <BookingPreparationPage />,
+    element: preview('BookingPreparationPage', <BookingPreparationPage />),
   },
   {
     code: 'PatientOverview',
@@ -275,7 +287,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PatientOverview />,
+    element: preview('PatientOverview', <PatientOverview />),
   },
   {
     code: 'P10/P11',
@@ -285,7 +297,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PatientAppointmentsPage />,
+    element: preview('PatientAppointmentsPage', <PatientAppointmentsPage />),
   },
   {
     code: 'P12/P15',
@@ -295,7 +307,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PatientNotificationsPage />,
+    element: preview('PatientNotificationsPage', <PatientNotificationsPage />),
   },
   {
     code: 'P13',
@@ -305,7 +317,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['PATIENT'],
     layout: 'patient',
-    element: <PatientResultsPage />,
+    element: preview('PatientResultsPage', <PatientResultsPage />),
   },
 
   {
@@ -316,7 +328,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <DoctorProfilePage />,
+    element: preview('DoctorProfilePage', <DoctorProfilePage />),
   },
   {
     code: 'D2',
@@ -326,7 +338,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <DoctorSchedulePage />,
+    element: preview('DoctorSchedulePage', <DoctorSchedulePage />),
   },
   {
     code: 'D3/D4',
@@ -336,7 +348,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D3/D4" title="Lịch hẹn hôm nay" />,
+    element: preview('DoctorDayPage', <PlaceholderPage code="D3/D4" title="Lịch hẹn hôm nay" />),
   },
   {
     code: 'D5',
@@ -346,7 +358,10 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5" title="Nhập kết quả khám" />,
+    element: preview(
+      'DoctorExamResultPage',
+      <PlaceholderPage code="D5" title="Nhập kết quả khám" />,
+    ),
   },
   {
     code: 'D5b',
@@ -356,7 +371,10 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5b" title="Đơn thuốc đã kê" />,
+    element: preview(
+      'DoctorPrescriptionsPage',
+      <PlaceholderPage code="D5b" title="Đơn thuốc đã kê" />,
+    ),
   },
   {
     code: 'D5c',
@@ -366,7 +384,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <DoctorLabResultsPage />,
+    element: preview('DoctorLabResultsPage', <DoctorLabResultsPage />),
   },
   {
     code: 'D6a',
@@ -376,7 +394,10 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D6a" title="Danh sách bệnh nhân" />,
+    element: preview(
+      'DoctorPatientsPage',
+      <PlaceholderPage code="D6a" title="Danh sách bệnh nhân" />,
+    ),
   },
   {
     code: 'D6',
@@ -386,10 +407,24 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <DoctorPatientRecordPage />,
+    element: preview('DoctorPatientRecordPage', <DoctorPatientRecordPage />),
   },
 
   // Quản trị (cần đăng nhập, vai trò ADMIN). Tiêu đề hiện ở thanh trên cùng của AdminLayout.
+  ...(UI_PREVIEW
+    ? [
+        {
+          code: 'MR-preview',
+          ticket: '',
+          path: '/bac-si/hieu-chinh',
+          title: 'Yêu cầu hiệu chỉnh (UI preview)',
+          isPublic: false,
+          roles: ['DOCTOR'] as Role[],
+          layout: 'doctor' as const,
+          element: preview('DoctorAmendmentsPage', null),
+        },
+      ]
+    : []),
   {
     code: 'A1',
     ticket: 'SE-100', // SE-100 (A1 – Giao diện)

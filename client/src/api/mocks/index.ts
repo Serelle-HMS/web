@@ -1,3 +1,4 @@
+import { UI_PREVIEW } from '../uiPreview';
 import { getAdminStatsMock } from './admin-stats.mock';
 import { getAdminAuditLogsMock, MOCK_AUDIT_ACTORS } from './admin-audit-logs.mock';
 import type {
@@ -41,7 +42,7 @@ import {
 export { isMockApiError, MOCK_SPRINT1_FLAGS };
 
 // Mặc định TẮT. Chỉ bật khi tạo client/.env.local có VITE_USE_MOCKS=true.
-export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
+export const USE_MOCKS = UI_PREVIEW || import.meta.env.VITE_USE_MOCKS === 'true';
 
 const MOCK_DELAY_MS = 120;
 

@@ -1,0 +1,199 @@
+.doctor-workspace {
+  --color-forest: var(--color-brand);
+  --color-forest-hover: var(--color-brand-hover);
+  --color-forest-raised: var(--color-brand-ink);
+  --color-sage: var(--color-brand-tint);
+  --color-sage-50: var(--color-brand-wash);
+  --color-mist: #e0eff0;
+  --color-line: #cfdfe2;
+  --color-line-strong: #68848b;
+  --color-ink: #182f37;
+  --color-ink-secondary: #485f65;
+  --color-ink-muted: #4d646a;
+  --color-ink-on-brand: #ffffff;
+  --color-ink-on-brand-muted: #e2f5f7;
+  --color-success-text: #2e6a4c;
+  --color-success-bg: #e2eee4;
+  --color-warning-text: #7e5300;
+  --color-warning-bg: #f5e8cc;
+  --color-danger-text: #9b3426;
+  --color-danger-bg: #f6e0da;
+  --font-sans: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
+  font-family: var(--font-sans);
+  display: flex;
+  min-height: 100dvh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.doctor-main-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.doctor-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  padding: 0 clamp(18px, 3vw, 36px);
+  background: var(--color-surface);
+  border-bottom: 1px solid #dce7ea;
+}
+
+.doctor-topbar__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+}
+
+.doctor-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.doctor-topbar__room {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-brand-wash);
+  border: 1px solid var(--color-brand-tint);
+  color: var(--color-brand-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.doctor-topbar__demo {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f6;
+  color: var(--color-ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.doctor-workspace main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 1380px;
+  margin-inline: auto;
+  padding: clamp(20px, 2.8vw, 32px) clamp(18px, 3vw, 36px) 56px;
+}
+
+.doctor-nav {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.doctor-nav :is(a, button):focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .doctor-workspace {
+    --color-forest: var(--color-brand);
+    --color-forest-hover: var(--color-brand-hover);
+    --color-forest-raised: var(--color-brand-ink);
+    --color-sage: var(--color-brand-tint);
+    --color-sage-50: var(--color-brand-wash);
+    --color-mist: #e0eff0;
+    --color-line: #cfdfe2;
+    --color-line-strong: #68848b;
+    --color-ink: #182f37;
+    --color-ink-secondary: #485f65;
+    --color-ink-muted: #4d646a;
+    --color-ink-on-brand: #ffffff;
+    --color-ink-on-brand-muted: #e2f5f7;
+    --color-success-text: #2e6a4c;
+    --color-success-bg: #e2eee4;
+    --color-warning-text: #7e5300;
+    --color-warning-bg: #f5e8cc;
+    --color-danger-text: #9b3426;
+    --color-danger-bg: #f6e0da;
+    --font-sans: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-display: var(--font-sans);
+    font-family: var(--font-sans);
+    display: block;
+  }
+
+  .doctor-workspace .doctor-nav {
+    width: 100%;
+    height: auto;
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .doctor-nav > div:first-child {
+    display: contents;
+  }
+
+  .doctor-nav > div:first-child > div:first-child {
+    align-self: center;
+    padding: 0;
+  }
+
+  .doctor-nav > div:last-child {
+    flex-direction: row;
+    align-items: center;
+    grid-area: 1 / 2;
+    gap: 6px;
+    padding-top: 0;
+  }
+
+  .doctor-nav > div:last-child :is(.h-px, p),
+  .doctor-nav nav .h-px,
+  .doctor-nav nav p {
+    display: none;
+  }
+
+  .doctor-nav > div:last-child button {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .doctor-nav nav {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .doctor-nav nav > div {
+    display: contents;
+  }
+
+  .doctor-nav nav a {
+    padding: 8px 12px;
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) {
+  .doctor-topbar {
+    padding-inline: 16px;
+  }
+
+  .doctor-workspace main {
+    padding: 18px 16px 40px;
+  }
+}

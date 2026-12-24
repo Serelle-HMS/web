@@ -1,3 +1,4 @@
+import { UI_PREVIEW } from './uiPreview';
 import { getErrorMessage } from '../lib/errorMessages';
 import { isMockApiError, resolveMockResponse, USE_MOCKS } from './mocks';
 import type { ErrorCode, Role, User } from './types';
@@ -51,6 +52,16 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const { body, headers, skipAuthRedirect = false, ...rest } = options;
   const method = (rest.method ?? 'GET').toUpperCase();
 
+  // Explicit development-only preview, isolated from all live APIs, including auth and writes.
+  if (UI_PREVIEW) {
+    const { resolveUiPreviewResponse } = await import('./mocks/uiPreview.mock');
+    try {
+      return (await resolveUiPreviewResponse<T>(method, path, body)) as T;
+    } catch (err) {
+      if (isMockApiError(err)) throw new ApiError(err.status, err.code, err.message, err.fields);
+      throw err;
+    }
+  }
   if (USE_MOCKS) {
     try {
       const mocked = await resolveMockResponse<T>(method, path, body);

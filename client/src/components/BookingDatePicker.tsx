@@ -12,6 +12,7 @@ export function BookingDatePicker({
   value,
   selectableDates,
   enableYearMonthSelect = false,
+  minDate,
   maxDate,
   disabled,
   placeholder = 'Chọn ngày',
@@ -22,6 +23,7 @@ export function BookingDatePicker({
   value: string;
   selectableDates?: string[];
   enableYearMonthSelect?: boolean;
+  minDate?: string;
   maxDate?: string;
   disabled?: boolean;
   placeholder?: string;
@@ -29,6 +31,7 @@ export function BookingDatePicker({
   onChange: (nextDate: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [openAbove, setOpenAbove] = useState(false);
   const [calView, setCalView] = useState<CalView>('days');
   const availableSet = selectableDates ? new Set(selectableDates) : null;
   const initialMonth = dayjs(value || selectableDates?.[0] || '1995-01-01').startOf('month');
@@ -85,6 +88,11 @@ export function BookingDatePicker({
         disabled={disabled}
         onClick={() => {
           if (open) setCalView('days');
+          if (!open && rootRef.current) {
+            const rect = rootRef.current.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            setOpenAbove(spaceBelow < 340 && rect.top > spaceBelow);
+          }
           setOpen(!open);
         }}
       >
@@ -108,7 +116,11 @@ export function BookingDatePicker({
       </button>
 
       {open && (
-        <div className="booking-cal" role="dialog" aria-label="Lịch chọn ngày">
+        <div
+          className={openAbove ? 'booking-cal booking-cal--top' : 'booking-cal'}
+          role="dialog"
+          aria-label="Lịch chọn ngày"
+        >
           <div className="booking-cal__head">
             <button
               type="button"
@@ -204,7 +216,7 @@ export function BookingDatePicker({
                   if (!dateStr) return <span key={`empty-${idx}`} />;
                   const isSelectable = availableSet
                     ? availableSet.has(dateStr)
-                    : !maxDate || dateStr <= maxDate;
+                    : (!minDate || dateStr >= minDate) && (!maxDate || dateStr <= maxDate);
                   const isSelected = dateStr === value;
                   return (
                     <button

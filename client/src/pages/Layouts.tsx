@@ -1,4 +1,5 @@
-import { Suspense } from 'react';
+import { Suspense, lazy } from 'react';
+import { UI_PREVIEW } from '../api/uiPreview';
 import { QuickCareBar } from '../components/QuickCareBar';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
@@ -65,7 +66,18 @@ export function PublicOrPatientLayout({ auth = false }: { auth?: boolean }) {
   );
 }
 
+const PreviewDoctorLayout = lazy(() => import('./PreviewDoctorLayout'));
 export function DoctorLayout() {
+  return UI_PREVIEW ? (
+    <Suspense fallback={<p>Đang tải bản xem thử…</p>}>
+      <PreviewDoctorLayout />
+    </Suspense>
+  ) : (
+    <StandardDoctorLayout />
+  );
+}
+
+function StandardDoctorLayout() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
