@@ -2242,6 +2242,7 @@ export function DoctorAmendmentsPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | AmendmentRequestStatus>('ALL');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [reviewerNote, setReviewerNote] = useState('');
+  const [noteError, setNoteError] = useState('');
   const [versionModalApptId, setVersionModalApptId] = useState<number | null>(null);
 
   const query = useQuery({
@@ -2269,6 +2270,7 @@ export function DoctorAmendmentsPage() {
 
   useEffect(() => {
     setReviewerNote('');
+    setNoteError('');
   }, [selected?.id]);
 
   const reviewMutation = useMutation({
@@ -2499,11 +2501,29 @@ export function DoctorAmendmentsPage() {
                         Ghi chú xử lý / lý do phản hồi
                         <textarea
                           rows={3}
-                          className="doc-textarea"
+                          aria-invalid={Boolean(noteError)}
+                          aria-describedby={noteError ? 'amendment-note-error' : undefined}
+                          className={
+                            noteError
+                              ? 'doc-textarea border-danger-text focus:border-danger-text'
+                              : 'doc-textarea'
+                          }
                           placeholder="Nhập lý do chấp nhận hoặc lý do từ chối (bắt buộc khi từ chối)..."
                           value={reviewerNote}
-                          onChange={(e) => setReviewerNote(e.target.value)}
+                          onChange={(e) => {
+                            setReviewerNote(e.target.value);
+                            if (noteError && e.target.value.trim()) setNoteError('');
+                          }}
                         />
+                        {noteError && (
+                          <span
+                            id="amendment-note-error"
+                            role="alert"
+                            className="text-[12px] font-medium text-danger-text"
+                          >
+                            {noteError}
+                          </span>
+                        )}
                       </label>
 
                       <div className="grid grid-cols-2 gap-2.5">
@@ -2511,13 +2531,14 @@ export function DoctorAmendmentsPage() {
                           type="button"
                           className="doc-btn doc-btn--primary"
                           disabled={reviewMutation.isPending}
-                          onClick={() =>
+                          onClick={() => {
+                            setNoteError('');
                             reviewMutation.mutate({
                               id: selected.id,
                               decision: 'APPROVED',
                               reviewerNote,
-                            })
-                          }
+                            });
+                          }}
                         >
                           <CheckCircle2 size={15} aria-hidden="true" />
                           Chấp nhận &amp; Sửa bệnh án
@@ -2528,6 +2549,9 @@ export function DoctorAmendmentsPage() {
                           disabled={reviewMutation.isPending}
                           onClick={() => {
                             if (!reviewerNote.trim()) {
+                              setNoteError(
+                                'Vui lòng nhập lý do từ chối để gửi phản hồi cho người bệnh.',
+                              );
                               showToast({
                                 tone: 'info',
                                 title: 'Thiếu lý do từ chối',
@@ -2536,6 +2560,7 @@ export function DoctorAmendmentsPage() {
                               });
                               return;
                             }
+                            setNoteError('');
                             reviewMutation.mutate({
                               id: selected.id,
                               decision: 'REJECTED',

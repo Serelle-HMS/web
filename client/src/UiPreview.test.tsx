@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { User } from './api/types';
 
 afterEach(() => {
+  sessionStorage.removeItem('serelle-ui-preview-session');
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -99,4 +101,48 @@ describe('Isolated UI preview', () => {
     },
     15000,
   );
+  it('preserves the synthetic doctor session across reload and persists sign-out', async () => {
+    vi.stubEnv('VITE_UI_PREVIEW', 'true');
+    vi.resetModules();
+    const net = vi.fn();
+    vi.stubGlobal('fetch', net);
+    const { authApi } = await import('./api/client');
+    await authApi.login({ email: 'bacsi@serelle.test', password: 'demo123' });
+    expect(sessionStorage.getItem('serelle-ui-preview-session')).toBe('DOCTOR');
+    vi.resetModules();
+    const reloaded = await import('./api/client');
+    await expect(reloaded.authApi.me()).resolves.toMatchObject({
+      user: { role: 'DOCTOR', email: 'bacsi@serelle.test' },
+    });
+    await reloaded.authApi.logout();
+    vi.resetModules();
+    const signedOut = await import('./api/client');
+    await expect(signedOut.authApi.me()).rejects.toMatchObject({ status: 401 });
+    expect(net).not.toHaveBeenCalled();
+  });
+  it('shows an inline reason error on blank rejection and allows correction without a live request', async () => {
+    vi.stubEnv('VITE_UI_PREVIEW', 'true');
+    vi.resetModules();
+    const net = vi.fn();
+    vi.stubGlobal('fetch', net);
+    const { authApi } = await import('./api/client');
+    await authApi.login({ email: 'bacsi@serelle.test', password: 'demo123' });
+    window.history.pushState({}, '', '/bac-si/hieu-chinh');
+    const { default: App } = await import('./App');
+    render(<App />);
+    const reject = await screen.findByRole('button', { name: 'Từ chối yêu cầu' });
+    const user = userEvent.setup();
+    await user.click(reject);
+    expect(
+      await screen.findByText('Vui lòng nhập lý do từ chối để gửi phản hồi cho người bệnh.'),
+    ).toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: /Ghi chú xử lý/ });
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    await user.type(field, 'Lý do minh họa để kiểm thử.');
+    expect(field).toHaveAttribute('aria-invalid', 'false');
+    expect(
+      screen.queryByText('Vui lòng nhập lý do từ chối để gửi phản hồi cho người bệnh.'),
+    ).not.toBeInTheDocument();
+    expect(net).not.toHaveBeenCalled();
+  }, 15000);
 });

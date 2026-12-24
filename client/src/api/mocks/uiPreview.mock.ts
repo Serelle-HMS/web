@@ -96,7 +96,46 @@ const DEMO_DOCTOR_USER: User = {
   hasProfile: true,
 };
 
-let mockCurrentUser: User | null = DEMO_PATIENT_USER;
+const PREVIEW_SESSION_KEY = 'serelle-ui-preview-session';
+
+// Persist only a synthetic role token in this browser tab, never credentials,
+// real identities or arbitrary serialized users. This module is dev-preview only.
+function loadPreviewUser(): User | null {
+  try {
+    switch (sessionStorage.getItem(PREVIEW_SESSION_KEY)) {
+      case 'DOCTOR':
+        return DEMO_DOCTOR_USER;
+      case 'SIGNED_OUT':
+        return null;
+      case 'PATIENT_NEW':
+        return { ...DEMO_PATIENT_USER, hasProfile: false };
+      default:
+        return DEMO_PATIENT_USER;
+    }
+  } catch {
+    return DEMO_PATIENT_USER;
+  }
+}
+
+let mockCurrentUser: User | null = loadPreviewUser();
+
+function savePreviewUser(user: User | null) {
+  mockCurrentUser = user;
+  try {
+    sessionStorage.setItem(
+      PREVIEW_SESSION_KEY,
+      !user
+        ? 'SIGNED_OUT'
+        : user.role === 'DOCTOR'
+          ? 'DOCTOR'
+          : user.hasProfile
+            ? 'PATIENT'
+            : 'PATIENT_NEW',
+    );
+  } catch {
+    // The demo can still run if browser storage is unavailable.
+  }
+}
 
 const mockExamResults: ExamResultDetail[] = [
   {
@@ -279,17 +318,17 @@ export async function resolveUiPreviewResponse<T>(
         'Bản preview: chỉ dùng tài khoản demo với mật khẩu demo123.',
       );
     }
-    mockCurrentUser = email === DEMO_DOCTOR_USER.email ? DEMO_DOCTOR_USER : DEMO_PATIENT_USER;
+    savePreviewUser(email === DEMO_DOCTOR_USER.email ? DEMO_DOCTOR_USER : DEMO_PATIENT_USER);
     return { user: mockCurrentUser } as T;
   }
   if (normalizedMethod === 'POST' && pathname === '/api/auth/register') {
     await delay(MOCK_DELAY_MS);
-    mockCurrentUser = { ...DEMO_PATIENT_USER, hasProfile: false };
+    savePreviewUser({ ...DEMO_PATIENT_USER, hasProfile: false });
     return { user: mockCurrentUser } as T;
   }
   if (normalizedMethod === 'POST' && pathname === '/api/auth/logout') {
     await delay(MOCK_DELAY_MS);
-    mockCurrentUser = null;
+    savePreviewUser(null);
     return undefined as T;
   }
   if (normalizedMethod === 'POST' && pathname === '/api/auth/reset-password') {

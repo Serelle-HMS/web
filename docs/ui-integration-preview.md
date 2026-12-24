@@ -17,3 +17,5 @@ Dùng **chỉ** dữ liệu minh họa: tài khoản `bacsi@serelle.test` hoặc
 - Wiki: SE-46, 48, 50, 66, 68, 70, 80, 82, 84, các ticket UI bệnh nhân hiện hữu; MR/tờ khai cần ticket mới, kiểm tra hợp đồng API và team review. D3/D4/D5/D5b/D6a có phạm vi chồng các PR của team. Không merge nguyên Draft trước khi chốt.
 
 Preview giữ lại cách đồng bộ state của prototype local để review hình ảnh/tương tác. Các màn preview phải được refactor, test tích hợp và đối chiếu nghiệp vụ trước khi bật trong production.
+
+- Phiên đăng nhập demo được ghi bằng token vai trò giả trong sessionStorage của tab, giữ khi F5; đăng xuất vẫn có hiệu lực. Từ chối yêu cầu hiệu chỉnh trống sẽ hiện lỗi ngay dưới form.
