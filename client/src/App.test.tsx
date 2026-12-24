@@ -185,3 +185,164 @@ describe('client/src/App.tsx · tài khoản bị khóa', () => {
     expect(screen.queryByText(LOCKED_MESSAGE)).not.toBeInTheDocument();
   });
 });
+
+describe('client/src/App.tsx · đăng nhập trước khi đặt lịch (P0/P1/P4/P5)', () => {
+  const guest = { 'GET /api/auth/me': apiError(401, 'UNAUTHENTICATED') };
+  const bookingPath = '/dat-lich/bac-si?specialtyId=1&doctorId=1011&preferredDoctorId=1011';
+  const doctorCard = {
+    id: 1011,
+    fullName: 'Bác sĩ kiểm thử',
+    title: 'BS.',
+    avatarUrl: null,
+    room: '101',
+    floor: '1',
+    experience: '',
+    scopeText: '',
+    tags: [],
+    price: 150000,
+  };
+  const specialty = {
+    id: 1,
+    name: 'Tiêu hóa',
+    shortDescription: 'Khám tiêu hóa',
+    price: 150000,
+    scope: [],
+    note: '',
+    doctors: [doctorCard],
+  };
+  const profile = {
+    patientCode: 'BN0002',
+    email: patient.email,
+    fullName: patient.fullName,
+    dateOfBirth: '1995-01-01',
+    gender: 'MALE',
+    phone: '0900000000',
+    provinceCode: '79',
+    provinceName: 'TP. Hồ Chí Minh',
+    ward: 'Phường kiểm thử',
+    street: '1 Đường kiểm thử',
+    allergyStatus: 'UNDECLARED',
+    allergyNote: null,
+  };
+  const bookingApi: MockApiRoutes = {
+    'GET /api/specialties': { body: [specialty] },
+    'GET /api/specialties/1/doctors': { body: [doctorCard] },
+    'GET /api/health-packages': { body: [] },
+    'GET /api/me/profile': { body: { profile } },
+    'GET /api/me/notifications/unread-count': { body: { count: 0 } },
+  };
+  async function expectLogin() {
+    expect(await screen.findByRole('button', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/dang-nhap');
+    expect(screen.queryByRole('heading', { name: 'Đặt lịch khám' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Chọn ngày khám' })).not.toBeInTheDocument();
+  }
+
+  it.each(['/dat-lich/chuyen-khoa', bookingPath])(
+    'khách truy cập trực tiếp %s phải đăng nhập, chưa tải form đặt lịch',
+    async (path) => {
+      await renderApp(path, { ...guest, 'GET /api/specialties': { body: [specialty] } });
+      await expectLogin();
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.some(([url]) =>
+            /\/api\/(health-packages|me\/profile|doctors\/|specialties\/\d+\/doctors)/.test(
+              String(url),
+            ),
+          ),
+      ).toBe(false);
+    },
+  );
+
+  it('khách xem hướng dẫn công khai, bấm CTA thì tới đăng nhập trước', async () => {
+    const { user } = await renderApp('/huong-dan-dat-lich', guest);
+    await user.click(await screen.findByRole('link', { name: 'Đặt lịch khám ngay' }));
+    await expectLogin();
+  });
+
+  it('khách xem hồ sơ bác sĩ, đăng nhập rồi quay về đúng chuyên khoa và bác sĩ', async () => {
+    const { user } = await renderApp('/doi-ngu-bac-si/1/1011', {
+      ...guest,
+      ...bookingApi,
+      'POST /api/auth/login': { body: { user: patient } },
+    });
+    await user.click(await screen.findByRole('link', { name: 'Đặt lịch hẹn' }));
+    await expectLogin();
+    await user.type(screen.getByLabelText(/^Email/), patient.email);
+    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    expect(await screen.findByRole('heading', { name: 'Đặt lịch khám' })).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search).toBe(bookingPath);
+    await vi.waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Chuyên khoa' })).toHaveTextContent('Tiêu hóa');
+      expect(screen.getByRole('button', { name: 'Bác sĩ' })).toHaveTextContent(doctorCard.fullName);
+    });
+  });
+
+  it('khách đăng ký từ luồng đặt lịch, lưu hồ sơ rồi trở lại đúng form', async () => {
+    const { user } = await renderApp(bookingPath, {
+      ...guest,
+      ...bookingApi,
+      'POST /api/auth/register': { status: 201, body: { user: { ...patient, hasProfile: false } } },
+      'GET /api/me/profile': { body: { profile: null } },
+      'GET /api/locations/provinces': { body: [{ code: '79', name: 'TP. Hồ Chí Minh' }] },
+      'PUT /api/me/profile': { body: { profile } },
+    });
+    await expectLogin();
+    await user.click(screen.getByRole('link', { name: 'Đăng ký' }));
+    await user.type(await screen.findByLabelText(/^Email/), patient.email);
+    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
+    await user.type(screen.getByLabelText(/^Nhập lại mật khẩu/), 'serelle123');
+    await user.click(screen.getByRole('button', { name: 'Đăng ký' }));
+    expect(await screen.findByRole('heading', { name: 'Hồ sơ bệnh nhân' })).toBeInTheDocument();
+    await user.type(await screen.findByLabelText(/^Họ và tên/), profile.fullName ?? '');
+    await user.click(screen.getByRole('button', { name: 'Chọn ngày sinh' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Lịch chọn ngày' })).getByRole('button', {
+        name: '1',
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Giới tính' }));
+    await user.click(screen.getByRole('option', { name: 'Nam' }));
+    await user.type(screen.getByLabelText(/^Số điện thoại/), profile.phone);
+    await user.click(screen.getByRole('button', { name: 'Tỉnh hoặc thành phố' }));
+    await user.click(await screen.findByRole('option', { name: profile.provinceName }));
+    await user.type(screen.getByLabelText(/^Phường hoặc xã/), profile.ward);
+    await user.type(screen.getByLabelText(/^Số nhà và tên đường/), profile.street);
+    await user.click(screen.getByRole('button', { name: 'Lưu và quay lại đặt khám' }));
+    expect(await screen.findByRole('heading', { name: 'Đặt lịch khám' })).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search).toBe(bookingPath);
+  });
+
+  it.each([
+    ['/dat-lich/chuyen-khoa', admin, '/admin'],
+    [bookingPath, doctor, '/bac-si/lich-hen'],
+  ])('không cho tài khoản khác vai trò bệnh nhân vào %s', async (path, account, home) => {
+    await renderApp(path, {
+      ...signedIn(account),
+      'GET /api/doctor/me': apiError(404, 'NOT_FOUND'),
+    });
+    await vi.waitFor(() => expect(window.location.pathname).toBe(home));
+    expect(screen.queryByRole('heading', { name: 'Đặt lịch khám' })).not.toBeInTheDocument();
+  });
+
+  it('bệnh nhân đã đăng nhập vào form trực tiếp không phải đăng nhập lại', async () => {
+    await renderApp('/dat-lich/chuyen-khoa', { ...signedIn(patient), ...bookingApi });
+    expect(await screen.findByRole('heading', { name: 'Đặt lịch khám' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/dat-lich/chuyen-khoa');
+  });
+
+  it('đăng nhập thông thường của bệnh nhân vẫn về tổng quan', async () => {
+    const { user } = await renderApp('/dang-nhap', {
+      ...guest,
+      ...bookingApi,
+      'POST /api/auth/login': { body: { user: patient } },
+      'GET /api/me/appointments': { body: { items: [] } },
+    });
+    await user.type(await screen.findByLabelText(/^Email/), patient.email);
+    await user.type(screen.getByLabelText(/^Mật khẩu/), 'serelle123');
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    await vi.waitFor(() => expect(window.location.pathname).toBe('/tong-quan'));
+  });
+});

@@ -213,7 +213,8 @@ export const APP_ROUTES: AppRouteConfig[] = [
     ticket: 'SE-36', // SE-36, SE-40 (P5/P7 – Giao diện)
     path: '/dat-lich/chuyen-khoa',
     title: 'Đặt lịch khám',
-    isPublic: true,
+    isPublic: false,
+    roles: ['PATIENT'],
     layout: 'public-full',
     element: <BookingFormPage />,
   },
@@ -222,7 +223,8 @@ export const APP_ROUTES: AppRouteConfig[] = [
     ticket: 'SE-36', // SE-36, SE-34, SE-40 (P4/P5/P7 – Giao diện)
     path: '/dat-lich/bac-si',
     title: 'Đặt lịch khám',
-    isPublic: true,
+    isPublic: false,
+    roles: ['PATIENT'],
     layout: 'public-full',
     element: <BookingFormPage />,
   },
