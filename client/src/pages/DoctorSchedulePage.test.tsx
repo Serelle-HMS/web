@@ -1,62 +1,37 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { getDoctorMeMock, getDoctorScheduleMock } from '../api/mocks/sprint1.mock';
-import { addDays, mondayOf, todayVN } from '../lib/time';
+import { addDays, formatDateVN, mondayOf, todayVN } from '../lib/time';
 import { apiError } from '../test/mockApi';
 import { renderWithProviders } from '../test/render';
 import { DoctorSchedulePage } from './DoctorSchedulePage';
 
 const route = '/bac-si/lich-lam-viec';
 const apiPath = 'GET /api/doctor/schedule';
-
 describe('Lịch làm việc bác sĩ', () => {
-  it('hiện số liệu của tuần và mở đúng ngày đã chọn', async () => {
-    const currentWeek = mondayOf(todayVN());
-    const schedule = getDoctorScheduleMock(currentWeek);
+  it('hiện đúng 5 ngày, các ca và điều hướng theo ngày', async () => {
+    const schedule = getDoctorScheduleMock(mondayOf(todayVN()));
     const { user } = renderWithProviders(<DoctorSchedulePage />, {
       route,
       api: { [apiPath]: { body: schedule }, 'GET /api/doctor/me': { body: getDoctorMeMock() } },
     });
-    const days = within(await screen.findByRole('list', { name: 'Lịch làm việc trong tuần' }));
-    expect(days.getAllByRole('link')).toHaveLength(5);
-    expect(
-      await screen.findByText('Phòng 101, Thứ 2 – Thứ 6, tối đa 15 bệnh nhân mỗi khung'),
-    ).toBeInTheDocument();
-    const friday = days.getAllByRole('link')[4];
-    expect(friday).toHaveTextContent(`Tổng: ${schedule.days[4].total} bệnh nhân`);
-    for (const slot of schedule.days[4].slots) {
-      expect(friday).toHaveTextContent(`${slot.booked}/${slot.capacity}`);
-    }
-    expect(friday).toHaveTextContent(new RegExp(`\\d{2}/\\d{2}(?!/)`));
-    expect(friday).toHaveAttribute('href', `/bac-si/lich-hen?date=${schedule.days[4].date}`);
-    await user.click(friday);
+    const grid = within(await screen.findByRole('region', { name: 'Lịch làm việc trong tuần' }));
+    const friday = schedule.days[4];
+    const day = grid.getByRole('link', { name: `Xem lịch hẹn ${formatDateVN(friday.date)}` });
+    expect(day).toHaveTextContent(`Tổng: ${friday.total} BN`);
+    expect(grid.getAllByRole('link')).toHaveLength(25);
+    for (const slot of friday.slots)
+      expect(
+        grid.getByRole('link', {
+          name: new RegExp(`${formatDateVN(friday.date)}, khung ${slot.timeSlot}`),
+        }),
+      ).toHaveTextContent(`${slot.booked}/${slot.capacity}`);
+    expect(day).toHaveAttribute('href', `/bac-si/lich-hen?date=${friday.date}`);
+    await user.click(day);
     expect(await screen.findByTestId('location')).toHaveTextContent('/bac-si/lich-hen');
   });
-
-  it('hiện chip Đã qua khi xem tuần trước', async () => {
-    const currentWeek = mondayOf(todayVN());
-    const previous = addDays(currentWeek, -7);
-    const { user } = renderWithProviders(<DoctorSchedulePage />, {
-      route,
-      api: {
-        [apiPath]: ({ url }) => ({
-          body: getDoctorScheduleMock(
-            new URL(url, 'http://localhost').searchParams.get('weekStart'),
-          ),
-        }),
-      },
-    });
-    await user.click(screen.getByRole('button', { name: 'Tuần trước' }));
-    const days = within(await screen.findByRole('list', { name: 'Lịch làm việc trong tuần' }));
-    expect(days.getAllByText('Đã qua')).toHaveLength(5);
-    expect(days.getAllByRole('link')[0]).toHaveAttribute(
-      'href',
-      `/bac-si/lich-hen?date=${previous}`,
-    );
-  });
-
-  it('gọi API bằng đầu tuần mới khi chuyển tuần', async () => {
-    const currentWeek = mondayOf(todayVN());
+  it('chuyển tuần, hiển thị trạng thái đã qua và về tuần này', async () => {
+    const current = mondayOf(todayVN());
     const queries: string[] = [];
     const { user } = renderWithProviders(<DoctorSchedulePage />, {
       route,
@@ -68,13 +43,16 @@ describe('Lịch làm việc bác sĩ', () => {
         },
       },
     });
-    await user.click(screen.getByRole('button', { name: 'Tuần sau' }));
-    await waitFor(() => expect(queries).toContain(addDays(currentWeek, 7)));
     await user.click(screen.getByRole('button', { name: 'Tuần trước' }));
-    await waitFor(() => expect(queries).toContain(currentWeek));
+    const grid = within(await screen.findByRole('region', { name: 'Lịch làm việc trong tuần' }));
+    expect(grid.getAllByText('Đã qua').length).toBeGreaterThanOrEqual(5);
+    expect(queries).toContain(addDays(current, -7));
+    await user.click(screen.getByRole('button', { name: 'Về tuần này' }));
+    await waitFor(() => expect(queries).toContain(current));
+    await user.click(screen.getByRole('button', { name: 'Tuần sau' }));
+    await waitFor(() => expect(queries).toContain(addDays(current, 7)));
   });
-
-  it('hiển thị loading, thử lại khi lỗi và trạng thái rỗng khi API không có ngày', async () => {
+  it('hiện loading, thử lại khi lỗi và trạng thái rỗng', async () => {
     let attempts = 0;
     const { user } = renderWithProviders(<DoctorSchedulePage />, {
       route,
@@ -86,5 +64,11 @@ describe('Lịch làm việc bác sĩ', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Đang tải lịch làm việc');
     await user.click(await screen.findByRole('button', { name: 'Thử lại' }));
     expect(await screen.findByText('Chưa có lịch làm việc')).toBeInTheDocument();
+  });
+  it('không tạo công suất giả khi API không có ca', async () => {
+    const schedule = getDoctorScheduleMock(mondayOf(todayVN()));
+    schedule.days[0].slots = [];
+    renderWithProviders(<DoctorSchedulePage />, { route, api: { [apiPath]: { body: schedule } } });
+    expect(await screen.findAllByText('Không có khung giờ')).toHaveLength(4);
   });
 });
