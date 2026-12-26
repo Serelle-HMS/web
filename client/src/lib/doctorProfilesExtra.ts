@@ -74,34 +74,26 @@ export function getDoctorExtraProfile(params: {
   const university = UNIVERSITIES[id % UNIVERSITIES.length];
 
   const baseCerts = SPECIALTY_CERTS[specialtyName] ?? SPECIALTY_CERTS['Tiêu hóa'];
-  const certificates = baseCerts.map(
-    (cert, idx) => `${Math.min(currentYear - 1, midCareer + idx)}: ${cert}`,
-  );
+  const certificates = baseCerts.map((cert, idx) => `${Math.min(currentYear - 1, midCareer + idx)}: ${cert}`);
 
   const workHistory = [
     `${startCareer} – ${midCareer}: Bác sĩ chuyên khoa ${specialtyName} tại ${prevHospital}`,
     ...(midCareer < currentYear - 2
-      ? [
-          `${midCareer} – ${currentYear - 2}: Bác sĩ điều trị chuyên khoa ${specialtyName} tại ${prevHospital2}`,
-        ]
+      ? [`${midCareer} – ${currentYear - 2}: Bác sĩ điều trị chuyên khoa ${specialtyName} tại ${prevHospital2}`]
       : []),
     `${currentYear - 2} – nay: Bác sĩ chuyên khoa ${specialtyName} tại Phòng khám Đa khoa SERELLE`,
   ];
 
-  const education = [`${uniStart} – ${gradYear}: Tốt nghiệp Bác sĩ đa khoa – ${university}`];
+  const education = [
+    `${uniStart} – ${gradYear}: Tốt nghiệp Bác sĩ đa khoa – ${university}`,
+  ];
 
   if (title?.includes('TS.')) {
-    education.push(
-      `${gradYear + 2} – ${gradYear + 6}: Tiến sĩ Y khoa chuyên ngành ${specialtyName} – ${university}`,
-    );
+    education.push(`${gradYear + 2} – ${gradYear + 6}: Tiến sĩ Y khoa chuyên ngành ${specialtyName} – ${university}`);
   } else if (title?.includes('ThS.')) {
-    education.push(
-      `${gradYear + 2} – ${gradYear + 4}: Thạc sĩ Y khoa chuyên ngành ${specialtyName} – ${university}`,
-    );
+    education.push(`${gradYear + 2} – ${gradYear + 4}: Thạc sĩ Y khoa chuyên ngành ${specialtyName} – ${university}`);
   } else {
-    education.push(
-      `${gradYear + 2} – ${gradYear + 4}: Tốt nghiệp Bác sĩ Chuyên khoa I (${specialtyName}) – ${university}`,
-    );
+    education.push(`${gradYear + 2} – ${gradYear + 4}: Tốt nghiệp Bác sĩ Chuyên khoa I (${specialtyName}) – ${university}`);
   }
 
   return { years, certificates, workHistory, education };

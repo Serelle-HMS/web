@@ -1,5 +1,5 @@
 import { SLOT_CAPACITY } from '../../lib/rules';
-import { addDays, isWeekday, mondayOf, todayVN } from '../../lib/time';
+import { addDays, isSlotEnded, isWeekday, mondayOf, nextWorkingDay, todayVN } from '../../lib/time';
 import type {
   Appointment,
   AppointmentListResponse,
@@ -12,7 +12,6 @@ import type {
   DoctorMe,
   DoctorPatientsResponse,
   DoctorSchedule,
-  ErrorCode,
   PaymentInfo,
   PaymentMethod,
   Profile,
@@ -21,33 +20,20 @@ import type {
   TimeSlot,
 } from '../types';
 import { MOCK_APPOINTMENT } from './appointment.mock';
+import {
+  findLiveHealthPackageMock,
+  getSyncedVisitOverlayMock,
+  syncAppointmentToAdminMock,
+  syncPatientProfileToAdminMock,
+} from './admin.mock';
 import { findPreviewProvider } from './booking-providers.mock';
+import {
+  createMockApiError,
+  isMockApiError,
+  type MockApiErrorShape,
+} from './errors.mock';
 
-export interface MockApiErrorShape {
-  __isMockApiError: true;
-  status: number;
-  code: ErrorCode;
-  message?: string;
-  fields?: Record<string, string>;
-}
-
-export function createMockApiError(
-  status: number,
-  code: ErrorCode,
-  message?: string,
-  fields?: Record<string, string>,
-): MockApiErrorShape {
-  return { __isMockApiError: true, status, code, message, fields };
-}
-
-export function isMockApiError(err: unknown): err is MockApiErrorShape {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    '__isMockApiError' in err &&
-    (err as { __isMockApiError?: unknown }).__isMockApiError === true
-  );
-}
+export { createMockApiError, isMockApiError, type MockApiErrorShape };
 
 /**
  * Biến bật/tắt các tình huống lỗi khi chạy VITE_USE_MOCKS=true.
@@ -132,6 +118,13 @@ export function updateProfileMock(body: unknown): Profile {
       provinceName,
       allergyNote: input.allergyStatus === 'HAS' ? (input.allergyNote ?? null) : null,
     };
+    syncPatientProfileToAdminMock({
+      email: mockProfile.email,
+      fullName: mockProfile.fullName,
+      patientCode: mockProfile.patientCode,
+      dateOfBirth: mockProfile.dateOfBirth,
+      phone: mockProfile.phone,
+    });
   }
   return { ...mockProfile };
 }
@@ -193,6 +186,7 @@ export function getDoctorSlotsMock(): SlotInfo[] {
 }
 
 const bookingStorage = 'serelle-preview-appointments';
+const appointmentPackageSlugs = new Map<number, string>();
 const createdAppointments = new Map<number, Appointment>();
 try {
   const stored = JSON.parse(sessionStorage.getItem(bookingStorage) ?? '[]') as Appointment[];
@@ -203,8 +197,70 @@ try {
   // The mock works in memory when session storage is unavailable.
 }
 
+if (createdAppointments.size === 0) {
+  const upcomingProvider = findPreviewProvider(1);
+  if (upcomingProvider) {
+    createdAppointments.set(1, {
+      ...MOCK_APPOINTMENT,
+      id: 1,
+      status: 'PAID',
+      visitStatus: 'WAITING',
+      ticketNumber: 4,
+      date: addDays(todayVN(), 2),
+      timeSlot: '09:00',
+      specialty: { id: upcomingProvider.specialty.id, name: upcomingProvider.specialty.name },
+      doctor: {
+        id: upcomingProvider.doctor.id,
+        fullName: upcomingProvider.doctor.fullName,
+        title: upcomingProvider.doctor.title,
+        room: upcomingProvider.doctor.room,
+        floor: upcomingProvider.doctor.floor,
+      },
+      price: upcomingProvider.specialty.price,
+      invoiceNumber: 'INV-20261224-0001',
+      hasResult: false,
+      payment: {
+        method: 'QR',
+        status: 'PAID',
+        paidAt: new Date().toISOString(),
+        refundedAt: null,
+      },
+    });
+  }
+  const pastProvider = findPreviewProvider(1);
+  if (pastProvider) {
+    createdAppointments.set(9001, {
+      ...MOCK_APPOINTMENT,
+      id: 9001,
+      status: 'PAID',
+      visitStatus: 'COMPLETED',
+      ticketNumber: 12,
+      date: addDays(todayVN(), -5),
+      timeSlot: '09:00',
+      specialty: { id: pastProvider.specialty.id, name: pastProvider.specialty.name },
+      doctor: {
+        id: pastProvider.doctor.id,
+        fullName: pastProvider.doctor.fullName,
+        title: pastProvider.doctor.title,
+        room: pastProvider.doctor.room,
+        floor: pastProvider.doctor.floor,
+      },
+      price: pastProvider.specialty.price,
+      invoiceNumber: 'INV-20261219-0012',
+      hasResult: true,
+      payment: {
+        method: 'QR',
+        status: 'PAID',
+        paidAt: addDays(todayVN(), -6) + 'T09:00:00.000Z',
+        refundedAt: null,
+      },
+    });
+  }
+}
+
 function saveAppointment(appointment: Appointment) {
   createdAppointments.set(appointment.id, appointment);
+  syncAppointmentToAdminMock(appointment, appointmentPackageSlugs.get(appointment.id));
   try {
     sessionStorage.setItem(bookingStorage, JSON.stringify([...createdAppointments.values()]));
   } catch {
@@ -212,15 +268,30 @@ function saveAppointment(appointment: Appointment) {
   }
 }
 
+for (const appt of createdAppointments.values()) {
+  syncAppointmentToAdminMock(appt, appointmentPackageSlugs.get(appt.id));
+}
+
+function withSyncedVisitOverlay(appt: Appointment): Appointment {
+  if (appt.status !== 'PAID') return appt;
+  const overlay = getSyncedVisitOverlayMock(appt.id);
+  if (!overlay) return appt;
+  return {
+    ...appt,
+    visitStatus: overlay.visitStatus,
+    hasResult: overlay.hasResult ?? appt.hasResult,
+  };
+}
+
 export function findDemoAppointment(id: number): Appointment {
   const appointment = createdAppointments.get(id);
-  if (appointment) return appointment;
-  if (id === MOCK_APPOINTMENT.id) return MOCK_APPOINTMENT;
+  if (appointment) return withSyncedVisitOverlay(appointment);
+  if (id === MOCK_APPOINTMENT.id) return withSyncedVisitOverlay(MOCK_APPOINTMENT);
   throw createMockApiError(404, 'NOT_FOUND');
 }
 
 export function listDemoAppointments(status: AppointmentStatusFilter): AppointmentListResponse {
-  const all = [...createdAppointments.values()];
+  const all = [...createdAppointments.values()].map(withSyncedVisitOverlay);
   const counts = {
     ALL: all.length,
     PENDING_PAYMENT: all.filter((item) => item.status === 'PENDING_PAYMENT').length,
@@ -231,11 +302,15 @@ export function listDemoAppointments(status: AppointmentStatusFilter): Appointme
   const today = todayVN();
   const byDate = (a: Appointment, b: Appointment) =>
     `${a.date} ${a.timeSlot}`.localeCompare(`${b.date} ${b.timeSlot}`);
+  const isExpiredPending = (item: Appointment) =>
+    item.status === 'PENDING_PAYMENT' && isSlotEnded(item.date, item.timeSlot);
   return {
     counts,
-    today: selected.filter((item) => item.date === today).sort(byDate),
+    today: selected.filter((item) => item.date === today && !isExpiredPending(item)).sort(byDate),
     upcoming: selected.filter((item) => item.date > today).sort(byDate),
-    past: selected.filter((item) => item.date < today).sort((a, b) => byDate(b, a)),
+    past: selected
+      .filter((item) => item.date < today || (item.date === today && isExpiredPending(item)))
+      .sort((a, b) => byDate(b, a)),
   };
 }
 
@@ -294,15 +369,38 @@ export function createAppointmentMock(body: unknown): Appointment {
           date?: string;
           timeSlot?: TimeSlot;
           hasInsurance?: boolean;
+          packageSlug?: string;
         })
       : {};
 
   const provider =
     typeof payload.doctorId === 'number' ? findPreviewProvider(payload.doctorId) : undefined;
   if (!provider) throw createMockApiError(404, 'NOT_FOUND');
+  if (!provider.isAccepting) {
+    throw createMockApiError(
+      409,
+      'NOT_ACCEPTING',
+      'Bác sĩ hoặc chuyên khoa này đang tạm ngưng nhận khám.',
+    );
+  }
   const { specialty, doctor: doctorCard } = provider;
+  const selectedPkg = payload.packageSlug
+    ? findLiveHealthPackageMock(payload.packageSlug)
+    : undefined;
+  if (payload.packageSlug && !selectedPkg) {
+    throw createMockApiError(
+      409,
+      'NOT_ACCEPTING',
+      'Gói khám này hiện đã tạm ngưng áp dụng.',
+    );
+  }
+  const effectivePrice =
+    selectedPkg && selectedPkg.price !== null ? selectedPkg.price : specialty.price;
 
   const id = Math.max(99, ...createdAppointments.keys()) + 1;
+  if (selectedPkg) {
+    appointmentPackageSlugs.set(id, selectedPkg.slug);
+  }
 
   const appointment: Appointment = {
     id,
@@ -320,7 +418,7 @@ export function createAppointmentMock(body: unknown): Appointment {
       floor: doctorCard.floor,
     },
     hasInsurance: payload.hasInsurance ?? true,
-    price: specialty.price,
+    price: effectivePrice,
     patient: {
       fullName: mockProfile.fullName,
       patientCode: mockProfile.patientCode,
@@ -648,7 +746,7 @@ export function getDoctorPatientsMock(queryString: string): DoctorPatientsRespon
       allergyNote: 'Dị ứng penicillin',
       lastVisitDate: addDays(todayVN(), -7),
       lastSummary: 'Viêm dạ dày nhẹ do trào ngược.',
-      followUpDate: addDays(todayVN(), 7),
+      followUpDate: nextWorkingDay(addDays(todayVN(), 7)),
     },
     {
       id: 2,
@@ -672,7 +770,7 @@ export function getDoctorPatientsMock(queryString: string): DoctorPatientsRespon
       allergyNote: null,
       lastVisitDate: addDays(todayVN(), -12),
       lastSummary: 'Đau thượng vị, hẹn làm xét nghiệm HP.',
-      followUpDate: addDays(todayVN(), 4),
+      followUpDate: nextWorkingDay(addDays(todayVN(), 4)),
     },
   ];
 

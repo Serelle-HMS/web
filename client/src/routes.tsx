@@ -1,21 +1,8 @@
-import { homePathFor } from './lib/roles';
-import { AdminAppointmentsPage } from './pages/AdminAppointmentsPage';
-import { AdminDoctorsPage } from './pages/AdminDoctorsPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { AdminPatientsPage } from './pages/AdminPatientsPage';
-import { AdminPaymentsPage } from './pages/AdminPaymentsPage';
-import { AdminSpecialtiesPage } from './pages/AdminSpecialtiesPage';
-import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
-import { DoctorProfilePage } from './pages/DoctorProfilePage';
-import { DoctorSchedulePage } from './pages/DoctorSchedulePage';
-import { DoctorPatientRecordPage } from './pages/DoctorPatientRecordPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 import { lazy, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
 import { PatientOverview } from './pages/PatientOverview';
-import { BookingConfirmPage } from './pages/BookingConfirmPage';
 import { BookingPaymentPage, BookingTicketPage } from './pages/BookingPaymentPages';
 import { BookingPreparationPage } from './pages/BookingPreparationPage';
 import { BookingFormPage } from './pages/BookingFormPage';
@@ -30,6 +17,19 @@ import { ClinicDoctorPage } from './pages/ClinicDoctorPage';
 import { DoctorDirectoryPage } from './pages/DoctorDirectoryPage';
 import './pages/HomePage.css';
 import { LoginPage } from './pages/LoginPage';
+import {
+  DoctorDayPage,
+  DoctorProfilePage,
+  DoctorWeekPage,
+} from './pages/DoctorPages';
+import {
+  DoctorAmendmentsPage,
+  DoctorExamResultPage,
+  DoctorLabResultsPage,
+  DoctorPatientRecordPage,
+  DoctorPatientsPage,
+  DoctorPrescriptionsPage,
+} from './pages/DoctorClinicalPages';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SpecialtyDirectoryPage } from './pages/SpecialtyDirectoryPage';
@@ -50,6 +50,44 @@ const HealthArticlesPage = lazy(() =>
 );
 const AboutUsPage = lazy(() =>
   import('./pages/AboutUsPage').then((module) => ({ default: module.AboutUsPage })),
+);
+const AdminOverviewPage = lazy(() =>
+  import('./pages/AdminOverviewPage').then((module) => ({ default: module.AdminOverviewPage })),
+);
+const AdminAppointmentsPage = lazy(() =>
+  import('./pages/AdminOperationsPages').then((module) => ({
+    default: module.AdminAppointmentsPage,
+  })),
+);
+const AdminPaymentsPage = lazy(() =>
+  import('./pages/AdminOperationsPages').then((module) => ({
+    default: module.AdminPaymentsPage,
+  })),
+);
+const AdminAuditLogsPage = lazy(() =>
+  import('./pages/AdminOperationsPages').then((module) => ({
+    default: module.AdminAuditLogsPage,
+  })),
+);
+const AdminPatientsPage = lazy(() =>
+  import('./pages/AdminManagementPages').then((module) => ({
+    default: module.AdminPatientsPage,
+  })),
+);
+const AdminSpecialtiesPage = lazy(() =>
+  import('./pages/AdminManagementPages').then((module) => ({
+    default: module.AdminSpecialtiesPage,
+  })),
+);
+const AdminDoctorsPage = lazy(() =>
+  import('./pages/AdminManagementPages').then((module) => ({
+    default: module.AdminDoctorsPage,
+  })),
+);
+const AdminArticlesPage = lazy(() =>
+  import('./pages/AdminManagementPages').then((module) => ({
+    default: module.AdminArticlesPage,
+  })),
 );
 
 export type RouteLayoutKind = 'public-full' | 'auth' | 'patient' | 'doctor' | 'admin';
@@ -227,16 +265,6 @@ export const APP_ROUTES: AppRouteConfig[] = [
     element: <BookingFormPage />,
   },
   {
-    code: 'P6/P7',
-    ticket: 'SE-38', // SE-38, SE-40 (P6/P7 – Giao diện)
-    path: '/dat-lich/xac-nhan',
-    title: 'Xác nhận thông tin khám',
-    isPublic: false,
-    roles: ['PATIENT'],
-    layout: 'patient',
-    element: <BookingConfirmPage />,
-  },
-  {
     code: 'P8',
     ticket: 'SE-42', // SE-42, SE-54 (P8/P11 – Giao diện)
     path: '/dat-lich/thanh-toan/:id',
@@ -307,6 +335,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     element: <PatientResultsPage />,
   },
 
+  // Bác sĩ (cần đăng nhập, vai trò DOCTOR)
   {
     code: 'D1',
     ticket: 'SE-46', // SE-46 (D1 – Giao diện)
@@ -325,17 +354,17 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <DoctorSchedulePage />,
+    element: <DoctorWeekPage />,
   },
   {
     code: 'D3/D4',
     ticket: 'SE-50', // SE-50, SE-66 (D3/D4 – Giao diện; hỗ trợ query ?date=YYYY-MM-DD từ D2 theo Q4)
     path: '/bac-si/lich-hen',
-    title: 'Lịch hẹn hôm nay',
+    title: 'Lịch hẹn',
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D3/D4" title="Lịch hẹn hôm nay" />,
+    element: <DoctorDayPage />,
   },
   {
     code: 'D5',
@@ -345,7 +374,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5" title="Nhập kết quả khám" />,
+    element: <DoctorExamResultPage />,
   },
   {
     code: 'D5b',
@@ -355,7 +384,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5b" title="Đơn thuốc đã kê" />,
+    element: <DoctorPrescriptionsPage />,
   },
   {
     code: 'D5c',
@@ -365,7 +394,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D5c" title="Kết quả cận lâm sàng" />,
+    element: <DoctorLabResultsPage />,
   },
   {
     code: 'D6a',
@@ -375,7 +404,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: false,
     roles: ['DOCTOR'],
     layout: 'doctor',
-    element: <PlaceholderPage code="D6a" title="Danh sách bệnh nhân" />,
+    element: <DoctorPatientsPage />,
   },
   {
     code: 'D6',
@@ -387,21 +416,31 @@ export const APP_ROUTES: AppRouteConfig[] = [
     layout: 'doctor',
     element: <DoctorPatientRecordPage />,
   },
+  {
+    code: 'MR07/MR08',
+    ticket: '',
+    path: '/bac-si/hieu-chinh',
+    title: 'Yêu cầu hiệu chỉnh bệnh án',
+    isPublic: false,
+    roles: ['DOCTOR'],
+    layout: 'doctor',
+    element: <DoctorAmendmentsPage />,
+  },
 
-  // Quản trị (cần đăng nhập, vai trò ADMIN). Tiêu đề hiện ở thanh trên cùng của AdminLayout.
+  // Quản trị viên (cần đăng nhập, vai trò ADMIN)
   {
     code: 'A1',
-    ticket: 'SE-100', // SE-100 (A1 – Giao diện)
+    ticket: 'SE-100',
     path: '/admin',
-    title: 'Tổng quan',
+    title: 'Tổng quan quản trị',
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
-    element: <AdminDashboardPage />,
+    element: <AdminOverviewPage />,
   },
   {
     code: 'A2',
-    ticket: 'SE-102', // SE-102 (A2 – Giao diện)
+    ticket: 'SE-102',
     path: '/admin/lich-dat-kham',
     title: 'Lịch đặt khám',
     isPublic: false,
@@ -411,9 +450,9 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'A3',
-    ticket: 'SE-104', // SE-104 (A3 – Giao diện)
+    ticket: 'SE-104',
     path: '/admin/benh-nhan',
-    title: 'Bệnh nhân',
+    title: 'Quản lý bệnh nhân',
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
@@ -421,9 +460,9 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'A4',
-    ticket: 'SE-106', // SE-106 (A4 – Giao diện)
+    ticket: 'SE-106',
     path: '/admin/chuyen-khoa',
-    title: 'Chuyên khoa',
+    title: 'Quản lý chuyên khoa',
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
@@ -431,9 +470,9 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'A5',
-    ticket: 'SE-108', // SE-108 (A5 – Giao diện)
+    ticket: 'SE-108',
     path: '/admin/bac-si',
-    title: 'Bác sĩ',
+    title: 'Quản lý bác sĩ',
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
@@ -441,17 +480,27 @@ export const APP_ROUTES: AppRouteConfig[] = [
   },
   {
     code: 'A6',
-    ticket: 'SE-110', // SE-110 (A6 – Giao diện)
+    ticket: 'SE-110',
     path: '/admin/thanh-toan',
-    title: 'Thanh toán',
+    title: 'Giao dịch thanh toán',
     isPublic: false,
     roles: ['ADMIN'],
     layout: 'admin',
     element: <AdminPaymentsPage />,
   },
   {
-    code: 'A7',
-    ticket: 'SE-112', // SE-112 (A7 – Giao diện)
+    code: 'MR11',
+    ticket: '',
+    path: '/admin/bai-viet',
+    title: 'Quản lý bài viết',
+    isPublic: false,
+    roles: ['ADMIN'],
+    layout: 'admin',
+    element: <AdminArticlesPage />,
+  },
+  {
+    code: 'A7/MR10',
+    ticket: 'SE-112',
     path: '/admin/nhat-ky',
     title: 'Nhật ký hoạt động',
     isPublic: false,
@@ -480,7 +529,7 @@ export function RouteGuard({
   if (isLoading) {
     return (
       <div className="flex min-h-[240px] items-center justify-center text-body-14 text-ink-secondary">
-        Đang tải...
+        Đang tải…
       </div>
     );
   }
@@ -490,7 +539,13 @@ export function RouteGuard({
   }
 
   if (roles && !roles.includes(user.role)) {
-    return <Navigate to={homePathFor(user.role)} replace />;
+    const fallback =
+      user.role === 'ADMIN'
+        ? '/admin'
+        : user.role === 'DOCTOR'
+          ? '/bac-si/lich-hen'
+          : '/dat-lich/chuyen-khoa';
+    return <Navigate to={fallback} replace />;
   }
 
   return <>{children}</>;

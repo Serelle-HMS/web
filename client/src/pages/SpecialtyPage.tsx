@@ -4,7 +4,6 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Specialty } from '../api/types';
 import { SPECIALTY_PATHS } from '../lib/specialty-paths';
-import { QuickCareBar } from '../components/QuickCareBar';
 import { DoctorResults } from '../components/DoctorResults';
 import { schedulePath, specialtiesQuery } from '../lib/clinicDoctors';
 import { SPECIALTY_TAB_CONTENT } from '../lib/specialty-tab-content';
@@ -139,12 +138,7 @@ export function SpecialtyPage() {
             )}
           </div>
         </div>
-        {specialty && (
-          <>
-            <QuickCareBar bookingPath={schedulePath(specialty.id)} />
-            <SpecialtyContent key={specialty.id} specialty={specialty} />
-          </>
-        )}
+        {specialty && <SpecialtyContent key={specialty.id} specialty={specialty} />}
         {(specialties.isPending || specialties.isError) && (
           <BookingMessage
             loading={specialties.isPending}

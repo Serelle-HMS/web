@@ -98,9 +98,7 @@
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition:
-    background 0.18s ease,
-    transform 0.18s ease;
+  transition: background 0.18s ease, transform 0.18s ease;
 }
 
 .clinic-sidebar__cta:hover {
@@ -206,9 +204,7 @@
   color: var(--color-ink);
   font-size: 13px;
   text-decoration: none;
-  transition:
-    border-color 0.16s ease,
-    background 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .clinic-days a:hover {

@@ -4,60 +4,32 @@ import './AboutUsPage.css';
 
 function HLetterGraphic() {
   return (
-    <svg
-      className="main-letter main-letter--h"
-      viewBox="0 0 232 210"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className="main-letter main-letter--h" viewBox="0 0 232 210" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient
-          id="h-shadow-l"
-          x1="52"
-          y1="199"
-          x2="52"
-          y2="210"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id="h-shadow-l" x1="52" y1="199" x2="52" y2="210" gradientUnits="userSpaceOnUse">
           <stop stopOpacity="0.05" />
           <stop offset="1" stopOpacity="0" />
         </linearGradient>
-        <linearGradient
-          id="h-shadow-r"
-          x1="180"
-          y1="199"
-          x2="180"
-          y2="210"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id="h-shadow-r" x1="180" y1="199" x2="180" y2="210" gradientUnits="userSpaceOnUse">
           <stop stopOpacity="0.05" />
           <stop offset="1" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d="M18 199.062L0 210H108L88 199.062H18Z" fill="url(#h-shadow-l)" />
       <path d="M144 199.062L126 210H232L214 199.062H144Z" fill="url(#h-shadow-r)" />
-      <path d="M36 0H69.2V85H162.8V0H196V199.945H162.8V113H69.2V199.945H36V0Z" fill="#01A1BC" />
+      <path
+        d="M36 0H69.2V85H162.8V0H196V199.945H162.8V113H69.2V199.945H36V0Z"
+        fill="#01A1BC"
+      />
     </svg>
   );
 }
 
 function LLetterGraphic() {
   return (
-    <svg
-      className="main-letter main-letter--l"
-      viewBox="0 0 205 210"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className="main-letter main-letter--l" viewBox="0 0 205 210" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient
-          id="l-shadow"
-          x1="102"
-          y1="199"
-          x2="102"
-          y2="210"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id="l-shadow" x1="102" y1="199" x2="102" y2="210" gradientUnits="userSpaceOnUse">
           <stop stopOpacity="0.05" />
           <stop offset="1" stopOpacity="0" />
         </linearGradient>
@@ -83,8 +55,7 @@ const CLINIC_SPACES = [
   },
   {
     title: 'Gói tầm soát sức khỏe bài bản',
-    caption:
-      'Các hạng mục xét nghiệm máu, nước tiểu và chẩn đoán hình ảnh phối hợp trong một buổi.',
+    caption: 'Các hạng mục xét nghiệm máu, nước tiểu và chẩn đoán hình ảnh phối hợp trong một buổi.',
     image: '/images/packages/hm-tt25-nu.webp',
     to: '/goi-kham',
   },
@@ -112,8 +83,7 @@ export function AboutUsPage() {
               Về chúng tôi
             </h1>
             <p>
-              Phòng khám Đa khoa SERELLE kết hợp chuẩn mực y khoa hiện đại với quy trình tiếp nhận
-              khoa học, nhẹ nhàng và minh bạch.
+              Phòng khám Đa khoa SERELLE kết hợp chuẩn mực y khoa hiện đại với quy trình tiếp nhận khoa học, nhẹ nhàng và minh bạch.
             </p>
           </div>
         </div>
@@ -134,34 +104,24 @@ export function AboutUsPage() {
               Phòng khám Đa khoa ngoại trú tận tâm &amp; chuẩn mực
             </h2>
             <p>
-              SERELLE hướng đến trải nghiệm chăm sóc sức khỏe lấy người bệnh làm trung tâm với chi
-              phí công khai và quy trình đặt lịch rõ ràng. Từ tiếp nhận, sàng lọc tiền sử dị ứng đến
-              trả kết quả và đơn thuốc đều được kết nối liền mạch trên một hồ sơ thống nhất.
+              SERELLE hướng đến trải nghiệm chăm sóc sức khỏe lấy người bệnh làm trung tâm với chi phí công khai và quy trình đặt lịch rõ ràng. Từ tiếp nhận, sàng lọc tiền sử dị ứng đến trả kết quả và đơn thuốc đều được kết nối liền mạch trên một hồ sơ thống nhất.
             </p>
             <p>
-              Quy tụ 30 bác sĩ thuộc 6 chuyên khoa lâm sàng cùng 8 gói tầm soát tổng quát, SERELLE
-              tối ưu thời gian thăm khám để mỗi buổi hẹn đều diễn ra chu đáo, không vội vã.
+              Quy tụ 30 bác sĩ thuộc 6 chuyên khoa lâm sàng cùng 8 gói tầm soát tổng quát, SERELLE tối ưu thời gian thăm khám để mỗi buổi hẹn đều diễn ra chu đáo, không vội vã.
             </p>
           </div>
         </div>
       </section>
 
-      <section
-        className="about-split about-split--reverse"
-        aria-labelledby="about-philosophy-title"
-      >
+      <section className="about-split about-split--reverse" aria-labelledby="about-philosophy-title">
         <div className="about-split__panel">
           <div className="about-split__content">
             <h2 id="about-philosophy-title">Sứ mệnh &amp; Cội nguồn SERELLE</h2>
             <p>
-              Tên gọi <strong>SERELLE</strong> là sự giao thoa giữa tinh thần <em>Serene</em> (tĩnh
-              tại, an yên) và triết lý y học Hy Lạp cổ đại <strong>Iatrikē (Ἰατρική)</strong> — nghệ
-              thuật chăm sóc, chữa lành bằng tri thức chuẩn xác kết hợp lòng thấu cảm.
+              Tên gọi <strong>SERELLE</strong> là sự giao thoa giữa tinh thần <em>Serene</em> (tĩnh tại, an yên) và triết lý y học Hy Lạp cổ đại <strong>Iatrikē (Ἰατρική)</strong> — nghệ thuật chăm sóc, chữa lành bằng tri thức chuẩn xác kết hợp lòng thấu cảm.
             </p>
             <p>
-              Lấy biểu tượng nữ thần sức khỏe <em>Hygeia</em> làm kim chỉ nam, chúng tôi đồng hành
-              cùng người bệnh từ bước phòng ngừa chủ động đến điều trị chuyên khoa, giữ cho mọi lần
-              thăm khám luôn bình an và đáng tin cậy.
+              Lấy biểu tượng nữ thần sức khỏe <em>Hygeia</em> làm kim chỉ nam, chúng tôi đồng hành cùng người bệnh từ bước phòng ngừa chủ động đến điều trị chuyên khoa, giữ cho mọi lần thăm khám luôn bình an và đáng tin cậy.
             </p>
           </div>
         </div>
@@ -197,8 +157,7 @@ export function AboutUsPage() {
                 <span className="teal-txt">thể chất &amp; tinh thần</span>
               </h3>
               <p className="desc txt-center">
-                Theo tinh thần Hygeia của y học Hy Lạp, sức khỏe bền vững khởi nguồn từ cân bằng
-                toàn diện cả thể chất lẫn tâm lý người bệnh.
+                Theo tinh thần Hygeia của y học Hy Lạp, sức khỏe bền vững khởi nguồn từ cân bằng toàn diện cả thể chất lẫn tâm lý người bệnh.
               </p>
             </div>
           </div>
@@ -217,8 +176,7 @@ export function AboutUsPage() {
                 <span className="teal-txt">trong từng buổi khám</span>
               </h3>
               <p className="desc txt-center">
-                Lắng nghe kiên nhẫn và giải thích cặn kẽ từng chỉ số để người bệnh luôn thấy an tâm,
-                được tôn trọng trong mọi khoảnh khắc.
+                Lắng nghe kiên nhẫn và giải thích cặn kẽ từng chỉ số để người bệnh luôn thấy an tâm, được tôn trọng trong mọi khoảnh khắc.
               </p>
             </div>
           </div>
@@ -240,8 +198,7 @@ export function AboutUsPage() {
                 <span className="teal-txt">và chuẩn xác lâm sàng</span>
               </h3>
               <p className="desc txt-center">
-                Khởi nguồn từ Iatrikē, mọi đơn thuốc và chỉ định đều được đối chiếu dị ứng, bệnh sử
-                và phác đồ y khoa minh bạch.
+                Khởi nguồn từ Iatrikē, mọi đơn thuốc và chỉ định đều được đối chiếu dị ứng, bệnh sử và phác đồ y khoa minh bạch.
               </p>
             </div>
           </div>
@@ -260,8 +217,7 @@ export function AboutUsPage() {
                 <span className="teal-txt">đồng hành dài lâu</span>
               </h3>
               <p className="desc txt-center">
-                Lưu giữ xuyên suốt lịch sử khám, đơn thuốc và kết quả qua từng lần hẹn giúp bác sĩ
-                chăm sóc liên tục và hiệu quả.
+                Lưu giữ xuyên suốt lịch sử khám, đơn thuốc và kết quả qua từng lần hẹn giúp bác sĩ chăm sóc liên tục và hiệu quả.
               </p>
             </div>
           </div>
@@ -273,8 +229,7 @@ export function AboutUsPage() {
           <h2 id="about-stats-title">Phòng khám Đa khoa SERELLE qua những con số</h2>
           <div className="about-stats__grid">
             <p className="about-stats__lead">
-              Mọi chuyên khoa và hồ sơ khám trên SERELLE được chuẩn hóa theo quy trình ngoại trú
-              khép kín, rõ ràng từng bước.
+              Mọi chuyên khoa và hồ sơ khám trên SERELLE được chuẩn hóa theo quy trình ngoại trú khép kín, rõ ràng từng bước.
             </p>
             <dl className="about-stats__numbers">
               <div>
@@ -303,8 +258,7 @@ export function AboutUsPage() {
           <header className="about-spaces__head">
             <h2 id="about-spaces-title">Cơ sở vật chất &amp; dịch vụ của SERELLE</h2>
             <p>
-              Không gian tiếp nhận chuyên nghiệp, phòng khám chuyên khoa sạch sẽ và quy trình tầm
-              soát sức khỏe bài bản.
+              Không gian tiếp nhận chuyên nghiệp, phòng khám chuyên khoa sạch sẽ và quy trình tầm soát sức khỏe bài bản.
             </p>
           </header>
 

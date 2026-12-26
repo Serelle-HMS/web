@@ -15,6 +15,7 @@ export function BookingFrame({
   subtitle?: string;
   step?: 1 | 2 | 3 | 4;
   children: ReactNode;
+  bookingRecord?: boolean;
   demoPlacement?: 'header' | 'footer';
 }) {
   useEffect(() => {

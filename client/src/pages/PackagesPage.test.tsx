@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { expect, it } from 'vitest';
-import packages from '../lib/fixtures/health-packages.json';
+import { MOCK_HEALTH_PACKAGES as packages } from '../api/mocks/health-packages.mock';
 import { RouteGuard } from '../routes';
 import { renderWithProviders } from '../test/render';
 import { PackageDetailPage } from './PackageDetailPage';

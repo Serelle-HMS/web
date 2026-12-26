@@ -9,14 +9,7 @@
   --booking-tint: #f3f5f6;
   --booking-banner: var(--color-brand-wash);
   color: var(--booking-ink);
-  font-family: var(
-    --font-sans,
-    'Lexend',
-    'Plus Jakarta Sans',
-    system-ui,
-    -apple-system,
-    sans-serif
-  );
+  font-family: var(--font-sans, 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
   font-size: 14px;
   line-height: 1.5;
   background: var(--booking-ground);
@@ -123,9 +116,7 @@
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .booking-template-shortcuts button + button {
@@ -452,9 +443,7 @@
   color: var(--booking-ink);
   font-size: 14.5px;
   font-weight: 400;
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .booking-template-fields :is(input, textarea)::placeholder {
@@ -509,10 +498,7 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .booking-template-choices button:hover:not(:disabled) {
@@ -588,9 +574,7 @@
   border-radius: 12px;
   background: var(--booking-surface);
   cursor: pointer;
-  transition:
-    border-color 0.16s ease,
-    background-color 0.16s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .booking-confirm-method[data-selected='true'] {
@@ -722,9 +706,7 @@
   outline-offset: 2px;
 }
 
-.booking-template
-  :is(.booking-template-section, .booking-template-contact, .booking-template-support)
-  a {
+.booking-template :is(.booking-template-section, .booking-template-contact, .booking-template-support) a {
   color: var(--booking-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -879,10 +861,7 @@
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
 .booking-mode-tab[aria-pressed='true'] {
@@ -915,9 +894,12 @@
 .booking-person-allergy__head a {
   font-size: 13px;
   font-weight: 600;
+  color: var(--color-brand-ink);
+  text-decoration: none;
+}
+
+.booking-person-allergy__head a:hover {
   color: var(--color-brand);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .booking-package-preview {
@@ -955,9 +937,27 @@
   margin-top: 2px;
   font-size: 12.5px;
   font-weight: 600;
+  color: var(--color-brand-ink);
+  text-decoration: none;
+}
+
+.booking-package-preview a:hover {
   color: var(--color-brand);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+}
+
+.booking-consent-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-ink);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booking-consent-link:hover {
+  color: var(--color-brand);
 }
 
 @media (max-width: 520px) {

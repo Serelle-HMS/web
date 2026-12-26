@@ -1,6 +1,6 @@
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { dayjs, formatDateVN, formatShortDateVN } from '../lib/time';
+import { dayjs, formatDateVN, formatShortDateVN, isWeekday } from '../lib/time';
 import './BookingControls.css';
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -12,44 +12,47 @@ export function BookingDatePicker({
   value,
   selectableDates,
   enableYearMonthSelect = false,
+  weekdaysOnly = false,
+  minDate,
   maxDate,
   disabled,
   placeholder = 'Chọn ngày',
+  ariaLabel,
   onChange,
 }: {
   name?: string;
   value: string;
   selectableDates?: string[];
   enableYearMonthSelect?: boolean;
+  weekdaysOnly?: boolean;
+  minDate?: string;
   maxDate?: string;
   disabled?: boolean;
   placeholder?: string;
+  ariaLabel?: string;
   onChange: (nextDate: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [openAbove, setOpenAbove] = useState(false);
   const [calView, setCalView] = useState<CalView>('days');
   const availableSet = selectableDates ? new Set(selectableDates) : null;
   const initialMonth = dayjs(value || selectableDates?.[0] || '1995-01-01').startOf('month');
   const [viewMonth, setViewMonth] = useState(initialMonth);
+  const [previousValue, setPreviousValue] = useState(value);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const [previousValue, setPreviousValue] = useState(value);
-  if (value !== previousValue) {
+  if (previousValue !== value) {
     setPreviousValue(value);
     if (value) setViewMonth(dayjs(value).startOf('month'));
   }
 
   useEffect(() => {
     if (!open) return;
-    function closePicker() {
-      setCalView('days');
-      setOpen(false);
-    }
     function onPointerDown(e: PointerEvent) {
-      if (e.target instanceof Node && !rootRef.current?.contains(e.target)) closePicker();
+      if (e.target instanceof Node && !rootRef.current?.contains(e.target)) setOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') closePicker();
+      if (e.key === 'Escape') setOpen(false);
     }
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -70,7 +73,11 @@ export function BookingDatePicker({
   }
 
   const currentYear = dayjs().year();
-  const years = Array.from({ length: currentYear - 1929 }, (_, idx) => currentYear - idx);
+  const minYear = minDate ? dayjs(minDate).year() : 1930;
+  const maxYear = maxDate
+    ? Math.max(currentYear, dayjs(maxDate).year())
+    : Math.max(currentYear, value ? dayjs(value).year() : currentYear);
+  const years = Array.from({ length: Math.max(1, maxYear - minYear + 1) }, (_, idx) => maxYear - idx);
 
   return (
     <div className="booking-ctrl" ref={rootRef}>
@@ -79,10 +86,15 @@ export function BookingDatePicker({
         type="button"
         className="booking-ctrl__trigger"
         aria-expanded={open}
-        aria-label={enableYearMonthSelect ? 'Chọn ngày sinh' : 'Chọn ngày khám'}
+        aria-label={ariaLabel ?? (enableYearMonthSelect ? 'Chọn ngày sinh' : 'Chọn ngày khám')}
         disabled={disabled}
         onClick={() => {
-          if (open) setCalView('days');
+          if (!open && rootRef.current) {
+            const rect = rootRef.current.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            setOpenAbove(spaceBelow < 340 && rect.top > spaceBelow);
+            setCalView('days');
+          }
           setOpen(!open);
         }}
       >
@@ -91,30 +103,23 @@ export function BookingDatePicker({
             value ? 'booking-ctrl__value' : 'booking-ctrl__value booking-ctrl__value--placeholder'
           }
         >
-          {value
-            ? enableYearMonthSelect
-              ? formatShortDateVN(value)
-              : formatDateVN(value)
-            : placeholder}
+          {value ? (enableYearMonthSelect ? formatShortDateVN(value) : formatDateVN(value)) : placeholder}
         </span>
-        <CalendarDays
-          size={17}
-          strokeWidth={1.85}
-          className="booking-ctrl__icon"
-          aria-hidden="true"
-        />
+        <CalendarDays size={17} strokeWidth={1.85} className="booking-ctrl__icon" aria-hidden="true" />
       </button>
 
       {open && (
-        <div className="booking-cal" role="dialog" aria-label="Lịch chọn ngày">
+        <div
+          className={openAbove ? 'booking-cal booking-cal--top' : 'booking-cal'}
+          role="dialog"
+          aria-label="Lịch chọn ngày"
+        >
           <div className="booking-cal__head">
             <button
               type="button"
               className="booking-cal__nav"
               aria-label="Tháng trước"
-              onClick={() =>
-                setViewMonth((m) => m.subtract(1, calView === 'years' ? 'year' : 'month'))
-              }
+              onClick={() => setViewMonth((m) => m.subtract(1, calView === 'years' ? 'year' : 'month'))}
             >
               <ChevronLeft size={17} />
             </button>
@@ -202,7 +207,9 @@ export function BookingDatePicker({
                   if (!dateStr) return <span key={`empty-${idx}`} />;
                   const isSelectable = availableSet
                     ? availableSet.has(dateStr)
-                    : !maxDate || dateStr <= maxDate;
+                    : (!minDate || dateStr >= minDate) &&
+                      (!maxDate || dateStr <= maxDate) &&
+                      (!weekdaysOnly || isWeekday(dateStr));
                   const isSelected = dateStr === value;
                   return (
                     <button

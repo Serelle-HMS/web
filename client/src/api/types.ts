@@ -1,4 +1,4 @@
-import type { DOCTOR_TITLES, TimeSlot } from '../lib/rules';
+import type { TimeSlot } from '../lib/rules';
 
 export type { TimeSlot };
 
@@ -688,15 +688,149 @@ export interface DoctorLabResultsResponse extends Paginated<DoctorLabResultListI
   };
 }
 
-// Cổng quản trị: A1 Tổng quan (SE-99, SE-100). Các trường "...Change" là phần trăm so với kỳ trước,
-// null khi kỳ trước không có số liệu để so.
-export type AdminCapacityPeriod = 'WEEK' | 'MONTH';
-export type AdminRecentPeriod = 'LAST_7_DAYS' | 'LAST_30_DAYS';
-export type AdminUpcomingPeriod = 'WEEK' | 'NEXT_WEEK';
-export type AdminWeekCount = 6 | 12;
-export type AdminAgeGroup = 'OVER_60' | '45_60' | '30_45' | '18_30' | 'UNDER_18';
+// ============================================================================
+// MR03 · Khai báo sức khỏe trước buổi khám (phía Bác sĩ xem & xác nhận)
+// ============================================================================
 
-export interface AdminCapacityStats {
+export interface DoctorPreVisitDeclaration {
+  appointmentId: number;
+  hasDeclaration: boolean;
+  submittedAt: string | null;
+  confirmedAt: string | null;
+  confirmedByDoctor: string | null;
+  emergencyContact: {
+    name: string;
+    relation: string;
+    phone: string;
+  } | null;
+  reason: string;
+  symptom: string;
+  onset: string;
+  severity: string;
+  diagnosedHistory: string;
+  allergySummary: string;
+  currentMedications: {
+    name: string;
+    dose: string;
+    usage: string;
+  }[];
+  attachments: {
+    name: string;
+    type: string;
+    url?: string;
+  }[];
+}
+
+// ============================================================================
+// MR04–MR09 · Quản lý phiên bản bệnh án & Yêu cầu hiệu chỉnh
+// ============================================================================
+
+export type RecordVersionStatus = 'DRAFT' | 'PUBLISHED';
+
+export interface MedicalRecordVersion {
+  id: number;
+  versionNumber: number;
+  status: RecordVersionStatus;
+  resultText: string;
+  labResults: string | null;
+  followUpDate: string | null;
+  prescription: PrescriptionMedication[];
+  images: {
+    id: number;
+    name: string;
+    url: string;
+  }[];
+  authorDoctorName: string;
+  reason: string;
+  linkedRequestCode: string | null;
+  createdAt: string;
+  publishedAt: string | null;
+}
+
+export interface MedicalRecordVersionsResponse {
+  appointmentId: number;
+  recordCode: string;
+  patientName: string;
+  patientCode: string;
+  specialtyName: string;
+  visitDate: string;
+  currentPublishedVersion: number;
+  versions: MedicalRecordVersion[];
+}
+
+export type AmendmentCategory =
+  | 'DIAGNOSIS'
+  | 'LAB'
+  | 'PRESCRIPTION'
+  | 'FOLLOW_UP'
+  | 'OTHER';
+
+export type AmendmentRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface AmendmentRequestItem {
+  id: number;
+  requestCode: string;
+  appointmentId: number;
+  recordCode: string;
+  targetVersionNumber: number;
+  patientId: number;
+  patientName: string;
+  patientCode: string;
+  doctorName: string;
+  specialtyName: string;
+  visitDate: string;
+  category: AmendmentCategory;
+  requestedContent: string;
+  reason: string;
+  status: AmendmentRequestStatus;
+  createdAt: string;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  reviewerNote: string | null;
+  publishedVersionNumber: number | null;
+}
+
+export interface DoctorAmendmentsResponse {
+  counts: {
+    all: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+  };
+  items: AmendmentRequestItem[];
+}
+
+// ============================================================================
+// Sprint 3 · Cổng quản trị (A1–A7, MR10, MR11)
+// ============================================================================
+
+export type AdminAppointmentRowStatus =
+  | 'WAITING'
+  | 'ARRIVED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'NO_SHOW'
+  | 'CANCELLED';
+
+export type AdminAuditAction =
+  | 'LOGIN'
+  | 'LOCK_ACCOUNT'
+  | 'UNLOCK_ACCOUNT'
+  | 'CREATE_DOCTOR'
+  | 'UPDATE_CATALOG'
+  | 'CREATE_RECORD'
+  | 'UPDATE_RECORD'
+  | 'COMPLETE_RECORD'
+  | 'OPEN_PATIENT_RECORD'
+  | 'PUBLISH_VERSION'
+  | 'CREATE_AMENDMENT'
+  | 'APPROVE_AMENDMENT'
+  | 'REJECT_AMENDMENT'
+  | 'UPDATE_ARTICLE';
+
+export type AdminAuditGroup = 'ACCOUNT' | 'RECORD' | 'CATALOG';
+
+export interface AdminStatsCapacity {
   from: string;
   to: string;
   booked: number;
@@ -707,12 +841,12 @@ export interface AdminCapacityStats {
   acceptingDoctors: number;
 }
 
-export interface AdminPatientProfileStats {
+export interface AdminStatsPatients {
   totalProfiles: number;
   newProfiles: number;
 }
 
-export interface AdminReturnRate {
+export interface AdminStatsReturnRate {
   returnVisits: number;
   totalVisits: number;
   rate: number;
@@ -721,45 +855,92 @@ export interface AdminReturnRate {
 
 export interface AdminVisitsByMonth {
   year: number;
-  months: { month: number; completed: number; cancelled: number }[];
+  months: {
+    month: number;
+    completed: number;
+    cancelled: number;
+  }[];
   totalCompleted: number;
   totalCancelled: number;
   completedChange: number | null;
   cancelledChange: number | null;
 }
 
-export interface AdminSpecialtyVisits {
+export interface AdminSpecialtyVisitStat {
   specialtyId: number;
   name: string;
   booked: number;
   completed: number;
 }
 
-export interface AdminUpcomingSchedule {
-  doctor: { id: number; fullName: string; title: string };
-  specialty: { id: number; name: string };
+export interface AdminUpcomingItem {
+  doctor: {
+    id: number;
+    fullName: string;
+    title: string;
+  };
+  specialty: {
+    id: number;
+    name: string;
+  };
   date: string;
   count: number;
 }
 
-export interface AdminWeeklyPatients {
+export interface AdminPatientsByWeekItem {
   weekStart: string;
   newVisits: number;
   returnVisits: number;
 }
 
+export type AdminAgeGroupKey = 'OVER_60' | '45_60' | '30_45' | '18_30' | 'UNDER_18';
+
 export interface AdminAgeGroupStat {
-  group: AdminAgeGroup;
+  group: AdminAgeGroupKey;
   count: number;
   percent: number;
-  change: number | null;
+  change: number;
 }
 
-// Cổng quản trị: A3 Bệnh nhân (SE-103, SE-104) và khóa tài khoản dùng chung với A5.
-export interface AdminPatient {
+export interface AdminAppointmentItem {
+  id: number;
+  code: string;
+  date: string;
+  timeSlot: TimeSlot;
+  specialty: {
+    id: number;
+    name: string;
+  };
+  doctor: {
+    id: number;
+    fullName: string;
+    title: string;
+  };
+  patientCode: string;
+  price: number;
+  status: AdminAppointmentRowStatus;
+  paymentStatus: PaymentStatus;
+}
+
+export interface AdminAppointmentsResponse {
+  summary: {
+    from: string;
+    to: string;
+    total: number;
+    totalChange: number | null;
+    waiting: number;
+    completed: number;
+    noShowOrCancelled: number;
+  };
+  items: AdminAppointmentItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminPatientAccountItem {
   userId: number;
   email: string;
-  /** Các trường hồ sơ là null khi tài khoản chưa khai hồ sơ. */
   fullName: string | null;
   patientCode: string | null;
   dateOfBirth: string | null;
@@ -768,7 +949,7 @@ export interface AdminPatient {
   isActive: boolean;
 }
 
-export interface AdminPatientsResponse extends Paginated<AdminPatient> {
+export interface AdminPatientsResponse {
   summary: {
     total: number;
     totalChange: number | null;
@@ -776,64 +957,84 @@ export interface AdminPatientsResponse extends Paginated<AdminPatient> {
     locked: number;
     undeclared: number;
   };
+  items: AdminPatientAccountItem[];
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
-export interface AccountLockResult {
+export interface LockUserResponse {
   userId: number;
   isActive: boolean;
-  /** Chỉ có với tài khoản bác sĩ. */
   isAcceptingBookings?: boolean;
 }
 
-// Cổng quản trị: A7 Nhật ký hoạt động (SE-111, SE-112).
-export type AuditAction =
-  | 'LOGIN'
-  | 'LOCK_ACCOUNT'
-  | 'UNLOCK_ACCOUNT'
-  | 'CREATE_DOCTOR'
-  | 'UPDATE_CATALOG'
-  | 'CREATE_RECORD'
-  | 'UPDATE_RECORD'
-  | 'COMPLETE_RECORD'
-  | 'OPEN_PATIENT_RECORD';
-
-export interface AuditActor {
-  userId: number;
-  name: string;
-  role: Role;
-}
-
-export interface AuditLogItem {
+export interface AdminSpecialtyItem {
   id: number;
-  createdAt: string;
-  actor: AuditActor & { subtitle: string };
-  action: AuditAction;
-  targetLabel: string;
+  name: string;
+  shortDescription: string;
+  note: string;
+  price: number;
+  doctorCount: number;
+  acceptingDoctorCount?: number;
+  isActive: boolean;
 }
 
-export type AuditLogsResponse = Paginated<AuditLogItem>;
+export interface AdminSpecialtiesResponse {
+  summary: {
+    activeSpecialties: number;
+    totalSpecialties: number;
+    acceptingDoctors: number;
+    totalDoctors: number;
+    minPrice: number;
+    maxPrice: number;
+  };
+  items: AdminSpecialtyItem[];
+}
 
-export type DoctorTitle = (typeof DOCTOR_TITLES)[number];
+export interface AdminPackageItem {
+  slug: string;
+  name: string;
+  description: string;
+  audience: string;
+  specialties: string[];
+  itemCount: number;
+  price: number | null;
+  isActive: boolean;
+}
 
-/** Một dòng bác sĩ ở cổng quản trị (A5). */
-export interface AdminDoctor {
+export interface AdminPackagesResponse {
+  summary: {
+    total: number;
+    active: number;
+    paused: number;
+    pricedCount: number;
+    minPrice: number | null;
+    maxPrice: number | null;
+  };
+  items: AdminPackageItem[];
+}
+
+export interface AdminDoctorItem {
   doctorId: number;
   userId: number;
   fullName: string;
   title: string;
   email: string;
   avatarUrl: string | null;
-  specialty: { id: number; name: string };
+  specialty: {
+    id: number;
+    name: string;
+  };
   room: string;
   floor: string;
-  /** Câu giới thiệu kinh nghiệm, để trống với tài khoản mới tạo. */
   experience: string;
   createdAt: string;
   isActive: boolean;
   isAcceptingBookings: boolean;
 }
 
-export interface AdminDoctorsResponse extends Paginated<AdminDoctor> {
+export interface AdminDoctorsResponse {
   summary: {
     total: number;
     specialtyCount: number;
@@ -844,38 +1045,30 @@ export interface AdminDoctorsResponse extends Paginated<AdminDoctor> {
     pausedLocked: number;
     weeklyCapacity: number;
   };
+  items: AdminDoctorItem[];
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
-export interface CreateDoctorBody {
-  fullName: string;
-  title: DoctorTitle;
-  email: string;
-  tempPassword: string;
-  specialtyId?: number;
-  room: string;
-  floor: string;
-}
-
-/** Một giao dịch ở màn Thanh toán của cổng quản trị (A6). Chỉ có mã người bệnh (mục 5.47). */
-export interface AdminPayment {
+export interface AdminPaymentItem {
   id: number;
   code: string;
-  /** Giờ UTC dạng ISO. */
   paidAt: string;
   appointmentCode: string;
-  specialty: { id: number; name: string };
+  specialty: {
+    id: number;
+    name: string;
+  };
   patientCode: string;
   amount: number;
-  status: 'PAID' | 'REFUNDED';
-  /** Thu theo giá cũ của chuyên khoa. */
+  status: PaymentStatus;
   isOldPrice: boolean;
 }
 
-export interface AdminPaymentsResponse extends Paginated<AdminPayment> {
-  /** Theo kỳ và chuyên khoa đang lọc; không theo trạng thái và từ khóa. */
+export interface AdminPaymentsResponse {
   summary: {
     netRevenue: number;
-    /** So với kỳ liền trước; null khi kỳ trước không thu được tiền. */
     netRevenueChange: number | null;
     paidCount: number;
     paidRate: number;
@@ -883,64 +1076,64 @@ export interface AdminPaymentsResponse extends Paginated<AdminPayment> {
     refundedRate: number;
     refundedAmount: number;
   };
+  items: AdminPaymentItem[];
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
-/** Một dòng chuyên khoa ở cổng quản trị (A4). */
-export interface AdminSpecialty {
+export interface AdminAuditLogItem {
   id: number;
+  createdAt: string;
+  group: AdminAuditGroup;
+  actor: {
+    userId: number;
+    name: string;
+    role: Role;
+    subtitle: string;
+  };
+  action: AdminAuditAction;
+  targetLabel: string;
+}
+
+export interface AdminAuditLogsResponse {
+  items: AdminAuditLogItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminAuditActor {
+  userId: number;
   name: string;
-  shortDescription: string;
-  note: string;
-  price: number;
-  doctorCount: number;
-  isActive: boolean;
+  role: Role;
 }
 
-export interface AdminSpecialtiesResponse {
-  /** Tính trên mọi chuyên khoa, không phụ thuộc bộ lọc. */
-  summary: {
-    activeSpecialties: number;
-    totalSpecialties: number;
-    acceptingDoctors: number;
-    totalDoctors: number;
-    minPrice: number;
-    maxPrice: number;
-  };
-  items: AdminSpecialty[];
-}
+export type ArticlePublishStatus = 'DRAFT' | 'PUBLISHED' | 'HIDDEN';
 
-export interface UpdateSpecialtyBody {
-  name?: string;
-  shortDescription?: string;
-  note?: string;
-  /** null khi ô giá để trống, máy chủ trả lỗi cho đúng ô. */
-  price?: number | null;
-  isActive?: boolean;
-}
-
-/** Một phiếu ở màn Lịch đặt khám của cổng quản trị (A2). Không có tên người bệnh (mục 5.47). */
-export interface AdminAppointment {
+export interface AdminArticleItem {
   id: number;
-  code: string;
-  date: string;
-  timeSlot: string;
-  specialty: { id: number; name: string };
-  doctor: { id: number; fullName: string; title: string };
-  patientCode: string;
-  price: number;
-  status: VisitStatus | 'CANCELLED';
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverImageUrl: string;
+  specialtyId: number;
+  specialtyName: string;
+  category: string;
+  readingMinutes: number;
+  isFeatured: boolean;
+  status: ArticlePublishStatus;
+  publishedAt: string;
+  updatedAt: string;
 }
 
-export interface AdminAppointmentsResponse extends Paginated<AdminAppointment> {
-  /** Theo kỳ, chuyên khoa và bác sĩ đang lọc; không theo trạng thái và từ khóa. */
+export interface AdminArticlesResponse {
   summary: {
-    from: string;
-    to: string;
     total: number;
-    /** So với kỳ liền trước; null khi kỳ trước không có phiếu. */
-    totalChange: number | null;
-    waiting: number;
-    completed: number;
-    noShowOrCancelled: number;
+    published: number;
+    draft: number;
+    hidden: number;
   };
+  items: AdminArticleItem[];
 }

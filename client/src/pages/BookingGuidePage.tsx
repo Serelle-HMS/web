@@ -33,7 +33,7 @@ const GUIDE_STEPS = [
     icon: CreditCard,
     title: 'Xác nhận thông tin & thanh toán',
     detail:
-      'Rà soát lại thông tin người khám, cảnh báo dị ứng lâm sàng, thẻ BHYT (nếu có) rồi chọn Thanh toán trực tuyến (QR) hoặc Thanh toán tại phòng khám.',
+      'Rà soát lại thông tin người khám, cảnh báo dị ứng lâm sàng, thẻ BHYT (nếu có) rồi xác nhận để chuyển sang bước Thanh toán trực tuyến (QR hoặc Ví điện tử).',
   },
   {
     number: '04',
@@ -51,16 +51,14 @@ export function BookingGuidePage() {
   return (
     <section className="booking-guide" aria-labelledby="directory-title">
       <CareBanner title="Hướng dẫn đặt lịch" photo="guide">
-        Đặt lịch khám trực tuyến trong hai bước đơn giản. Hoàn tất hồ sơ bệnh nhân trước để tiết
-        kiệm thời gian tại quầy tiếp nhận.
+        Đặt lịch khám trực tuyến trong hai bước đơn giản. Hoàn tất hồ sơ bệnh nhân trước để tiết kiệm thời gian tại quầy tiếp nhận.
       </CareBanner>
 
       <div className="booking-guide__container">
         <header className="booking-guide__head">
           <h2>Quy trình 4 bước đặt lịch tại SERELLE</h2>
           <p>
-            Áp dụng thống nhất cho cả lượt khám chuyên khoa riêng lẻ và các gói tầm soát sức khỏe
-            tổng quát.
+            Áp dụng thống nhất cho cả lượt khám chuyên khoa riêng lẻ và các gói tầm soát sức khỏe tổng quát.
           </p>
         </header>
 
@@ -91,20 +89,14 @@ export function BookingGuidePage() {
             <ShieldAlert size={20} strokeWidth={1.8} aria-hidden="true" />
             <div>
               <h3>Khai báo tiền sử dị ứng</h3>
-              <p>
-                Cập nhật dị ứng thuốc, thực phẩm và mức độ phản ứng trong hồ sơ để bác sĩ sàng lọc
-                an toàn.
-              </p>
+              <p>Cập nhật dị ứng thuốc, thực phẩm và mức độ phản ứng trong hồ sơ để bác sĩ sàng lọc an toàn.</p>
             </div>
           </div>
           <div className="booking-guide__note">
             <FileHeart size={20} strokeWidth={1.8} aria-hidden="true" />
             <div>
               <h3>Theo dõi phiếu khám &amp; đơn thuốc</h3>
-              <p>
-                Mọi lịch hẹn, phiếu chuẩn bị và kết quả sau khám được lưu đồng bộ trong tài khoản
-                bệnh nhân.
-              </p>
+              <p>Mọi lịch hẹn, phiếu chuẩn bị và kết quả sau khám được lưu đồng bộ trong tài khoản bệnh nhân.</p>
             </div>
           </div>
         </div>
