@@ -26,6 +26,15 @@ function nextWeekdayDate(offsetStart = 1): string {
 }
 
 describe('Cross-flow mock integration (Patient <-> Doctor <-> Admin)', () => {
+  it.each(['benhnhan@serelle.test', 'admin@serelle.test', 'bs.tieuhoa1@serelle.test'])(
+    'từ chối mật khẩu sai của tài khoản demo %s',
+    async (email) => {
+      await expect(
+        resolveMockResponse('POST', '/api/auth/login', { email, password: 'wrong-demo-password' }),
+      ).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' });
+    },
+  );
+
   it('đồng bộ đặt lịch, thanh toán, đổi giá không ảnh hưởng phiếu cũ và hoàn tiền không trừ hai lần', async () => {
     const capBefore = await resolveMockResponse<AdminStatsCapacity>(
       'GET',

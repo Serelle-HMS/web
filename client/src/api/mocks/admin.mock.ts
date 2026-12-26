@@ -857,8 +857,14 @@ export function resolveMockLoginUser(emailRaw: string, password: string): User {
   if (!email || !password || password.length < 6) {
     throw createMockApiError(400, 'VALIDATION_ERROR', 'Email hoặc mật khẩu chưa hợp lệ.');
   }
+  if (!email.endsWith('@serelle.test')) {
+    throw createMockApiError(400, 'VALIDATION_ERROR', 'Chỉ dùng tài khoản demo @serelle.test.');
+  }
 
-  if (email === 'admin@serelle.test' || email.startsWith('admin')) {
+  if (email === 'admin@serelle.test') {
+    if (password !== 'serelle123') {
+      throw createMockApiError(401, 'INVALID_CREDENTIALS');
+    }
     const admin: User = {
       id: 99,
       email,
@@ -911,6 +917,9 @@ export function resolveMockLoginUser(emailRaw: string, password: string): User {
 
   if (email.includes('bacsi') || email.includes('doctor') || email.startsWith('bs.')) {
     const fallbackDoc = doctorAccounts[0];
+    if (password !== 'serelle123') {
+      throw createMockApiError(401, 'INVALID_CREDENTIALS');
+    }
     if (!fallbackDoc.isActive) {
       throw createMockApiError(
         403,
@@ -935,6 +944,9 @@ export function resolveMockLoginUser(emailRaw: string, password: string): User {
 
   // Tài khoản bệnh nhân
   const matchedPatient = patientAccounts.find((p) => p.email.toLowerCase() === email);
+  if (matchedPatient && password !== 'serelle123') {
+    throw createMockApiError(401, 'INVALID_CREDENTIALS');
+  }
   if (matchedPatient && !matchedPatient.isActive) {
     throw createMockApiError(
       403,
