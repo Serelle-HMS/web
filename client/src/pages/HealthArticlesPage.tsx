@@ -1,6 +1,9 @@
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Clock, Search } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { api } from '../api/client';
+import { USE_MOCKS } from '../api/mocks';
 import { CareBanner } from '../components/CareBanner';
 import { EmptyState } from '../components';
 import { ListingPagination } from '../components/ListingPagination';
@@ -9,8 +12,17 @@ import { normalizeSearchText } from '../lib/normalizeSearchText';
 import { paginate } from '../lib/paginate';
 import './HealthArticlesPage.css';
 
-const featured = HEALTH_ARTICLES_CATALOG.filter((item) => item.isFeatured);
-const categories = [...new Set(HEALTH_ARTICLES_CATALOG.map((item) => item.category))];
+function usePublishedHealthArticles(): HealthArticleItem[] {
+  const { data } = useQuery({
+    queryKey: ['public', 'articles'],
+    queryFn: ({ signal }) => api.get<HealthArticleItem[]>('/api/articles', { signal }),
+    enabled: USE_MOCKS,
+    initialData: HEALTH_ARTICLES_CATALOG,
+    staleTime: 30_000,
+  });
+  return data;
+}
+
 const publishedDate = new Intl.DateTimeFormat('vi-VN', {
   day: '2-digit',
   month: '2-digit',
@@ -21,7 +33,7 @@ const publishedDate = new Intl.DateTimeFormat('vi-VN', {
 function ArticleCover({ article }: { article: HealthArticleItem }) {
   return (
     <div className="health-story__cover">
-      <img
+        <img
         src={article.coverImageUrl}
         alt=""
         loading="eager"
@@ -76,7 +88,8 @@ function ArticlePreview({
 }
 
 export function HealthArticleHighlights() {
-  const [lead, ...remaining] = featured;
+  const articles = usePublishedHealthArticles();
+  const [lead, ...remaining] = articles.filter((item) => item.isFeatured);
   if (!lead) return null;
 
   return (
@@ -92,11 +105,14 @@ export function HealthArticleHighlights() {
 }
 
 function HealthArticleLibrary() {
+  const articles = usePublishedHealthArticles();
+  const featured = articles.filter((item) => item.isFeatured);
+  const categories = [...new Set(articles.map((item) => item.category))];
   const [params, setParams] = useSearchParams();
   const category = categories.find((item) => item === params.get('category')) ?? '';
   const search = params.get('q') ?? '';
   const query = normalizeSearchText(search);
-  const filtered = HEALTH_ARTICLES_CATALOG.filter(
+  const filtered = articles.filter(
     (article) =>
       (!category || article.category === category) &&
       normalizeSearchText(
@@ -121,8 +137,7 @@ function HealthArticleLibrary() {
   return (
     <section className="health-library" aria-labelledby="directory-title">
       <CareBanner title="Góc sức khỏe" photo="reading">
-        Kiến thức y khoa dễ hiểu giúp bạn chuẩn bị buổi khám, hiểu rõ chỉ số xét nghiệm và chăm sóc
-        chủ động mỗi ngày.
+        Kiến thức y khoa dễ hiểu giúp bạn chuẩn bị buổi khám, hiểu rõ chỉ số xét nghiệm và chăm sóc chủ động mỗi ngày.
       </CareBanner>
 
       <div className="health-library__container">
@@ -148,11 +163,7 @@ function HealthArticleLibrary() {
           </button>
         </form>
 
-        <section
-          aria-labelledby="health-results-title"
-          id="health-results"
-          className="health-library__section"
-        >
+        <section aria-labelledby="health-results-title" id="health-results" className="health-library__section">
           <h2 id="health-results-title" className="sr-only">
             Bài viết sức khỏe
           </h2>
@@ -182,11 +193,7 @@ function HealthArticleLibrary() {
 
           <div className="health-library__all">
             <h2 className="health-library__subhead">
-              {category
-                ? category
-                : query
-                  ? `Kết quả tìm kiếm (${filtered.length})`
-                  : 'Tất cả bài viết'}
+              {category ? category : query ? `Kết quả tìm kiếm (${filtered.length})` : 'Tất cả bài viết'}
             </h2>
             {results.items.length ? (
               <>
@@ -238,18 +245,22 @@ function ArticleRichBody({ content }: { content: string }) {
 }
 
 export function HealthArticlesPage() {
+  const articles = usePublishedHealthArticles();
   const { slug } = useParams();
   const { state } = useLocation();
   if (!slug) return <HealthArticleLibrary />;
 
-  const article = HEALTH_ARTICLES_CATALOG.find((item) => item.slug === slug);
+  const article = articles.find((item) => item.slug === slug);
   const librarySearch = typeof state?.librarySearch === 'string' ? state.librarySearch : '';
-  const related = HEALTH_ARTICLES_CATALOG.filter((item) => item.slug !== slug).slice(0, 3);
+  const related = articles.filter((item) => item.slug !== slug).slice(0, 3);
 
   return (
     <div className="health-article-page">
       <div className="health-article-shell">
-        <Link to={{ pathname: '/bai-viet', search: librarySearch }} className="health-article-back">
+        <Link
+          to={{ pathname: '/bai-viet', search: librarySearch }}
+          className="health-article-back"
+        >
           <ArrowLeft size={17} aria-hidden="true" />
           Quay lại Góc sức khỏe
         </Link>
@@ -288,8 +299,7 @@ export function HealthArticlesPage() {
               <div>
                 <h2>Cần trao đổi trực tiếp với bác sĩ {article.specialtyName}?</h2>
                 <p>
-                  Đặt lịch khám trước để lựa chọn khung giờ thuận tiện và không phải chờ đợi tại
-                  quầy tiếp nhận.
+                  Đặt lịch khám trước để lựa chọn khung giờ thuận tiện và không phải chờ đợi tại quầy tiếp nhận.
                 </p>
               </div>
               <div className="health-article-cta__actions">

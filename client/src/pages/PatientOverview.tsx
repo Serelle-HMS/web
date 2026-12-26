@@ -5,7 +5,8 @@ import { api } from '../api/client';
 import type { AppointmentListResponse, ExamResultDetail, ExamResultListItem } from '../api/types';
 import { useAuth } from '../contexts/AuthContext';
 import { statusLabels, ticketPath } from '../lib/bookingJourney';
-import { formatDateVN, formatTimeSlot, isSlotEnded, todayVN } from '../lib/time';
+import { schedulePath } from '../lib/clinicDoctors';
+import { formatDateVN, formatShortDateVN, formatTimeSlot, isSlotEnded, todayVN } from '../lib/time';
 import { CareBanner } from '../components/CareBanner';
 import './PatientPortal.css';
 
@@ -68,13 +69,8 @@ export function PatientOverview() {
   const detail = (id: number) => '/ket-qua-kham?appointmentId=' + id;
   return (
     <section className="patient-overview">
-      <CareBanner
-        title={user?.fullName ? 'Xin chào, ' + user.fullName : 'Xin chào bạn'}
-        photo="guide"
-      >
-        <Link className="booking-button" to="/dat-lich/chuyen-khoa">
-          Đặt lịch khám
-        </Link>
+      <CareBanner title={user?.fullName ? 'Xin chào, ' + user.fullName : 'Xin chào bạn'} photo="guide">
+        <Link className="booking-button" to="/dat-lich/chuyen-khoa">Đặt lịch khám</Link>
       </CareBanner>
       <div className="portal-columns">
         <section className="portal-card">
@@ -107,7 +103,7 @@ export function PatientOverview() {
                 </p>
               </div>
               <Link className="portal-card__action" to={ticketPath(next.id)}>
-                Xem phiếu hẹn →
+                Xem phiếu khám
               </Link>
             </>
           ) : (
@@ -131,11 +127,29 @@ export function PatientOverview() {
                 </p>
                 <p>{latest.summary}</p>
                 {followUp && followUp >= todayVN() && (
-                  <p>Bác sĩ hẹn tái khám ngày {formatDateVN(followUp)}.</p>
+                  <p>
+                    Bác sĩ hẹn tái khám ngày {formatDateVN(followUp)}.{' '}
+                    {visit.data && (
+                      <Link
+                        className="font-semibold text-brand-ink hover:text-brand"
+                        to={schedulePath(
+                          visit.data.specialty.id,
+                          visit.data.doctor.id,
+                          followUp,
+                          {
+                            followUpFrom: visit.data.appointmentId,
+                            reason: `Tái khám theo kết quả ngày ${formatShortDateVN(visit.data.date)}`,
+                          },
+                        )}
+                      >
+                        Đặt lịch ngay
+                      </Link>
+                    )}
+                  </p>
                 )}
               </div>
               <Link className="portal-card__action" to={detail(latest.appointmentId)}>
-                Đọc kết quả →
+                Xem kết quả khám
               </Link>
             </>
           ) : (
@@ -158,6 +172,10 @@ export function PatientOverview() {
           )}
           <Link to="/ho-so">
             <span>Thông tin cá nhân và dị ứng</span>
+            <ArrowUpRight aria-hidden="true" />
+          </Link>
+          <Link to="/thong-bao">
+            <span>Thông báo</span>
             <ArrowUpRight aria-hidden="true" />
           </Link>
         </div>

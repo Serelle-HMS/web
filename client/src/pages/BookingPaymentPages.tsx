@@ -1,7 +1,12 @@
-import { PatientModal as Modal } from '../components/PatientModal';
-import { PatientAllergyAlert } from '../components/PatientAllergyAlert';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ClipboardList, Copy, FileText } from 'lucide-react';
+import {
+  Check,
+  ClipboardList,
+  Copy,
+  FileText,
+  Mail,
+  Printer,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
@@ -13,10 +18,14 @@ import type {
   PaymentInfo,
   PaymentMethod,
 } from '../api/types';
-import { BookingSummary } from '../components';
+import { BookingSummary, Modal, useToast } from '../components';
+import {
+  PrintableInvoiceSheet,
+  PrintableTicketSheet,
+} from '../components/ClinicalPrintDocuments';
 import { PAYMENT_METHOD_LABELS as paymentLabels } from '../lib/labels';
 import { canPay, endpoint, paymentPath, statusLabels, ticketPath } from '../lib/bookingJourney';
-import { formatIssuedDate, formatDateVN, formatTimeSlot, formatVND } from '../lib/time';
+import { formatDateVN, formatTimeSlot, formatVND } from '../lib/time';
 import { BookingBack, BookingFrame, BookingMessage } from './BookingFrame';
 
 function useAppointment() {
@@ -89,52 +98,78 @@ export function CancelBooking({
           </button>
           <button
             type="button"
-            className="booking-button"
+            className="booking-button booking-button--danger"
             disabled={mutation.isPending}
             onClick={() => mutation.mutate()}
           >
-            {mutation.isPending ? 'Đang xử lý…' : paid ? 'Hủy và hoàn tiền' : 'Hủy phiếu'}
+            {mutation.isPending ? 'Đang xử lý…' : paid ? 'Hủy và hoàn tiền' : 'Xác nhận hủy phiếu'}
           </button>
         </>
       }
     >
       <p>
         {paid
-          ? `Số tiền hoàn lại trong bản minh họa là ${formatVND(appointment.price)}.`
-          : 'Phiếu đang chờ thanh toán. Bạn muốn hủy lịch hẹn này?'}
+          ? `Phiếu khám sẽ bị hủy và hoàn lại ${formatVND(appointment.price)} trong môi trường mô phỏng.`
+          : 'Phiếu đang chờ thanh toán. Sau khi hủy, khung giờ khám sẽ được giải phóng và bạn cần đặt lại nếu muốn khám.'}
       </p>
       {mutation.isError && <BookingMessage error={mutation.error} />}
     </Modal>
   );
 }
 
-function CopyField({ label, value }: { label: string; value: string }) {
-  const [message, setMessage] = useState('');
+function CopyField({
+  label,
+  value,
+  copyValue,
+  emphasize = false,
+}: {
+  label: string;
+  value: string;
+  copyValue?: string;
+  emphasize?: boolean;
+}) {
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState(false);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
-      setMessage('Đã sao chép');
+      await navigator.clipboard.writeText(copyValue ?? value);
+      setCopied(true);
+      setError(false);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setMessage('Không sao chép được. Hãy chọn và sao chép nội dung.');
+      setError(true);
     }
   }
   return (
-    <div>
+    <div className="booking-payment-kv__row">
       <dt>{label}</dt>
       <dd>
-        {value}{' '}
+        <span className={emphasize ? 'booking-payment-kv__code' : 'tabular-nums'}>{value}</span>
         <button
           type="button"
-          className="booking-copy"
+          className="booking-copy-btn"
+          data-copied={copied ? 'true' : undefined}
           aria-label={`Sao chép ${label}`}
           onClick={() => void copy()}
         >
-          <Copy size={13} className="inline" aria-hidden="true" />
+          {copied ? (
+            <>
+              <Check size={13} aria-hidden="true" />
+              Đã chép
+            </>
+          ) : (
+            <>
+              <Copy size={13} aria-hidden="true" />
+              Sao chép
+            </>
+          )}
         </button>
+        {error && (
+          <span className="sr-only" role="status">
+            Không sao chép được. Hãy chọn và sao chép thủ công.
+          </span>
+        )}
       </dd>
-      <span className="booking-muted" role="status">
-        {message}
-      </span>
     </div>
   );
 }
@@ -160,11 +195,15 @@ export function BookingPaymentPage() {
       navigate(ticketPath(updated.id), { replace: true });
     },
   });
+  const ticketCode = item ? `SL-${String(item.id).padStart(5, '0')}` : undefined;
+
   return (
     <BookingFrame
       title={paymentUnavailable ? 'Phiếu khám chờ thanh toán' : 'Thanh toán tiền khám'}
       subtitle={
-        paymentUnavailable ? undefined : 'Đây là bước thanh toán mô phỏng. Không chuyển tiền thật.'
+        paymentUnavailable
+          ? undefined
+          : 'Hoàn tất thanh toán trực tuyến để xác nhận lịch hẹn và nhận phiếu khám điện tử.'
       }
       step={4}
     >
@@ -185,10 +224,10 @@ export function BookingPaymentPage() {
           </div>
         </div>
       ) : (
-        <div className="booking-columns">
+        <div className="booking-columns booking-payment-layout">
           {paymentUnavailable ? (
-            <section className="booking-stack" role="status">
-              <p>Phiếu khám số {item.id} đang chờ thanh toán. Bạn chưa cần đặt lại lịch.</p>
+            <section className="booking-payment-card booking-stack" role="status">
+              <p>Phiếu khám {ticketCode} đang chờ thanh toán. Bạn chưa cần đặt lại lịch.</p>
               <p>Chưa tải được thông tin thanh toán. Vui lòng thử lại sau.</p>
               <div>
                 <button
@@ -201,38 +240,52 @@ export function BookingPaymentPage() {
               </div>
             </section>
           ) : (
-            <div className="booking-stack">
-              <div className="booking-panel booking-stack">
-                <h2>Phương thức thanh toán</h2>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {(['QR', 'EWALLET'] as const).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      disabled={pay.isPending}
-                      aria-pressed={method === value}
-                      className="booking-choice"
-                      onClick={() => setMethod(value)}
-                    >
-                      {paymentLabels[value]}
-                    </button>
-                  ))}
+            <div className="booking-payment-card">
+              <div className="booking-payment-head">
+                <div>
+                  <h2>Phương thức thanh toán</h2>
+                  <p className="booking-payment-sub">
+                    Chọn chuyển khoản ngân hàng qua mã QR hoặc thanh toán bằng ví điện tử.
+                  </p>
                 </div>
               </div>
-              <div className="booking-panel booking-stack">
-                {payment.isPending || payment.isError ? (
-                  <BookingMessage
-                    loading={payment.isPending}
-                    error={payment.error}
-                    onRetry={() => void payment.refetch()}
-                  />
-                ) : (
-                  payment.data && (
-                    <div className="booking-payment-info">
+
+              <div className="booking-payment-methods" role="group" aria-label="Chọn phương thức thanh toán">
+                {(['QR', 'EWALLET'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={pay.isPending}
+                    aria-pressed={method === value}
+                    className="booking-payment-method-btn"
+                    onClick={() => setMethod(value)}
+                  >
+                    <strong>{paymentLabels[value]}</strong>
+                    <span>
+                      {value === 'QR'
+                        ? 'Quét mã VietQR từ ứng dụng ngân hàng'
+                        : 'Quét mã trên ứng dụng ví điện tử'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="booking-payment-divider" />
+
+              {payment.isPending || payment.isError ? (
+                <BookingMessage
+                  loading={payment.isPending}
+                  error={payment.error}
+                  onRetry={() => void payment.refetch()}
+                />
+              ) : (
+                payment.data && (
+                  <div className="booking-payment-body">
+                    <div className="booking-payment-qr-box">
                       <img
                         className="booking-qr"
-                        width="150"
-                        height="150"
+                        width="164"
+                        height="164"
                         src={
                           method === 'QR'
                             ? '/images/booking-demo-qr.png'
@@ -240,52 +293,85 @@ export function BookingPaymentPage() {
                         }
                         alt={`Mã QR minh họa cho ${paymentLabels[method]}`}
                       />
-                      {method === 'EWALLET' ? (
-                        <dl className="booking-details" aria-live="polite">
-                          <div>
-                            <dt>Phương thức</dt>
-                            <dd>{paymentLabels.EWALLET}</dd>
-                          </div>
-                          <div>
-                            <dt>Số tiền</dt>
-                            <dd>{formatVND(payment.data.amount)}</dd>
-                          </div>
-                        </dl>
-                      ) : (
-                        <dl className="booking-details">
-                          <div>
-                            <dt>Ngân hàng</dt>
-                            <dd>{payment.data.bankName}</dd>
-                          </div>
-                          <CopyField label="Số tài khoản" value={payment.data.accountNumber} />
-                          <div>
-                            <dt>Chủ tài khoản</dt>
-                            <dd>{payment.data.accountName}</dd>
-                          </div>
-                          <CopyField label="Số tiền" value={formatVND(payment.data.amount)} />
-                          <CopyField
-                            label="Nội dung chuyển khoản"
-                            value={payment.data.transferContent}
-                          />
-                        </dl>
-                      )}
+                      <span className="booking-payment-qr-caption">
+                        {method === 'QR'
+                          ? 'Quét bằng ứng dụng ngân hàng'
+                          : 'Quét bằng ứng dụng ví điện tử'}
+                      </span>
                     </div>
-                  )
-                )}
-                {pay.isError && <BookingMessage error={pay.error} />}
-                <div className="booking-actions">
-                  <button
-                    type="button"
-                    className="booking-button booking-button--secondary"
-                    disabled={pay.isPending}
-                    onClick={() => setCancel(true)}
-                  >
-                    Hủy phiếu
-                  </button>
+
+                    {method === 'EWALLET' ? (
+                      <div className="booking-payment-ewallet-col">
+                        <dl className="booking-payment-kv" aria-live="polite">
+                          <div className="booking-payment-kv__row">
+                            <dt>Phương thức</dt>
+                            <dd>Ví điện tử SERELLE Pay</dd>
+                          </div>
+                          {ticketCode && (
+                            <div className="booking-payment-kv__row">
+                              <dt>Mã phiếu khám</dt>
+                              <dd className="booking-payment-kv__code">{ticketCode}</dd>
+                            </div>
+                          )}
+                          <div className="booking-payment-kv__row">
+                            <dt>Số tiền thanh toán</dt>
+                            <dd className="tabular-nums font-semibold text-brand-ink">
+                              {formatVND(payment.data.amount)}
+                            </dd>
+                          </div>
+                        </dl>
+                        <p className="booking-payment-ewallet-hint">
+                          Mở ứng dụng ví điện tử, quét mã QR bên trái rồi nhấn{' '}
+                          <strong>Xác nhận thanh toán</strong> để hoàn tất.
+                        </p>
+                      </div>
+                    ) : (
+                      <dl className="booking-payment-kv" aria-live="polite">
+                        <div className="booking-payment-kv__row">
+                          <dt>Ngân hàng</dt>
+                          <dd>{payment.data.bankName}</dd>
+                        </div>
+                        <CopyField label="Số tài khoản" value={payment.data.accountNumber} />
+                        <div className="booking-payment-kv__row">
+                          <dt>Chủ tài khoản</dt>
+                          <dd>{payment.data.accountName}</dd>
+                        </div>
+                        <CopyField
+                          label="Số tiền"
+                          value={formatVND(payment.data.amount)}
+                          copyValue={String(payment.data.amount)}
+                        />
+                        <CopyField
+                          label="Nội dung chuyển khoản"
+                          value={payment.data.transferContent}
+                          emphasize
+                        />
+                      </dl>
+                    )}
+                  </div>
+                )
+              )}
+
+              <p className="booking-payment-sim-note">
+                Môi trường mô phỏng — không phát sinh giao dịch chuyển tiền thật.
+              </p>
+
+              {pay.isError && <BookingMessage error={pay.error} />}
+
+              <div className="booking-payment-actions">
+                <button
+                  type="button"
+                  className="booking-button--danger-ghost"
+                  disabled={pay.isPending}
+                  onClick={() => setCancel(true)}
+                >
+                  Hủy phiếu khám
+                </button>
+                <div className="booking-payment-actions__right">
                   <BookingBack to="/lich-hen">Thanh toán sau</BookingBack>
                   <button
                     type="button"
-                    className="booking-button"
+                    className="booking-button booking-button--rect"
                     onClick={() => pay.mutate()}
                     disabled={!payment.data || pay.isPending}
                   >
@@ -296,6 +382,7 @@ export function BookingPaymentPage() {
             </div>
           )}
           <BookingSummary
+            ticketCode={ticketCode}
             specialtyName={item.specialty.name}
             doctorName={`${item.doctor.title} ${item.doctor.fullName}`}
             dateLabel={formatDateVN(item.date)}
@@ -328,7 +415,8 @@ export function BookingInvoice({ id, onClose }: { id: number; onClose: () => voi
   return (
     <Modal
       open
-      title="Hóa đơn khám bệnh"
+      title="Hóa đơn điện tử khám chữa bệnh"
+      maxWidthClass="max-w-[780px]"
       onClose={onClose}
       actions={
         <>
@@ -339,48 +427,26 @@ export function BookingInvoice({ id, onClose }: { id: number; onClose: () => voi
           >
             Đóng
           </button>
-          {item &&
-            (USE_MOCKS ? (
-              <button type="button" className="booking-button" onClick={() => window.print()}>
-                In hoặc lưu PDF
-              </button>
-            ) : (
-              <a className="booking-button" href={endpoint(id) + '/invoice.pdf'} download>
-                Tải PDF
-              </a>
-            ))}
+          {item && (
+            <button type="button" className="booking-button" onClick={() => window.print()}>
+              <Printer size={16} aria-hidden="true" />
+              In / Lưu PDF
+            </button>
+          )}
+          {item && !USE_MOCKS && (
+            <a
+              className="booking-button booking-button--secondary"
+              href={endpoint(id) + '/invoice.pdf'}
+              download
+            >
+              Tải PDF gốc
+            </a>
+          )}
         </>
       }
     >
       {item ? (
-        <div className="booking-stack booking-invoice">
-          <p>
-            <strong>{item.invoiceNumber}</strong> · {formatIssuedDate(item.issuedDate)}
-          </p>
-          <dl className="booking-details">
-            <div>
-              <dt>Đơn vị</dt>
-              <dd>{item.seller.name}</dd>
-              <dd>{item.seller.address}</dd>
-            </div>
-            <div>
-              <dt>Người khám</dt>
-              <dd>
-                {item.buyer.fullName} · {item.buyer.patientCode}
-              </dd>
-            </div>
-          </dl>
-          <p>Thanh toán bằng {paymentLabels[item.paymentMethod].toLocaleLowerCase('vi')}</p>
-          {item.items.map(({ description, amount }, index) => (
-            <div className="flex justify-between gap-3" key={index}>
-              <span>{description}</span>
-              <span>{formatVND(amount)}</span>
-            </div>
-          ))}
-          <p className="border-t border-line pt-2 font-semibold">
-            Tổng cộng {formatVND(item.total)}
-          </p>
-        </div>
+        <PrintableInvoiceSheet invoice={item} isPrintTarget />
       ) : (
         <BookingMessage
           loading={invoice.isPending}
@@ -407,7 +473,26 @@ export function BookingTicketPage() {
   const ticket = useAppointment();
   const item = ticket.data;
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
+  const sendReminder = useMutation({
+    mutationFn: (appointmentId: number) =>
+      api.post(`/api/appointments/${appointmentId}/send-reminder`),
+    onSuccess: () => {
+      showToast({
+        tone: 'success',
+        title: 'Đã gửi thử email nhắc lịch',
+        description: 'Email nhắc lịch khám đã được gửi đến hộp thư đăng ký của bạn.',
+      });
+    },
+    onError: (err) => {
+      showToast({
+        tone: 'error',
+        title: 'Chưa gửi được email nhắc',
+        description: err instanceof ApiError ? err.message : 'Vui lòng thử lại sau.',
+      });
+    },
+  });
   const isDetailView = searchParams.get('view') === 'detail';
   const location =
     item &&
@@ -416,7 +501,8 @@ export function BookingTicketPage() {
       .join(', ');
   const isPaid = item?.status === 'PAID';
   const ticketCode = item ? `SL-${String(item.id).padStart(5, '0')}` : '';
-  const prepCompleted = item ? readPrepCompletedCount(item.id) : 0;
+  const showPreparation = isPaid && USE_MOCKS;
+  const prepCompleted = showPreparation && item ? readPrepCompletedCount(item.id) : 0;
   const isPrepComplete = prepCompleted >= 6;
 
   return (
@@ -447,112 +533,100 @@ export function BookingTicketPage() {
             </h1>
             <p>
               {isDetailView
-                ? 'Thông tin phiếu hẹn khám và trạng thái chuẩn bị trước buổi khám.'
+                ? 'Thông tin phiếu hẹn khám của bạn.'
                 : isPaid
                   ? 'Lịch khám của bạn đã được xác nhận.'
                   : 'Kiểm tra thông tin lịch hẹn và hoàn tất thanh toán để giữ chỗ.'}
             </p>
           </div>
 
-          <section className="booking-ticket-card" aria-labelledby="ticket-detail-title">
-            <div className="booking-ticket-card__head">
-              <h2 id="ticket-detail-title">Phiếu hẹn khám</h2>
-              <div className="booking-ticket-card__meta">
-                <span className="booking-ticket-code">{ticketCode}</span>
-                <span className="booking-pill" data-state={item.status}>
-                  {isPaid && <Check aria-hidden="true" size={14} />}
-                  {statusLabels[item.status]}
-                </span>
+          {showPreparation && (
+            <section
+              className="ticket-prep-callout no-print"
+              aria-label="Chuẩn bị trước buổi khám"
+            >
+              <div>
+                <div className="ticket-prep-callout__eyebrow">
+                  <span>{isPrepComplete ? 'Đã hoàn tất khai báo' : 'Bước tiếp theo khuyên làm'}</span>
+                  <span className="ticket-prep-callout__progress">
+                    {Math.min(prepCompleted, 6)}/6 mục
+                  </span>
+                </div>
+                <h2>
+                  {isPrepComplete
+                    ? 'Hồ sơ chuẩn bị trước khám đã sẵn sàng'
+                    : 'Chuẩn bị thông tin trước khi đến khám'}
+                </h2>
+                <p>
+                  {isPrepComplete
+                    ? 'Bạn có thể mở lại để chỉnh sửa triệu chứng, thuốc đang dùng hoặc tài liệu đính kèm bất cứ lúc nào.'
+                    : 'Thử khai báo triệu chứng, tiền sử và thuốc đang dùng bằng dữ liệu minh họa.'}
+                </p>
+              </div>
+              <Link
+                className="booking-button no-underline-link shrink-0"
+                to={`/phieu-kham/${item.id}/chuan-bi`}
+              >
+                {isPrepComplete ? 'Cập nhật khai báo' : 'Bắt đầu chuẩn bị'}
+              </Link>
+            </section>
+          )}
+
+          {isPaid && (
+            <div className="ticket-utility-bar no-print">
+              <span className="ticket-utility-bar__label">Phiếu khám điện tử · {ticketCode}</span>
+              <div className="ticket-utility-bar__actions">
+                <button
+                  type="button"
+                  className="ticket-utility-btn"
+                  onClick={() => window.print()}
+                >
+                  <Printer size={15} aria-hidden="true" />
+                  In / Lưu PDF
+                </button>
+                <button
+                  type="button"
+                  className="ticket-utility-btn"
+                  disabled={sendReminder.isPending}
+                  onClick={() => sendReminder.mutate(item.id)}
+                >
+                  <Mail size={15} aria-hidden="true" />
+                  {sendReminder.isPending ? 'Đang gửi…' : 'Gửi email nhắc'}
+                </button>
               </div>
             </div>
+          )}
 
-            <dl className="booking-ticket-kv">
-              <div>
-                <dt>Bệnh nhân</dt>
-                <dd>
-                  {item.patient.fullName} ({item.patient.patientCode})
-                </dd>
-              </div>
-              <div>
-                <dt>Dịch vụ</dt>
-                <dd>Khám {item.specialty.name}</dd>
-              </div>
-              <div>
-                <dt>Bác sĩ</dt>
-                <dd>
-                  {item.doctor.title} {item.doctor.fullName}
-                </dd>
-              </div>
-              <div>
-                <dt>Ngày khám</dt>
-                <dd>
-                  {formatDateVN(item.date)} · {formatTimeSlot(item.timeSlot)}
-                </dd>
-              </div>
-              {item.ticketNumber != null && (
-                <div>
-                  <dt>Số thứ tự</dt>
-                  <dd>Số {String(item.ticketNumber).padStart(2, '0')}</dd>
-                </div>
-              )}
-              <div>
-                <dt>Địa điểm</dt>
-                <dd>{location || 'Phòng khám Đa khoa SERELLE'}</dd>
-              </div>
-              <div>
-                <dt>Chi phí</dt>
-                <dd>
-                  {formatVND(item.price)}
-                  {item.payment ? ` · ${paymentLabels[item.payment.method]}` : ''}
-                </dd>
-              </div>
-            </dl>
+          <PrintableTicketSheet
+            item={item}
+            ticketCode={ticketCode}
+            location={location ?? ''}
+            isPaid={isPaid}
+            isPrintTarget
+          />
 
-            {item.patient.allergyStatus === 'HAS' && (
-              <div className="mt-4">
-                <PatientAllergyAlert status="HAS" note={item.patient.allergyNote} />
-              </div>
-            )}
-
-            {isDetailView && isPaid ? (
-              <div className="booking-ticket-card__actions">
-                <Link className="booking-button booking-button--secondary" to="/lich-hen">
+          <div className="no-print flex w-full items-center justify-between gap-3">
+            {isPaid ? (
+              <button
+                type="button"
+                className="booking-button booking-button--secondary"
+                onClick={() => navigate('/lich-hen')}
+              >
+                Về lịch hẹn của tôi
+              </button>
+            ) : (
+              <>
+                <Link className="booking-button booking-button--secondary no-underline-link" to="/lich-hen">
                   Lịch hẹn của tôi
                 </Link>
-                <Link className="booking-button" to={`/phieu-kham/${item.id}/chuan-bi`}>
-                  {isPrepComplete ? 'Cập nhật khai báo →' : 'Chuẩn bị trước khám →'}
-                </Link>
-              </div>
-            ) : (
-              <div className="booking-ticket-card__actions">
-                {isPaid ? (
-                  <>
-                    <button
-                      type="button"
-                      className="booking-button booking-button--secondary"
-                      onClick={() => navigate('/lich-hen')}
-                    >
-                      Để sau
-                    </button>
-                    <Link className="booking-button" to={`/phieu-kham/${item.id}/chuan-bi`}>
-                      Chuẩn bị trước khám →
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link className="booking-button booking-button--secondary" to="/lich-hen">
-                      Lịch hẹn của tôi
-                    </Link>
-                    {canPay(item) && (
-                      <Link className="booking-button" to={paymentPath(item.id)}>
-                        Thanh toán ngay →
-                      </Link>
-                    )}
-                  </>
+                {canPay(item) && (
+                  <Link className="booking-button no-underline-link" to={paymentPath(item.id)}>
+                    Thanh toán ngay
+                  </Link>
                 )}
-              </div>
+              </>
             )}
-          </section>
+          </div>
         </div>
       )}
     </section>

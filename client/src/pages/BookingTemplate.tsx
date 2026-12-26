@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import './BookingTemplate.css';
+import type { ReactNode } from "react";
+import "./BookingTemplate.css";
 
 export function BookingTemplate({ children }: { children: ReactNode }) {
   return (

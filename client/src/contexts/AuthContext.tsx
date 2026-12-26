@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext } from 'react';
 import { ApiError, authApi, type AuthUser } from '../api/client';
 
 // Hằng số khóa cache đặt cùng AuthProvider để tránh phụ thuộc vòng giữa các module xác thực.
@@ -12,18 +12,12 @@ interface AuthContextValue {
   setUser: (user: AuthUser | null) => void;
   clearSession: () => void;
   logout: () => Promise<void>;
-  /** Tài khoản vừa bị khóa trong lúc đang dùng: P1 hiện lý do dưới ô mật khẩu. */
-  accountLocked: boolean;
-  setAccountLocked: (locked: boolean) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  // Giữ ở đây thay vì trong state của router, vì RouteGuard có thể chuyển về P1 cùng lúc
-  // và ghi đè state đó.
-  const [accountLocked, setAccountLocked] = useState(false);
 
   const { data: user = null, isLoading } = useQuery<AuthUser | null>({
     queryKey: AUTH_QUERY_KEY,
@@ -32,8 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const res = await authApi.me();
         return res.user;
       } catch (err) {
-        // Tài khoản bị khóa cũng coi như chưa đăng nhập; App chuyển về P1 và hiện lý do.
-        if (err instanceof ApiError && (err.status === 401 || err.code === 'ACCOUNT_LOCKED')) {
+        if (err instanceof ApiError && err.status === 401) {
           return null;
         }
         throw err;
@@ -45,8 +38,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setUser = useCallback(
     (nextUser: AuthUser | null) => {
-      // Vào được tài khoản (đăng nhập hoặc đăng ký) thì bỏ câu báo khóa của phiên trước.
-      if (nextUser) setAccountLocked(false);
       queryClient.setQueryData(AUTH_QUERY_KEY, nextUser);
     },
     [queryClient],
@@ -70,17 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clearSession]);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading,
-        setUser,
-        clearSession,
-        logout,
-        accountLocked,
-        setAccountLocked,
-      }}
-    >
+    <AuthContext.Provider value={{ user, isLoading, setUser, clearSession, logout }}>
       {children}
     </AuthContext.Provider>
   );

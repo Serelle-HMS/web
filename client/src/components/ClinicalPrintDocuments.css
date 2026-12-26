@@ -1,0 +1,1548 @@
+/* ==========================================================================
+   Hospital-Grade Clinical Sheets, Notification Hub & Medical Records CSS
+   Inspired by Vietnamese Ministry of Health forms (01/BV, NĐ 123/2020),
+   UMC Care / Hoàn Mỹ / Medlatec / Epic MyChart.
+   Zero permanent underlines · Crisp tabular numbers · Authentic A4 print
+   ========================================================================== */
+
+.no-underline-link,
+.no-underline-link:hover {
+  text-decoration: none;
+}
+
+.clinical-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-brand-tint);
+  background: var(--color-brand-wash);
+  color: var(--color-brand-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.clinical-action-link:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   P12 & P15 · Clinical Portal Notifications + Daily Pill Schedule
+   ========================================================================== */
+.notif-overview-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.notif-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.notif-stat__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-brand-wash);
+  color: var(--color-brand-ink);
+  flex: none;
+}
+
+.notif-stat__label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--color-ink-secondary);
+}
+
+.notif-stat__value {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(330px, 0.82fr);
+  gap: clamp(20px, 2.5vw, 28px);
+  align-items: start;
+}
+
+.notif-main {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.notif-upcoming {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px 18px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--color-brand-tint);
+  background: linear-gradient(135deg, #ffffff 0%, var(--color-brand-wash) 100%);
+  overflow: hidden;
+}
+
+.notif-upcoming::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--color-brand);
+}
+
+.notif-upcoming__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.notif-upcoming__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+}
+
+.notif-upcoming__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.notif-upcoming__title {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.notif-upcoming__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--color-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-upcoming__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.notif-card {
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.notif-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-line);
+  background: #fafcfd;
+}
+
+.notif-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.notif-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+}
+
+.notif-tabs button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.notif-tabs button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-brand-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(24, 47, 55, 0.08);
+}
+
+.notif-feed {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notif-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #ebf1f3;
+}
+
+.notif-item:last-child {
+  border-bottom: 0;
+}
+
+.notif-item[data-unread='true'] {
+  background: #f5fbfc;
+}
+
+.notif-item__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-brand-wash);
+  color: var(--color-brand-ink);
+}
+
+.notif-item__icon[data-type='PAYMENT_SUCCESS'] {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.notif-item__icon[data-type='FOLLOW_UP'] {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.notif-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notif-item__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.notif-item__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+
+.notif-item__time {
+  font-size: 12px;
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-item__body {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-ink-secondary);
+}
+
+.notif-item__foot {
+  margin-top: 10px;
+}
+
+/* ---------- Medication Schedule Hub (P15) ---------- */
+.med-hub {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.med-hub__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebf1f3;
+}
+
+.med-hub__head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.med-hub__count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-brand-wash);
+  color: var(--color-brand-ink);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.med-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.med-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #dbe5e8;
+  background: var(--color-paper);
+}
+
+.med-card[data-enabled='true'] {
+  background: #ffffff;
+  border-color: var(--color-brand-tint);
+}
+
+.med-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.med-card__time-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.med-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #dbe5e8;
+  background: var(--color-paper);
+}
+
+.med-row[data-enabled='true'] {
+  background: #ffffff;
+  border-color: var(--color-brand-tint);
+}
+
+.med-card__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.med-card__period {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #e9f4f6;
+  color: var(--color-brand-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.med-card__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.med-card__delete {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.med-card__delete:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.med-card__items {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--color-ink-secondary);
+}
+
+.med-card__items li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f7fafb;
+  border: 1px solid #e7eff2;
+}
+
+.med-card__items strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.med-form {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
+
+.med-form h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.med-rx-preview {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-brand-tint);
+  background: #f6fbfc;
+}
+
+.med-rx-preview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+}
+
+.med-rx-preview__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+}
+
+.med-rx-preview__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 4px;
+  border-top: 1px solid #e3eff2;
+}
+
+.med-rx-preview__list li:first-child {
+  border-top: 0;
+}
+
+.med-rx-preview__list strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.med-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.med-presets button {
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid #d5e2e6;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.med-presets button[aria-pressed='true'] {
+  border-color: var(--color-brand);
+  background: var(--color-brand-wash);
+  color: var(--color-brand-ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   P13 · Clinical Encounter & Lab Results Master-Detail Workspace
+   ========================================================================== */
+.exam-workspace {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.exam-list {
+  display: grid;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.exam-list__head {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: #f8fbfc;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+}
+
+.exam-list__btn {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 15px 16px;
+  border: 0;
+  border-bottom: 1px solid #ebf1f3;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exam-list__btn:last-child {
+  border-bottom: 0;
+}
+
+.exam-list__btn:hover {
+  background: #f6fafb;
+}
+
+.exam-list__btn[aria-current='true'] {
+  background: var(--color-brand-wash);
+}
+
+.exam-list__btn[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--color-brand);
+}
+
+.exam-list__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exam-list__spec {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.exam-list__date {
+  font-size: 12px;
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-list__doc {
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+}
+
+.exam-list__summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+}
+
+.exam-list__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.exam-list__tags span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #edf4f6;
+  color: var(--color-ink-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-detail-card {
+  display: grid;
+  gap: 18px;
+  padding: clamp(18px, 2.4vw, 26px);
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.exam-detail-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ebf1f3;
+}
+
+.exam-detail-toolbar__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-detail-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.print-only-sheet {
+  display: none;
+}
+
+/* Patient Header Strip inside Exam Summary (MyChart / Medlatec style) */
+.exam-patient-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid #d5e2e6;
+  background: #f8fbfc;
+}
+
+.exam-patient-banner__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-lab-table,
+.exam-rx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.exam-lab-table th,
+.exam-rx-table th {
+  padding: 9px 12px;
+  background: #f3f8f9;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.exam-lab-table td,
+.exam-rx-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #ebf1f3;
+  vertical-align: middle;
+  color: var(--color-ink);
+}
+
+.exam-lab-table tr:last-child td,
+.exam-rx-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.lab-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.lab-flag--normal {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.lab-flag--high,
+.lab-flag--low {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+/* ==========================================================================
+   Authentic Hospital A4 Print Sheets (Invoice NĐ 123, Ministry of Health Rx, Ticket)
+   ========================================================================== */
+.serelle-print-portal {
+  display: none;
+  font-family: var(--font-sans);
+}
+
+.clinical-doc {
+  position: relative;
+  background: #ffffff;
+  color: #11181c;
+  font-family: var(--font-sans);
+  border: 1px solid #9db2ba;
+  outline: 3px double #cddbe0;
+  outline-offset: -6px;
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.clinical-doc__watermark {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  font-size: clamp(46px, 8vw, 76px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(0, 120, 137, 0.045);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.clinical-doc > *:not(.clinical-doc__watermark) {
+  position: relative;
+}
+
+.clinical-doc__nation {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.clinical-doc__nation strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #11181c;
+}
+
+.clinical-doc__nation span {
+  display: inline-block;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #11181c;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #11181c;
+}
+
+.clinical-doc__masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.65fr);
+  gap: 16px;
+  align-items: start;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid #182f37;
+}
+
+.clinical-doc__org-sub {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #485f65;
+}
+
+.clinical-doc__clinic-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #07556B;
+}
+
+.clinical-doc__clinic-meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #34444b;
+}
+
+.clinical-doc__serial {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+  text-align: right;
+  font-size: 12px;
+  color: #243137;
+}
+
+.clinical-doc__serial strong {
+  font-size: 13.5px;
+  color: #b42318;
+  font-weight: 700;
+}
+
+.clinical-doc__title-block {
+  text-align: center;
+  margin: 16px 0 14px;
+}
+
+.clinical-doc__title-block h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #11181c;
+}
+
+.clinical-doc__title-block p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  color: #485f65;
+}
+
+.clinical-doc__section-heading {
+  margin: 12px 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #07556B;
+}
+
+.clinical-doc__admin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #7f97a0;
+  background: #ffffff;
+  margin-bottom: 14px;
+}
+
+.clinical-doc__cell {
+  display: grid;
+  gap: 2px;
+  padding: 8px 11px;
+  border-right: 1px solid #c3d4da;
+  border-bottom: 1px solid #c3d4da;
+  min-width: 0;
+}
+
+.clinical-doc__cell--span2 {
+  grid-column: span 2;
+}
+
+.clinical-doc__cell--span3 {
+  grid-column: 1 / -1;
+}
+
+.clinical-doc__cell-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #485f65;
+}
+
+.clinical-doc__cell-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: #11181c;
+  overflow-wrap: anywhere;
+}
+
+.clinical-doc__note-box {
+  padding: 10px 12px;
+  border: 1px solid #7f97a0;
+  background: #fbfdfe;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #11181c;
+  margin-bottom: 12px;
+}
+
+.clinical-doc__images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.clinical-doc__image-card {
+  margin: 0;
+  border: 1px solid #7f97a0;
+  background: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.clinical-doc__image-card img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-bottom: 1px solid #c3d4da;
+}
+
+.clinical-doc__image-card figcaption {
+  padding: 6px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #243137;
+}
+
+.clinical-doc__kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  padding: 10px 12px;
+  border: 1px solid #9cb1b9;
+  background: rgba(248, 252, 253, 0.7);
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.clinical-doc__kv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  line-height: 1.45;
+}
+
+.clinical-doc__kv-row--wide {
+  grid-column: 1 / -1;
+}
+
+.clinical-doc__kv-label {
+  color: #485f65;
+}
+
+.clinical-doc__kv-val {
+  font-weight: 600;
+  color: #11181c;
+}
+
+.clinical-doc__allergy-box {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1.5px solid #b42318;
+  background: #fef3f2;
+  color: #912018;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.clinical-doc__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.clinical-doc__table th,
+.clinical-doc__table td {
+  border: 1px solid #6e868f;
+  padding: 7px 9px;
+  vertical-align: top;
+}
+
+.clinical-doc__table th {
+  background: #eaf2f5;
+  font-weight: 700;
+  color: #11181c;
+  text-align: center;
+}
+
+.clinical-doc__table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.clinical-doc__table .ctr {
+  text-align: center;
+}
+
+.clinical-doc__totals {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid #6e868f;
+  background: #f9fcfd;
+  font-size: 13px;
+}
+
+.clinical-doc__total-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.clinical-doc__total-line--grand {
+  padding-top: 6px;
+  border-top: 1px dashed #8da2aa;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #07556B;
+}
+
+.clinical-doc__words {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #11181c;
+}
+
+.clinical-doc__words em {
+  font-weight: 600;
+}
+
+.clinical-doc__footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 14px;
+}
+
+.clinical-doc__qr-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #34444b;
+}
+
+.clinical-doc__sig-box {
+  justify-self: end;
+  text-align: center;
+  font-size: 12.5px;
+}
+
+.clinical-doc__esign-seal {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1.5px solid #166534;
+  background: #f2fbf5;
+  color: #14532d;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.45;
+  max-width: 265px;
+}
+
+.clinical-doc__esign-seal strong {
+  display: block;
+  font-size: 11.5px;
+  color: #14532d;
+}
+
+.clinical-doc__provider-note {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid #d5e0e4;
+  text-align: center;
+  font-size: 11px;
+  color: #5b6d74;
+}
+
+.clinical-doc__rx-slash {
+  position: relative;
+  height: 30px;
+  border-bottom: 1px dashed #8da2aa;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.clinical-doc__rx-slash::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 240px;
+  height: 1px;
+  background: #6e868f;
+  transform: rotate(7deg);
+  transform-origin: left top;
+}
+
+/* ---------- Hospital Outpatient Ticket Sheet (Balanced & Easy to Scan) ---------- */
+.ticket-prep-callout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  align-items: center;
+  width: 100%;
+  padding: 20px 24px 20px 26px;
+  border-radius: 14px;
+  border: 1px solid var(--color-brand-tint);
+  background: linear-gradient(135deg, #ffffff 0%, var(--color-brand-wash) 100%);
+  box-shadow: 0 6px 20px rgba(0, 120, 137, 0.08);
+  overflow: hidden;
+}
+
+.ticket-prep-callout::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4.5px;
+  background: var(--color-brand);
+}
+
+.ticket-prep-callout__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+}
+
+.ticket-prep-callout__progress {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--color-brand-tint);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-prep-callout h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.ticket-prep-callout p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-ink-secondary);
+}
+
+.ticket-utility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  width: 100%;
+  margin-bottom: -10px;
+}
+
+.ticket-utility-bar__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.ticket-utility-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ticket-utility-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #d5e2e6;
+  background: #ffffff;
+  color: var(--color-ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.ticket-utility-btn:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  color: var(--color-brand-ink);
+  background: var(--color-brand-wash);
+}
+
+.ticket-utility-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ticket-sheet {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #b8cbd2;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-sheet__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 24px;
+  background: #f6fafb;
+  border-bottom: 1px solid #d5e2e6;
+}
+
+.ticket-sheet__org {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+}
+
+.ticket-sheet__brand p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--color-ink-secondary);
+}
+
+.ticket-sheet__barcode-wrap {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+
+.ticket-sheet__code-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.ticket-sheet__strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1.5px dashed #b4c8d0;
+  background: #ffffff;
+}
+
+.ticket-sheet__strip-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px 14px;
+  border-right: 1px solid #e3edf1;
+  text-align: center;
+}
+
+.ticket-sheet__strip-cell:last-child {
+  border-right: 0;
+}
+
+.ticket-sheet__strip-cell--stt {
+  background: var(--color-brand-wash);
+}
+
+.ticket-sheet__strip-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+}
+
+.ticket-sheet__strip-cell--stt .ticket-sheet__strip-label {
+  font-weight: 600;
+  color: var(--color-brand-ink);
+}
+
+.ticket-sheet__strip-val {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.35;
+}
+
+.ticket-sheet__stt-num {
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--color-brand-ink);
+}
+
+.ticket-sheet__body {
+  padding: 20px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.ticket-sheet__info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 10px;
+  border: 1px solid #dbe6ea;
+  background: #fbfdfe;
+  overflow: hidden;
+}
+
+.ticket-sheet__info-item {
+  display: grid;
+  gap: 3px;
+  padding: 12px 18px;
+  border-right: 1px solid #eaf1f4;
+  border-bottom: 1px solid #eaf1f4;
+}
+
+.ticket-sheet__info-item:nth-child(2n) {
+  border-right: 0;
+}
+
+.ticket-sheet__info-item:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.ticket-sheet__info-item span {
+  font-size: 12px;
+  color: var(--color-ink-secondary);
+}
+
+.ticket-sheet__info-item strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.ticket-sheet__guide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #d5e2e6;
+  background: #f8fbfc;
+  font-size: 13px;
+}
+
+.ticket-sheet__guide h3 {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+}
+
+.ticket-sheet__guide ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--color-ink-secondary);
+}
+
+.ticket-sheet__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eaf1f4;
+  font-size: 12px;
+  color: var(--color-ink-muted);
+}
+
+/* ==========================================================================
+   Responsive & A4 Print Isolation
+   ========================================================================== */
+@media (max-width: 960px) {
+  .notif-overview-bar,
+  .notif-shell,
+  .exam-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .notif-upcoming__grid,
+  .exam-patient-banner,
+  .clinical-doc__masthead,
+  .clinical-doc__kv,
+  .clinical-doc__footer,
+  .ticket-prep-callout,
+  .ticket-sheet__top,
+  .ticket-sheet__info-grid,
+  .ticket-sheet__guide {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-sheet__strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ticket-sheet__strip-cell {
+    border-bottom: 1px solid #e3edf1;
+  }
+
+  .ticket-sheet__info-item {
+    border-right: 0;
+  }
+
+  .clinical-doc__serial,
+  .clinical-doc__sig-box,
+  .ticket-sheet__barcode-wrap {
+    justify-items: start;
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm 12mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(> .serelle-print-portal) > *:not(.serelle-print-portal) {
+    display: none !important;
+  }
+
+  .serelle-print-portal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .serelle-print-portal .clinical-doc,
+  .serelle-print-portal .ticket-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  .serelle-print-portal .clinical-doc {
+    padding: 20px 24px !important;
+  }
+
+  .serelle-print-portal .ticket-sheet {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

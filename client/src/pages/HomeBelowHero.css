@@ -9,7 +9,7 @@
   & h2 {
     font-weight: 600;
     font-size: clamp(28px, 2.9vw, 42px);
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
     line-height: 1.22;
     text-wrap: balance;
   }
@@ -61,8 +61,8 @@
     padding-block: 22px;
     align-items: center;
     font-size: 1.1rem;
-    font-weight: 550;
-    letter-spacing: -0.019em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     list-style: none;
   }
   & summary::-webkit-details-marker {
@@ -107,7 +107,7 @@
     align-items: center;
     gap: 12px;
     color: var(--ink);
-    font-weight: 650;
+    font-weight: 600;
   }
   & .sr-address svg {
     width: 22px;
@@ -167,7 +167,7 @@
   min-height: 44px;
   gap: 8px;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .sr-news-heading a:hover {
   color: var(--color-brand);
@@ -208,9 +208,9 @@
   margin: 0;
   color: var(--color-brand-ink);
   font-size: clamp(30px, 3.3vw, 44px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.18;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .sr-home-cta__copy p {
@@ -240,11 +240,7 @@
   font-size: 14.5px;
   font-weight: 600;
   text-decoration: none;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
 .sr-cta-pill--solid {
@@ -408,10 +404,7 @@
   gap: 8px 24px;
   margin-bottom: clamp(20px, 3vw, 36px);
 }
-.sr-section-heading h2,
-.sr-section-heading .sr-route {
-  margin: 0;
-}
+.sr-section-heading h2, .sr-section-heading .sr-route { margin: 0; }
 
 .sr-below :is(h2, .sr-route, .sr-more, .sr-news-heading a) {
   color: var(--color-brand-ink);
