@@ -1,17 +1,15 @@
-import { PatientInput as Input } from '../components/PatientInput';
 import { type FormEvent, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ApiError, authApi } from '../api/client';
-import { Button } from '../components';
+import { Button, Input } from '../components';
 import { useAuth } from '../contexts/AuthContext';
 import {
   NETWORK_ERROR_MESSAGE,
+  PASSWORD_MIN_LENGTH,
   validateConfirm,
   validateEmail,
   validateNewPassword,
 } from '../lib/authValidation';
-import { homePathFor } from '../lib/roles';
-import { PASSWORD_MIN_LENGTH } from '../lib/rules';
 import { AuthForm } from './AuthForm';
 
 // P1a · Đăng ký tài khoản bệnh nhân (Figma 286:547). Đăng ký xong server tự đăng nhập (mục 5.12).
@@ -27,8 +25,7 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (currentUser) {
-    if (currentUser.role !== 'PATIENT')
-      return <Navigate to={homePathFor(currentUser.role)} replace />;
+    if (currentUser.role === 'DOCTOR') return <Navigate to="/bac-si/lich-hen" replace />;
     const from = state?.from;
     const returnTo = from?.pathname?.startsWith('/dat-lich/')
       ? from.pathname + (from.search ?? '')

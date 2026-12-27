@@ -106,7 +106,10 @@ export function ClinicDoctorPage() {
               </div>
               <h1 className="clinic-sidebar__name">{displayName}</h1>
               <p className="clinic-sidebar__meta">{specialty.name}</p>
-              <Link className="clinic-sidebar__cta" to={schedulePath(specialty.id, doctor.id)}>
+              <Link
+                className="clinic-sidebar__cta"
+                to={schedulePath(specialty.id, doctor.id)}
+              >
                 <span>Đặt lịch hẹn</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>

@@ -45,7 +45,10 @@ export function HomeHero() {
   const [loadError, setLoadError] = useState(false);
   const [ready, setReady] = useState(false);
   const [pressing, setPressing] = useState(false);
-  const canRender = hasWebGL2 && !loadError;
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia(REDUCED_MOTION).matches,
+  );
+  const canRender = hasWebGL2 && !loadError && !prefersReducedMotion;
   const { rive, canvas, RiveComponent } = useRive(
     canRender
       ? {
@@ -144,6 +147,7 @@ export function HomeHero() {
       if (!frame) frame = requestAnimationFrame(update);
     };
     const syncMotion = () => {
+      setPrefersReducedMotion(preference.matches);
       setReducedMotion(preference.matches);
       queueUpdate();
     };
@@ -185,7 +189,7 @@ export function HomeHero() {
     clickTimer.current = window.setTimeout(() => void navigate(target), 400);
   }
 
-  const showRive = canRender && ready;
+  const showRive = canRender && Boolean(rive) && ready;
   return (
     <section aria-label="Giới thiệu SERELLE">
       <h1 className="sr-only">SERELLE – Chăm sóc sức khỏe, bắt đầu từ sự lắng nghe</h1>

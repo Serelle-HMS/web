@@ -7,8 +7,6 @@ export interface ToggleProps {
   disabled?: boolean;
   ariaLabel?: string;
   className?: string;
-  /** admin: màu khi bật theo cổng quản trị, không làm mờ khi bị khóa. */
-  tone?: 'default' | 'admin';
 }
 
 export function Toggle({
@@ -18,7 +16,6 @@ export function Toggle({
   disabled = false,
   ariaLabel,
   className = '',
-  tone = 'default',
 }: ToggleProps) {
   const id = useId();
 
@@ -34,11 +31,8 @@ export function Toggle({
         onClick={() => onChange(!checked)}
         className={[
           'relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest',
-          checked ? (tone === 'admin' ? 'bg-admin-accent' : 'bg-forest') : 'bg-line-strong',
-          // Cổng quản trị giữ nguyên màu khi bị khóa, đúng khung Figma A2b.
-          disabled
-            ? `cursor-not-allowed ${tone === 'admin' ? '' : 'opacity-50'}`
-            : 'cursor-pointer',
+          checked ? 'bg-forest' : 'bg-line-strong',
+          disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
         ].join(' ')}
       >
         <span

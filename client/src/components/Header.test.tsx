@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { User } from '../api/types';
+import { FEATURES } from '../lib/features';
 import { renderWithProviders } from '../test/render';
 import { Header } from './Header';
 
@@ -13,17 +14,22 @@ const patient: User = {
   hasProfile: true,
 };
 
+// Mục "Gói khám" chỉ hiện khi chức năng gói khám được bật (xem lib/features.ts).
+const PUBLIC_LINKS = [
+  '/chuyen-khoa',
+  '/doi-ngu-bac-si',
+  '/huong-dan-dat-lich',
+  ...(FEATURES.healthPackages ? ['/goi-kham'] : []),
+  '/bai-viet',
+];
+
 describe('client/src/components/Header.tsx', () => {
-  it('khách có một lối đăng nhập và năm mục điều hướng công khai', async () => {
+  it('khách có một lối đăng nhập và các mục điều hướng công khai', async () => {
     renderWithProviders(<Header />, { route: '/' });
     const nav = await screen.findByRole('navigation', { name: 'Điều hướng chính' });
-    expect(Array.from(nav.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual([
-      '/chuyen-khoa',
-      '/doi-ngu-bac-si',
-      '/huong-dan-dat-lich',
-      '/goi-kham',
-      '/bai-viet',
-    ]);
+    expect(Array.from(nav.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual(
+      PUBLIC_LINKS,
+    );
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
       'href',
       '/dang-nhap',
@@ -38,13 +44,9 @@ describe('client/src/components/Header.tsx', () => {
     });
     expect(await screen.findByText('Nguyễn Thị Hoa')).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
-    expect(Array.from(nav.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual([
-      '/chuyen-khoa',
-      '/doi-ngu-bac-si',
-      '/huong-dan-dat-lich',
-      '/goi-kham',
-      '/bai-viet',
-    ]);
+    expect(Array.from(nav.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual(
+      PUBLIC_LINKS,
+    );
     expect(screen.getByRole('link', { name: 'Thông báo' })).toHaveTextContent('2');
     expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument();
     const trigger = screen.getByRole('button', { name: 'Menu tài khoản' });

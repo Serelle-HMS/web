@@ -39,15 +39,25 @@ export function AuthForm({
         {schedule && specialty && (
           <div className="auth-resume">
             <strong>{doctor ? doctor.title + ' ' + doctor.fullName : 'Đặt lịch khám'}</strong>
-            <p>
-              {specialty.name}
-              {date && isWithinBookingWindow(date) && ' · ' + formatDateVN(date)}
-            </p>
+            <dl className="auth-resume__meta">
+              <div>
+                <dt>Chuyên khoa</dt>
+                <dd>{specialty.name}</dd>
+              </div>
+              {date && isWithinBookingWindow(date) && (
+                <div>
+                  <dt>Ngày khám</dt>
+                  <dd>{formatDateVN(date)}</dd>
+                </div>
+              )}
+            </dl>
           </div>
         )}
         {children}
       </section>
-      {!isLogin && <img className="auth-layout__image" src="/images/care/auth.webp" alt="" />}
+      {!isLogin && (
+        <img className="auth-layout__image" src="/images/clinic/about-care-clean.jpg" alt="" />
+      )}
     </div>
   );
 }

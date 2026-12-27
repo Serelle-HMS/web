@@ -115,10 +115,7 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .health-library__topics label:hover span {
@@ -167,10 +164,7 @@
   border: 1px solid #e4ebef;
   background: #ffffff;
   overflow: hidden;
-  transition:
-    transform 200ms ease,
-    box-shadow 200ms ease,
-    border-color 200ms ease;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .health-story:hover {
@@ -306,10 +300,7 @@
   color: var(--color-brand-ink);
   font-size: 13.5px;
   font-weight: 600;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    gap 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease, gap 160ms ease;
 }
 
 .health-story:hover .health-story__more {
@@ -360,9 +351,7 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .health-article-back:hover {

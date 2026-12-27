@@ -1,5 +1,12 @@
 import { useLayoutEffect } from 'react';
-import { ArrowUpRight, Clock3, MapPin, Mail, Plus, ArrowRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Clock3,
+  MapPin,
+  Mail,
+  Plus,
+  ArrowRight,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { SpecialtyList } from '../components/SpecialtyList';
@@ -75,8 +82,7 @@ function Record() {
             ngay hôm nay
           </h2>
           <p>
-            Sức khỏe của bạn luôn là ưu tiên hàng đầu — đặt lịch khám ngay hôm nay để chủ động chọn
-            chuyên khoa, bác sĩ và theo dõi kết quả trực tuyến.
+            Sức khỏe của bạn luôn là ưu tiên hàng đầu — đặt lịch khám ngay hôm nay để chủ động chọn chuyên khoa, bác sĩ và theo dõi kết quả trực tuyến.
           </p>
           <div className="sr-home-cta__buttons">
             <Link className="sr-cta-pill sr-cta-pill--solid" to="/dat-lich/chuyen-khoa">

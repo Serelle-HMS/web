@@ -57,6 +57,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       if (mocked !== undefined) {
         return mocked;
       }
+      throw new ApiError(404, 'NOT_FOUND', 'Thao tác này chưa có dữ liệu minh họa.');
     } catch (err) {
       if (isMockApiError(err)) {
         throw new ApiError(err.status, err.code, err.message, err.fields);

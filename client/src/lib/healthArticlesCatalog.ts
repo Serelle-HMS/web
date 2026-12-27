@@ -1,4 +1,4 @@
-import articleSeeds from './fixtures/articles.json';
+import articleSeeds from './articleSeeds.json';
 
 export interface HealthArticleItem {
   slug: string;

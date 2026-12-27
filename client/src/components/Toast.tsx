@@ -1,7 +1,7 @@
 import { AlertTriangle, Check, Info, X } from 'lucide-react';
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
 
-export type ToastTone = 'success' | 'info' | 'error';
+export type ToastTone = 'success' | 'info' | 'warning' | 'error' | 'danger';
 
 export interface ToastAction {
   label: string;
@@ -31,7 +31,15 @@ const TONE_BADGES: Record<ToastTone, { bg: string; icon: ReactNode }> = {
     bg: 'bg-sage text-forest',
     icon: <Info size={18} strokeWidth={1.75} />,
   },
+  warning: {
+    bg: 'bg-warning-bg text-warning-text',
+    icon: <AlertTriangle size={18} strokeWidth={1.75} />,
+  },
   error: {
+    bg: 'bg-danger-bg text-danger-text',
+    icon: <AlertTriangle size={18} strokeWidth={1.75} />,
+  },
+  danger: {
     bg: 'bg-danger-bg text-danger-text',
     icon: <AlertTriangle size={18} strokeWidth={1.75} />,
   },

@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, CalendarPlus, GraduationCap, Stethoscope } from 'lucide-react';
+import { ArrowRight, CalendarPlus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, type LinkProps } from 'react-router-dom';
 import type { DoctorCard as Doctor } from '../api/types';
@@ -157,31 +157,29 @@ export function DoctorCard({
         </Link>
       </div>
       <div className="doctor-card__body">
-        <h3>
+        <div className="doctor-card__header">
+          <span className="doctor-card__specialty">Chuyên khoa {specialty.name}</span>
+          <h3>
+            <DoctorProfileLink
+              doctor={doctor}
+              specialtyId={specialty.id}
+              className="doctor-profile-link"
+            >
+              <span>{displayName}</span>
+            </DoctorProfileLink>
+          </h3>
+        </div>
+        {summary && <p className="doctor-card__bio">{summary}</p>}
+        <div className="doctor-card__foot">
           <DoctorProfileLink
             doctor={doctor}
             specialtyId={specialty.id}
-            className="doctor-profile-link"
+            className="doctor-card__more"
           >
-            <span>{displayName}</span>
+            Xem hồ sơ bác sĩ
+            <ArrowRight size={15} aria-hidden="true" />
           </DoctorProfileLink>
-        </h3>
-        <ul className="doctor-card__meta">
-          <li>
-            <GraduationCap size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{normalizedTitle || 'Bác sĩ chuyên khoa'}</span>
-          </li>
-          {summary && (
-            <li>
-              <Building2 size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>{summary}</span>
-            </li>
-          )}
-          <li>
-            <Stethoscope size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{specialty.name}</span>
-          </li>
-        </ul>
+        </div>
       </div>
     </li>
   );

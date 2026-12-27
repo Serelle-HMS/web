@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { USE_MOCKS } from '../api/mocks';
-import { useAuth } from '../contexts/AuthContext';
 import type { Appointment } from '../api/types';
 import { useToast } from '../components';
 import { BookingSelect } from '../components/BookingSelect';
@@ -12,7 +11,13 @@ import { endpoint, ticketPath } from '../lib/bookingJourney';
 import { formatDateVN, formatTimeSlot } from '../lib/time';
 import { BookingBack, BookingFrame, BookingMessage } from './BookingFrame';
 
-type PrepStepKey = 'emergency' | 'condition' | 'history' | 'allergy' | 'medications' | 'documents';
+type PrepStepKey =
+  | 'emergency'
+  | 'condition'
+  | 'history'
+  | 'allergy'
+  | 'medications'
+  | 'documents';
 
 interface AllergyRow {
   type: string;
@@ -32,6 +37,7 @@ interface MedRow {
 interface DocAttachment {
   name: string;
   type: string;
+  url?: string;
 }
 
 interface PrepFormData {
@@ -112,23 +118,28 @@ const PREP_MED_CARDS = [
 ] as const;
 
 export function BookingPreparationPage() {
-  const { user } = useAuth();
   const id = Number(useParams().id);
-  return <PreparationForm key={`${user?.id ?? 0}:${id}`} id={id} userId={user?.id} />;
+  if (USE_MOCKS) return <PreviewPreparationForm key={id} id={id} />;
+
+  return (
+    <BookingFrame title="Chuẩn bị trước buổi khám">
+      <div className="booking-panel booking-stack">
+        <p>Vui lòng mang theo thông tin và giấy tờ cần thiết khi đến khám.</p>
+        <BookingBack to="/lich-hen">Về lịch hẹn</BookingBack>
+      </div>
+    </BookingFrame>
+  );
 }
 
-function PreparationForm({ id, userId }: { id: number; userId?: number }) {
+function PreviewPreparationForm({ id }: { id: number }) {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [activeIndex, setActiveIndex] = useState(0);
-  const storageKey =
-    USE_MOCKS && userId && Number.isSafeInteger(id) && id > 0
-      ? `serelle-prep-${userId}-${id}`
-      : null;
+  const storageKey = `serelle-prep-${id}`;
 
   const [form, setForm] = useState<PrepFormData>(() => {
     try {
-      const raw = storageKey ? localStorage.getItem(storageKey) : null;
+      const raw = localStorage.getItem(`serelle-prep-${id}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PrepFormData> & {
           medFileName?: string;
@@ -153,7 +164,6 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
   });
 
   useEffect(() => {
-    if (!storageKey) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(form));
     } catch {
@@ -173,10 +183,6 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
   const completedCount = form.completedSteps.length;
 
   function saveDraft() {
-    if (!storageKey) {
-      showToast({ tone: 'info', title: 'Chưa hỗ trợ lưu hồ sơ chuẩn bị.' });
-      return;
-    }
     try {
       localStorage.setItem(storageKey, JSON.stringify(form));
     } catch {
@@ -193,10 +199,6 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
     if (activeIndex < PREP_STEPS.length - 1) {
       setActiveIndex(activeIndex + 1);
     } else {
-      if (!USE_MOCKS) {
-        showToast({ tone: 'info', title: 'Chưa hỗ trợ gửi hồ sơ chuẩn bị.' });
-        return;
-      }
       showToast({
         tone: 'success',
         title: 'Đã hoàn tất khai báo chuẩn bị trước buổi khám.',
@@ -238,7 +240,7 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
   return (
     <BookingFrame
       title="Chuẩn bị trước buổi khám"
-      subtitle="Bổ sung thông tin sức khỏe trước khi gặp bác sĩ. Bạn có thể khai báo từng mục."
+      subtitle="Bản xem thử với dữ liệu minh họa. Thông tin chỉ lưu trên trình duyệt."
     >
       {!validId || visit.isError ? (
         <div className="booking-stack">
@@ -295,11 +297,7 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
                     >
                       <span className="booking-prep-nav__label">
                         <span className="booking-prep-nav__num" data-done={done}>
-                          {done ? (
-                            <Check size={13} strokeWidth={2.5} aria-hidden="true" />
-                          ) : (
-                            idx + 1
-                          )}
+                          {done ? <Check size={13} strokeWidth={2.5} aria-hidden="true" /> : idx + 1}
                         </span>
                         <span>{step.label}</span>
                       </span>
@@ -400,7 +398,9 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
                       />
                     </div>
                     <div className="booking-prep-field">
-                      <span className="booking-prep-field__label">Mức độ khó chịu tự đánh giá</span>
+                      <span className="booking-prep-field__label">
+                        Mức độ khó chịu tự đánh giá
+                      </span>
                       <BookingSelect
                         ariaLabel="Mức độ khó chịu tự đánh giá"
                         value={form.severity}
@@ -536,10 +536,7 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
 
                       <div className="booking-prep-repeaters">
                         {form.allergies.map((row, idx) => (
-                          <div
-                            key={idx}
-                            className="booking-prep-subbox booking-prep-subbox--allergy"
-                          >
+                          <div key={idx} className="booking-prep-subbox booking-prep-subbox--allergy">
                             <div className="booking-prep-subbox__head">
                               <strong>Tác nhân dị ứng #{idx + 1}</strong>
                               {form.allergies.length > 1 && (
@@ -575,10 +572,7 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
                                       label: 'Thuốc gây tê / Cản quang',
                                     },
                                     { value: 'Thực phẩm', label: 'Thực phẩm' },
-                                    {
-                                      value: 'Thời tiết / Môi trường',
-                                      label: 'Thời tiết / Môi trường',
-                                    },
+                                    { value: 'Thời tiết / Môi trường', label: 'Thời tiết / Môi trường' },
                                     { value: 'Khác', label: 'Khác' },
                                   ]}
                                   onChange={(val) => {
@@ -861,12 +855,14 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
                 <>
                   <h2>Tài liệu y tế bổ sung</h2>
                   <p className="booking-muted mt-1">
-                    Đính kèm kết quả xét nghiệm, đơn thuốc cũ hoặc chẩn đoán hình ảnh để bác sĩ tham
-                    khảo.
+                    Đính kèm kết quả xét nghiệm, đơn thuốc cũ hoặc chẩn đoán hình ảnh để bác sĩ
+                    tham khảo.
                   </p>
                   <div className="booking-prep-fields">
                     <div className="booking-prep-field booking-prep-wide">
-                      <span className="booking-prep-field__label">Loại tài liệu sắp tải lên</span>
+                      <span className="booking-prep-field__label">
+                        Loại tài liệu sắp tải lên
+                      </span>
                       <BookingSelect
                         ariaLabel="Loại tài liệu y tế"
                         value={form.docType}
@@ -897,13 +893,30 @@ function PreparationForm({ id, userId }: { id: number; userId?: number }) {
                           multiple
                           className="sr-only"
                           accept=".pdf,.jpg,.jpeg,.png"
-                          onChange={(e) => {
-                            const files = Array.from(e.target.files ?? []).map((f) => ({
-                              name: f.name,
-                              type: form.docType,
-                            }));
+                          onChange={async (e) => {
+                            const selectedFiles = Array.from(e.target.files ?? []);
                             e.currentTarget.value = '';
-                            if (!files.length) return;
+                            if (!selectedFiles.length) return;
+                            const readFilePreview = (file: File) =>
+                              new Promise<DocAttachment>((resolve) => {
+                                if (file.size > 2 * 1024 * 1024) {
+                                  resolve({ name: file.name, type: form.docType });
+                                  return;
+                                }
+                                const reader = new FileReader();
+                                reader.onload = () =>
+                                  resolve({
+                                    name: file.name,
+                                    type: form.docType,
+                                    url:
+                                      typeof reader.result === 'string'
+                                        ? reader.result
+                                        : undefined,
+                                  });
+                                reader.onerror = () => resolve({ name: file.name, type: form.docType });
+                                reader.readAsDataURL(file);
+                              });
+                            const files = await Promise.all(selectedFiles.map(readFilePreview));
                             const next = [...form.docFiles];
                             for (const file of files) {
                               if (!next.some((d) => d.name === file.name && d.type === file.type)) {

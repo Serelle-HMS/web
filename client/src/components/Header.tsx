@@ -12,17 +12,20 @@ import {
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { FEATURES } from '../lib/features';
 import { Logo } from './Logo';
 import { useToast } from './Toast';
 import './Header.css';
 
-const publicLinks = [
+const allPublicLinks = [
   ['/chuyen-khoa', 'Chuyên khoa'],
   ['/doi-ngu-bac-si', 'Đội ngũ bác sĩ'],
   ['/huong-dan-dat-lich', 'Hướng dẫn'],
   ['/goi-kham', 'Gói khám'],
   ['/bai-viet', 'Góc sức khỏe'],
 ] as const;
+
+const publicLinks = allPublicLinks.filter(([to]) => to !== '/goi-kham' || FEATURES.healthPackages);
 
 function getInitials(name: string | null, email: string) {
   const parts = name?.trim().split(/\s+/).filter(Boolean);
@@ -46,8 +49,9 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const panel = open?.locationKey === location.key ? open.panel : null;
   const patient = user?.role === 'PATIENT';
-  const appointmentPath = patient ? '/lich-hen' : '/bac-si/lich-hen';
-  const profilePath = patient ? '/ho-so' : '/bac-si/ho-so';
+  const admin = user?.role === 'ADMIN';
+  const appointmentPath = admin ? '/admin' : patient ? '/lich-hen' : '/bac-si/lich-hen';
+  const profilePath = admin ? '/admin' : patient ? '/ho-so' : '/bac-si/ho-so';
 
   function togglePanel(next: Panel) {
     setOpen(panel === next ? null : { panel: next, locationKey: location.key });
@@ -129,7 +133,15 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
             <>
               {!patient && (
                 <NavLink className="site-header__appointments" to={appointmentPath}>
-                  <CalendarDays size={17} aria-hidden="true" /> Lịch hẹn
+                  {admin ? (
+                    <>
+                      <LayoutGrid size={17} aria-hidden="true" /> Cổng quản trị
+                    </>
+                  ) : (
+                    <>
+                      <CalendarDays size={17} aria-hidden="true" /> Lịch hẹn
+                    </>
+                  )}
                 </NavLink>
               )}
               {patient && (
@@ -175,7 +187,8 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
                     </NavLink>
                   )}
                   <NavLink to={profilePath} onClick={() => setOpen(null)}>
-                    <User size={17} aria-hidden="true" /> Hồ sơ cá nhân
+                    <User size={17} aria-hidden="true" />{' '}
+                    {admin ? 'Cổng quản trị' : 'Hồ sơ cá nhân'}
                   </NavLink>
                   {patient &&
                     (location.pathname.startsWith('/phieu-kham/') ? (

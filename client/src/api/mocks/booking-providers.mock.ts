@@ -1,7 +1,12 @@
 import type { DoctorCard, Specialty } from '../types';
-import { MOCK_DOCTOR_CARDS_BY_SPECIALTY, MOCK_SPECIALTIES } from './specialties.mock';
+import {
+  findLiveProviderMock,
+  getLiveDoctorsBySpecialtyMock,
+  getLiveSpecialtiesMock,
+} from './admin.mock';
+import { MOCK_DOCTOR_CARDS_BY_SPECIALTY } from './specialties.mock';
 
-// Lịch khám theo thứ trong tuần (2 = Thứ Hai .. 6 = Thứ Sáu) cho 30 bác sĩ mẫu (ID 1..30).
+// Lịch khám theo thứ trong tuần (2 = Thứ Hai .. 6 = Thứ Sáu) cho 30 bác sĩ mẫu (ID 1..30) và bác sĩ tạo mới.
 const WEEKDAY_PATTERNS: number[][] = [
   [2, 4, 6],
   [3, 5, 6],
@@ -18,22 +23,17 @@ for (const doctors of Object.values(MOCK_DOCTOR_CARDS_BY_SPECIALTY)) {
 }
 
 export function getClinicWeekdays(doctorId: number) {
-  return clinicSchedules.get(doctorId);
+  return clinicSchedules.get(doctorId) ?? [2, 3, 4, 5, 6];
 }
 
 export function getPreviewSpecialties(): Specialty[] {
-  return MOCK_SPECIALTIES;
+  return getLiveSpecialtiesMock();
 }
 
 export function getPreviewDoctors(specialtyId: number): DoctorCard[] {
-  return MOCK_DOCTOR_CARDS_BY_SPECIALTY[specialtyId] ?? [];
+  return getLiveDoctorsBySpecialtyMock(specialtyId);
 }
 
 export function findPreviewProvider(doctorId: number) {
-  for (const specialty of MOCK_SPECIALTIES) {
-    const doctor = (MOCK_DOCTOR_CARDS_BY_SPECIALTY[specialty.id] ?? []).find(
-      ({ id }) => id === doctorId,
-    );
-    if (doctor) return { specialty, doctor };
-  }
+  return findLiveProviderMock(doctorId);
 }

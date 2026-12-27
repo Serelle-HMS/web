@@ -1,6 +1,8 @@
 import type {
+  AdminAuditAction,
   AllergyStatus,
   AppointmentStatus,
+  ArticlePublishStatus,
   Gender,
   NotificationType,
   PaymentMethod,
@@ -14,6 +16,29 @@ export const ROLE_LABELS: Record<Role, string> = {
   PATIENT: 'Bệnh nhân',
   DOCTOR: 'Bác sĩ',
   ADMIN: 'Quản trị viên',
+};
+
+export const AUDIT_ACTION_LABELS: Record<AdminAuditAction, string> = {
+  LOGIN: 'Đăng nhập',
+  LOCK_ACCOUNT: 'Khóa tài khoản',
+  UNLOCK_ACCOUNT: 'Mở khóa tài khoản',
+  CREATE_DOCTOR: 'Tạo tài khoản bác sĩ',
+  UPDATE_CATALOG: 'Sửa danh mục',
+  CREATE_RECORD: 'Tạo hồ sơ khám',
+  UPDATE_RECORD: 'Sửa hồ sơ',
+  COMPLETE_RECORD: 'Hoàn tất hồ sơ',
+  OPEN_PATIENT_RECORD: 'Mở hồ sơ bệnh nhân',
+  PUBLISH_VERSION: 'Công bố phiên bản',
+  CREATE_AMENDMENT: 'Gửi yêu cầu hiệu chỉnh',
+  APPROVE_AMENDMENT: 'Chấp nhận hiệu chỉnh',
+  REJECT_AMENDMENT: 'Từ chối hiệu chỉnh',
+  UPDATE_ARTICLE: 'Cập nhật bài viết',
+};
+
+export const ARTICLE_STATUS_LABELS: Record<ArticlePublishStatus, string> = {
+  PUBLISHED: 'Đã xuất bản',
+  DRAFT: 'Bản nháp',
+  HIDDEN: 'Đang ẩn',
 };
 
 export const GENDER_LABELS: Record<Gender, string> = {
@@ -38,7 +63,7 @@ export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
   ARRIVED: 'Đã đến',
   IN_PROGRESS: 'Đang khám',
   COMPLETED: 'Hoàn tất',
-  NO_SHOW: 'Vắng',
+  NO_SHOW: 'Vắng mặt',
 };
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {

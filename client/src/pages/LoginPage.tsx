@@ -1,12 +1,11 @@
-import { PatientInput as Input } from '../components/PatientInput';
 import { Eye, EyeOff } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
 import { Link, Navigate, useLocation, type Location } from 'react-router-dom';
 import { ApiError, authApi } from '../api/client';
-import { Button, useToast } from '../components';
-import { useAuth } from '../contexts/AuthContext';
+import { USE_MOCKS } from '../api/mocks';
+import { Button, Input, useToast } from '../components';
 import { ERROR_MESSAGES } from '../lib/errorMessages';
-import { homePathFor } from '../lib/roles';
+import { useAuth } from '../contexts/AuthContext';
 import { AuthForm } from './AuthForm';
 
 export function LoginPage() {
@@ -24,8 +23,8 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (currentUser) {
-    if (currentUser.role !== 'PATIENT')
-      return <Navigate to={homePathFor(currentUser.role)} replace />;
+    if (currentUser.role === 'ADMIN') return <Navigate to="/admin" replace />;
+    if (currentUser.role === 'DOCTOR') return <Navigate to="/bac-si/lich-hen" replace />;
     if (
       from &&
       /^\/(dat-lich\/|phieu-kham\/|lich-hen$|thong-bao$|ho-so$|ket-qua-kham$|(?:chuyen-khoa|bai-viet)(?:\/|$)|doi-ngu-bac-si(?:\/|$)|huong-dan-dat-lich$|tong-quan$|goi-kham(?:\/|$))/.test(
@@ -127,6 +126,36 @@ export function LoginPage() {
           Đăng ký
         </Link>
       </p>
+      {USE_MOCKS && (
+        <div className="mt-4 rounded-xl border border-[#dce7ea] bg-[#f7fbfc] p-3 text-[12.5px] text-ink-secondary">
+          <p className="m-0 mb-2 font-semibold text-ink">
+            Điền nhanh tài khoản minh họa (mật khẩu: serelle123)
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                ['Bệnh nhân', 'benhnhan@serelle.test'],
+                ['Bác sĩ', 'bs.tieuhoa1@serelle.test'],
+                ['Quản trị viên', 'admin@serelle.test'],
+              ] as const
+            ).map(([roleLabel, demoEmail]) => (
+              <button
+                key={demoEmail}
+                type="button"
+                className="cursor-pointer rounded-lg border border-[#cfe0e4] bg-white px-2.5 py-1 text-[12px] font-medium text-brand-ink hover:border-brand hover:bg-brand-wash"
+                onClick={() => {
+                  setEmail(demoEmail);
+                  setPassword('serelle123');
+                  setErrorMessage(null);
+                  setFieldErrors({});
+                }}
+              >
+                {roleLabel}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </AuthForm>
   );
 }

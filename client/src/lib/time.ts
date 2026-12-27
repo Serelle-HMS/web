@@ -60,6 +60,16 @@ export function isWeekday(date: string): boolean {
   return day >= 1 && day <= 5;
 }
 
+/** Nếu rơi vào Thứ Bảy / Chủ Nhật thì dịch sang Thứ Hai làm việc gần nhất. */
+export function nextWorkingDay(date: string): string {
+  const parsed = parseDateVN(date);
+  if (!parsed) return date;
+  const day = parsed.day();
+  if (day === 6) return parsed.add(2, 'day').format('YYYY-MM-DD');
+  if (day === 0) return parsed.add(1, 'day').format('YYYY-MM-DD');
+  return date;
+}
+
 export function isSlotEnded(date: string, timeSlot: TimeSlot, now?: dayjs.ConfigType): boolean {
   const today = todayVN(now);
   if (date < today) return true;

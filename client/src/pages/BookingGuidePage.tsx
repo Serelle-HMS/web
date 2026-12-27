@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { CareBanner } from '../components/CareBanner';
+import { FEATURES } from '../lib/features';
 import './BookingGuidePage.css';
 
 const GUIDE_STEPS = [
@@ -18,8 +19,9 @@ const GUIDE_STEPS = [
     number: '01',
     icon: Stethoscope,
     title: 'Chọn hình thức khám phù hợp',
-    detail:
-      'Chọn Khám chuyên khoa nếu bạn muốn tự chọn chuyên khoa và bác sĩ cụ thể, hoặc chọn Đặt gói khám sức khỏe để phòng khám điều phối đa chuyên khoa theo gói.',
+    detail: FEATURES.healthPackages
+      ? 'Chọn Khám chuyên khoa nếu bạn muốn tự chọn chuyên khoa và bác sĩ cụ thể, hoặc chọn Đặt gói khám sức khỏe để phòng khám điều phối đa chuyên khoa theo gói.'
+      : 'Chọn chuyên khoa và bác sĩ bạn muốn khám, hoặc để hệ thống gợi ý bác sĩ còn lịch trống phù hợp với chuyên khoa đó.',
   },
   {
     number: '02',
@@ -33,7 +35,7 @@ const GUIDE_STEPS = [
     icon: CreditCard,
     title: 'Xác nhận thông tin & thanh toán',
     detail:
-      'Rà soát lại thông tin người khám, cảnh báo dị ứng lâm sàng, thẻ BHYT (nếu có) rồi chọn Thanh toán trực tuyến (QR) hoặc Thanh toán tại phòng khám.',
+      'Rà soát lại thông tin người khám, cảnh báo dị ứng lâm sàng, thẻ BHYT (nếu có) rồi xác nhận để chuyển sang bước Thanh toán trực tuyến (QR hoặc Ví điện tử).',
   },
   {
     number: '04',
@@ -59,8 +61,9 @@ export function BookingGuidePage() {
         <header className="booking-guide__head">
           <h2>Quy trình 4 bước đặt lịch tại SERELLE</h2>
           <p>
-            Áp dụng thống nhất cho cả lượt khám chuyên khoa riêng lẻ và các gói tầm soát sức khỏe
-            tổng quát.
+            {FEATURES.healthPackages
+              ? 'Áp dụng thống nhất cho cả lượt khám chuyên khoa riêng lẻ và các gói tầm soát sức khỏe tổng quát.'
+              : 'Áp dụng thống nhất cho mọi lượt khám chuyên khoa tại phòng khám.'}
           </p>
         </header>
 

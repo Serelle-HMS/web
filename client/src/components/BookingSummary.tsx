@@ -4,6 +4,7 @@ import { formatVND } from '../lib/time';
 export interface BookingSummaryProps {
   title?: string;
   compact?: boolean;
+  ticketCode?: string | null;
   specialtyName?: string | null;
   doctorName?: string | null;
   dateLabel?: string | null;
@@ -41,6 +42,7 @@ function SummaryRow({
 export function BookingSummary({
   title = 'Lịch khám của bạn',
   compact = false,
+  ticketCode,
   specialtyName,
   doctorName,
   dateLabel,
@@ -66,16 +68,30 @@ export function BookingSummary({
   return (
     <aside
       className={[
-        'flex w-full max-w-[360px] flex-col gap-4 rounded-lg border border-line bg-surface p-6',
+        'flex w-full max-w-[360px] flex-col gap-4 rounded-2xl border border-[#e4e7ec] bg-surface p-6 shadow-[0_4px_20px_rgba(15,23,42,0.04)]',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <h2 className="text-heading-20 text-forest">{title}</h2>
-      <div className="h-px w-full bg-line" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="whitespace-nowrap text-[17px] font-semibold text-brand-ink">{title}</h2>
+        {statusLabel && (
+          <span className="inline-flex shrink-0 whitespace-nowrap items-center rounded-full bg-warning-bg px-2.5 py-0.5 text-[12px] font-semibold text-warning-text">
+            {statusLabel}
+          </span>
+        )}
+      </div>
+      <div className="h-px w-full bg-[#eef0f2]" />
 
       <div className="flex flex-col gap-3">
+        {ticketCode && (
+          <SummaryRow
+            label="Mã phiếu khám"
+            value={ticketCode}
+            valueClassName="text-body-14-semibold text-brand-ink tabular-nums"
+          />
+        )}
         <SummaryRow label="Chuyên khoa" value={specialtyName} />
         {!compact && (
           <>
@@ -86,20 +102,13 @@ export function BookingSummary({
             <SummaryRow label="Bảo hiểm y tế" value={insuranceLabel} />
           </>
         )}
-        {statusLabel && (
-          <SummaryRow
-            label="Trạng thái"
-            value={statusLabel}
-            valueClassName="text-body-14-semibold text-warning-text"
-          />
-        )}
       </div>
 
-      <div className="h-px w-full bg-line" />
+      <div className="h-px w-full bg-[#eef0f2]" />
 
       <div className="flex items-baseline justify-between gap-4">
         <span className="text-body-14-medium text-ink">{priceLabel}</span>
-        <span className="text-title-18 text-forest tabular-nums">
+        <span className="text-[19px] font-semibold text-brand-ink tabular-nums">
           {typeof price === 'number' ? formatVND(price) : '—'}
         </span>
       </div>

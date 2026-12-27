@@ -40,36 +40,30 @@
   --color-brand-ink: #07556b;
   --color-brand-tint: #d6eef0;
   --color-brand-wash: #eef8f9;
-  --color-paper: #f4f8f8;
-  --color-header: #ffffff;
 
-  /*
-   * Bộ màu "Giấy và mực" (rulebook v4) — trùng tên và mã màu với bộ biến SERELLE Tokens
-   * trong Figma. Giá trị dưới đây là chế độ Sáng (#ffffff), dùng thống nhất cho cả Trang chủ (P0)
-   * và toàn bộ các trang chức năng.
-   * Tên token giữ nguyên từ bản Men ngọc để các component không phải đổi class.
-   */
-  --color-forest: #111111;
-  --color-forest-hover: #2b2b29;
-  --color-forest-raised: #2b2b29;
-  --color-sage: #f8f9ff;
-  --color-sage-50: #f8f9ff;
-  --color-jade: #111111;
-  --color-jade-soft: #f8f9ff;
-  --color-jade-text: #111111;
+  --color-forest: var(--color-brand);
+  --color-forest-hover: var(--color-brand-hover);
+  --color-forest-raised: var(--color-brand-ink);
+  --color-sage: var(--color-brand-tint);
+  --color-sage-50: var(--color-brand-wash);
+  --color-jade: var(--color-brand);
+  --color-jade-soft: var(--color-brand-wash);
+  --color-jade-text: var(--color-brand-ink);
 
   --color-canvas: #ffffff;
+  --color-paper: #f4f8f8;
+  --color-header: #ffffff;
   --color-surface: #ffffff;
-  --color-mist: #eaeae7;
+  --color-mist: #e0eff0;
 
-  --color-line: #d2d2ce;
-  --color-line-strong: #858580;
+  --color-line: #cfdfe2;
+  --color-line-strong: #68848b;
 
-  --color-ink: #111111;
-  --color-ink-secondary: #555551;
-  --color-ink-muted: #5a5a56;
-  --color-ink-on-brand: #f7f7f5;
-  --color-ink-on-brand-muted: #b5b5b0;
+  --color-ink: #182f37;
+  --color-ink-secondary: #485f65;
+  --color-ink-muted: #4d646a;
+  --color-ink-on-brand: #ffffff;
+  --color-ink-on-brand-muted: #e2f5f7;
 
   --color-success-text: #2e6a4c;
   --color-success-bg: #e2eee4;
@@ -82,42 +76,9 @@
 
   --color-overlay-scrim: rgb(17 17 17 / 0.45);
 
-  /* Cổng quản trị (wiki Thiết kế giao diện mục 11): trùng tên và mã màu với biến admin/* trong
-     Figma. Chip trạng thái của bảng dùng lại bộ success/danger ở trên. */
-  --color-admin-accent: #1e293b;
-  --color-admin-accent-soft: #f1f5f9;
-  --color-admin-on-accent: #ffffff;
-  --color-admin-bg: #f8f8f6;
-  --color-admin-surface: #ffffff;
-  --color-admin-border: #e2e2de;
-  --color-admin-border-soft: #ecece8;
-  --color-admin-border-strong: #d0d0cb;
-  --color-admin-text: #111111;
-  --color-admin-text-secondary: #575752;
-  --color-admin-slate-mid: #334155;
-  --color-admin-slate-light: #64748b;
-  --color-admin-slate-track: #e2e8f0;
-  --color-admin-chart-2: #e11d48;
-  --color-admin-chart-3: #fbbf24;
-  --color-admin-age-1: #0f172a;
-  --color-admin-age-2: #334155;
-  --color-admin-age-3: #64748b;
-  --color-admin-age-4: #94a3b8;
-  --color-admin-age-5: #cbd5e1;
-  --color-admin-trend-up-text: #15803d;
-  --color-admin-trend-up-bg: #dcfce7;
-  --color-admin-trend-up-border: #4ade80;
-  --color-admin-trend-down-text: #b91c1c;
-  --color-admin-trend-down-bg: #fee2e2;
-  --color-admin-trend-down-border: #f87171;
-  --drop-shadow-admin-dialog: 0 18px 21px rgb(16 24 40 / 0.18);
-
-  /* Kiểu chữ: một họ Plus Jakarta Sans cho cả tiêu đề lẫn nội dung.
-     --font-display giữ lại để class font-display đang dùng không bị vỡ. */
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  /* Cổng quản trị dùng phông riêng. */
-  --font-admin: 'Google Sans Flex', 'Plus Jakarta Sans', sans-serif;
+  /* Kiểu chữ: Lexend (đồng bộ chuẩn đọc tiếng Việt của Hoàn Mỹ), fallback Plus Jakarta Sans. */
+  --font-sans: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
   /* Bo góc */
   --radius-sm: 6px;
@@ -127,19 +88,40 @@
   --radius-pill: 999px;
 }
 
+/* Màu nền khớp artboard Rive ở trang chủ. */
+[data-mode='light'] {
+  --color-canvas: #e8e8e6;
+}
+
 @layer base {
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
+    font-weight: 300;
     line-height: 26px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  dialog {
+    font-family: var(--font-sans);
+    font-weight: 400;
   }
 }
 
@@ -157,24 +139,24 @@
   font-family: var(--font-display);
   font-size: 40px;
   line-height: 48px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 @utility text-heading-32 {
   font-family: var(--font-display);
   font-size: 32px;
   line-height: 40px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 @utility text-heading-24 {
   font-family: var(--font-display);
   font-size: 24px;
   line-height: 32px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 @utility text-heading-20 {
@@ -210,7 +192,7 @@
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 26px;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 @utility text-body-16-medium {
@@ -224,7 +206,7 @@
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 22px;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 @utility text-body-14-medium {
@@ -268,147 +250,25 @@
 /* v3/Logo/20: chữ SERELLE ở Header. */
 @utility text-logo-20 {
   font-family: var(--font-sans);
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 800;
+  font-size: 23px;
+  line-height: 28px;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-/* Kiểu chữ Admin/* của cổng quản trị (wiki mục 11.2). */
-@utility text-admin-page-title {
-  font-family: var(--font-admin);
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-}
-
-@utility text-admin-greeting {
-  font-family: var(--font-admin);
-  font-size: 19px;
-  line-height: 24px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-}
-
-@utility text-admin-card-title {
-  font-family: var(--font-admin);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-}
-
-@utility text-admin-hero {
-  font-family: var(--font-admin);
-  font-size: 40px;
-  line-height: 46px;
-  font-weight: 500;
-}
-
-@utility text-admin-number {
-  font-family: var(--font-admin);
-  font-size: 34px;
-  line-height: 38px;
-  font-weight: 500;
-}
-
-@utility text-admin-metric {
-  font-family: var(--font-admin);
-  font-size: 22px;
-  line-height: 26px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-}
-
-@utility text-admin-sub-metric {
-  font-family: var(--font-admin);
-  font-size: 18px;
-  line-height: 22px;
-  font-weight: 600;
-}
-
-@utility text-admin-nav {
-  font-family: var(--font-admin);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-}
-
-@utility text-admin-nav-active {
-  font-family: var(--font-admin);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-}
-
-@utility text-admin-body {
-  font-family: var(--font-admin);
-  font-size: 13px;
-  line-height: 19px;
-  font-weight: 400;
-}
-
-@utility text-admin-table {
-  font-family: var(--font-admin);
-  font-size: 12px;
-  line-height: 17px;
-  font-weight: 400;
-}
-
-@utility text-admin-table-medium {
-  font-family: var(--font-admin);
-  font-size: 12px;
-  line-height: 17px;
-  font-weight: 500;
-}
-
-@utility text-admin-label {
-  font-family: var(--font-admin);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-}
-
-.site-shell {
-  --color-forest: var(--color-brand);
-  --color-forest-hover: var(--color-brand-hover);
-  --color-forest-raised: var(--color-brand-ink);
-  --color-sage: var(--color-brand-tint);
-  --color-sage-50: var(--color-brand-wash);
-  --color-jade: var(--color-brand);
-  --color-jade-soft: var(--color-brand-wash);
-  --color-jade-text: var(--color-brand-ink);
-  --color-mist: #e0eff0;
-  --color-line: #cfdfe2;
-  --color-line-strong: #68848b;
-  --color-ink: #182f37;
-  --color-ink-secondary: #485f65;
-  --color-ink-muted: #4d646a;
-  --color-ink-on-brand: #ffffff;
-  --color-ink-on-brand-muted: #e2f5f7;
-  --font-sans: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  font-family: var(--font-sans);
-}
-
-[data-mode='light'].site-shell {
-  --color-canvas: #e8e8e6;
-}
 /* Leave space for the sticky navigation when links and keyboard focus move the viewport. */
-.site-shell main :is(a, button, input, select, [tabindex], summary):not(.home-v46__stage *) {
+main :is(a, button, input, select, [tabindex], summary):not(.home-v46__stage *) {
   scroll-margin-block-start: 8rem;
 }
-.site-shell
-  :where(main, footer)
-  :is(a, button, summary, select):where(:not(.home-v46__stage *)):focus-visible {
+:where(main, footer) :is(a, button, summary, select):where(:not(.home-v46__stage *)):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
 @media (max-width: 640px) {
-  .site-shell main :is(input:not([type='radio']), select) {
+  main :is(input:not([type='radio']), select) {
     font-size: 16px;
   }
-  .site-shell main .text-heading-40 {
+  main .text-heading-40 {
     font-size: clamp(1.85rem, 8vw, 2.5rem);
     line-height: 1.2;
   }
@@ -439,14 +299,7 @@
   padding: var(--site-space) var(--site-gutter) calc(var(--site-space) * 1.5);
 }
 
-.site-main:has(
-  .specialty-directory,
-  .doctor-directory,
-  .package-catalog,
-  .health-library,
-  .booking-template,
-  .package-detail
-) {
+.site-main:has(.specialty-directory, .doctor-directory, .package-catalog, .health-library, .booking-template, .package-detail) {
   --site-content-max: var(--site-wide-max);
 }
 
@@ -503,10 +356,10 @@ html:has(.booking-review-bar) {
   stroke-width: 1.55;
 }
 .patient-editor legend {
-  font-weight: 550;
+  font-weight: 600;
   margin-bottom: 14px;
 }
-.site-.site-shell main :is(.patient-editor, .auth-form) :is(input:not([type='radio']), select) {
+.site-main :is(.patient-editor, .auth-form) :is(input:not([type='radio']), select) {
   min-height: 48px;
   border-radius: 14px;
   font-size: 16px;

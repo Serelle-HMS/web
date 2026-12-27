@@ -60,7 +60,7 @@ export function DoctorDirectoryPage() {
           </button>
         )}
       </section>
-      <DoctorResults query={query} specialtyId={specialtyId} showAll />
+      <DoctorResults query={query} specialtyId={specialtyId} />
     </section>
   );
 }

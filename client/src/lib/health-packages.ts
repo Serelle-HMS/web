@@ -1,6 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { api, ApiError } from '../api/client';
-import previewPackages from './fixtures/health-packages.json';
+import { api } from '../api/client';
 
 export const PACKAGE_CONSULTATION_PHOTO = '/images/packages/consultation-hero.webp';
 
@@ -18,14 +17,7 @@ export type HealthPackage = {
 
 export const healthPackagesQuery = queryOptions({
   queryKey: ['health-packages'],
-  queryFn: async ({ signal }): Promise<HealthPackage[]> => {
-    try {
-      return await api.get<HealthPackage[]>('/api/health-packages', { signal });
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 404) throw error;
-      return previewPackages;
-    }
-  },
+  queryFn: ({ signal }) => api.get<HealthPackage[]>('/api/health-packages', { signal }),
   staleTime: 60000,
 });
 

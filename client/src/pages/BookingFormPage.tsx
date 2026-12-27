@@ -1,15 +1,16 @@
-import { USE_MOCKS } from '../api/mocks';
-import { PatientAllergyAlert } from '../components/PatientAllergyAlert';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/client';
+import { USE_MOCKS } from '../api/mocks';
 import type { Appointment, Profile, SlotInfo, Specialty } from '../api/types';
+import { AllergyAlert, Modal } from '../components';
 import { BookingDatePicker } from '../components/BookingDatePicker';
 import { BookingSelect } from '../components/BookingSelect';
 import { useAuth } from '../contexts/AuthContext';
 import { bookingDates, clinicDoctorsQuery, specialtiesQuery } from '../lib/clinicDoctors';
-import { paymentPath, ticketPath } from '../lib/bookingJourney';
+import { paymentPath } from '../lib/bookingJourney';
+import { FEATURES } from '../lib/features';
 import {
   formatServicePrice,
   healthPackagesQuery,
@@ -62,12 +63,14 @@ export function BookingFormPage() {
   const queryClient = useQueryClient();
   const { state } = useLocation();
   const [step, setStep] = useState<1 | 2>(1);
-  const [payMethod, setPayMethod] = useState<'ONLINE' | 'CLINIC'>('ONLINE');
   const [submitError, setSubmitError] = useState('');
   const [consent, setConsent] = useState(state?.consent === true);
+  const [policyOpen, setPolicyOpen] = useState(false);
+  const consentId = useId();
   const [params, setParams] = useSearchParams();
   const [error, setError] = useState('');
-  const packageIdParam = params.get('packageId') ?? '';
+  // Đặt theo gói chỉ có khi API gói khám sẵn sàng (xem lib/features.ts).
+  const packageIdParam = FEATURES.healthPackages ? (params.get('packageId') ?? '') : '';
   const [bookingMode, setBookingMode] = useState<'specialty' | 'package'>(
     packageIdParam ? 'package' : 'specialty',
   );
@@ -82,22 +85,24 @@ export function BookingFormPage() {
   }, []);
 
   const [previousPackageId, setPreviousPackageId] = useState(packageIdParam);
-  if (packageIdParam !== previousPackageId) {
+  if (previousPackageId !== packageIdParam) {
     setPreviousPackageId(packageIdParam);
     if (packageIdParam) setBookingMode('package');
   }
 
   const specialtyIdParam = Number(params.get('specialtyId'));
   const doctorIdParam = Number(params.get('doctorId') ?? params.get('preferredDoctorId'));
+  const followUpFrom = params.get('followUpFrom') ?? '';
   const date = params.get('date') ?? '';
   const timeSlot = params.get('timeSlot') ?? '';
   const insurance = params.get('insurance') ?? '';
   const isPatient = user?.role === 'PATIENT';
 
   const specialties = useQuery(specialtiesQuery);
-  const packages = useQuery(healthPackagesQuery);
+  const packages = useQuery({ ...healthPackagesQuery, enabled: FEATURES.healthPackages });
   const selectedPackage = packages.data?.find((item) => item.slug === packageIdParam);
   const isPackageMode = bookingMode === 'package';
+  const packagePreviewOnly = isPackageMode && !USE_MOCKS;
 
   // In package mode, the clinic coordinates a multi-specialty screening team rather than asking patients to pick 1 doctor.
   const specialty = isPackageMode
@@ -117,6 +122,8 @@ export function BookingFormPage() {
 
   const dates = [...bookingDates().values()].filter((day) => day.selectable);
   const selectedDate = dates.find((item) => item.date === date);
+  const lastOpenDate = dates.length ? dates[dates.length - 1].date : '';
+  const isBeyondBookingWindow = Boolean(date && lastOpenDate && date > lastOpenDate);
   const slots = useQuery({
     queryKey: ['doctors', effectiveDoctorId, 'slots', date, user?.id],
     queryFn: ({ signal }) =>
@@ -124,7 +131,7 @@ export function BookingFormPage() {
         '/api/doctors/' + effectiveDoctorId + '/slots?date=' + encodeURIComponent(date),
         { signal, skipAuthRedirect: true },
       ),
-    enabled: isPatient && Boolean(doctor && selectedDate),
+    enabled: isPatient && !packagePreviewOnly && Boolean(doctor && selectedDate),
   });
   const openSlots = slots.data?.filter(
     (item) => item.remaining > 0 && (item.state === 'AVAILABLE' || item.state === 'ALMOST_FULL'),
@@ -193,18 +200,15 @@ export function BookingFormPage() {
 
   const createAppointment = useMutation({
     mutationFn: () => {
-      if (isPackageMode && !USE_MOCKS) {
-        throw new ApiError(
-          409,
-          'NOT_ACCEPTING',
-          'Vui lòng liên hệ phòng khám để đặt gói khám này.',
-        );
+      if (packagePreviewOnly) {
+        throw new ApiError(409, 'NOT_ACCEPTING', 'Gói khám chưa hỗ trợ đặt trực tuyến.');
       }
       return apiClient.post<Appointment>('/api/appointments', {
         doctorId: effectiveDoctorId,
         date,
         timeSlot,
         hasInsurance: insurance === 'yes',
+        ...(isPackageMode && selectedPackage ? { packageSlug: selectedPackage.slug } : {}),
       });
     },
     onSuccess: (appointment) => {
@@ -212,11 +216,7 @@ export function BookingFormPage() {
       void queryClient.invalidateQueries({
         queryKey: ['doctors', effectiveDoctorId, 'slots', date],
       });
-      if (payMethod === 'ONLINE') {
-        navigate(paymentPath(appointment.id));
-      } else {
-        navigate(ticketPath(appointment.id));
-      }
+      navigate(paymentPath(appointment.id));
     },
     onError: (err) => {
       setSubmitError(
@@ -259,6 +259,26 @@ export function BookingFormPage() {
       : (doctor?.price ?? specialty?.price) !== undefined
         ? formatVND(doctor?.price ?? specialty!.price)
         : undefined;
+
+  if (packagePreviewOnly) {
+    return (
+      <BookingTemplate>
+        <div className="booking-template-workspace">
+          <section className="booking-template-form" aria-labelledby="package-booking-title">
+            <h1 id="package-booking-title">Đặt lịch gói khám</h1>
+            <p>Gói khám chưa hỗ trợ đặt trực tuyến.</p>
+            <button
+              type="button"
+              className="booking-template-primary"
+              onClick={() => switchMode('specialty')}
+            >
+              Đặt lịch khám chuyên khoa
+            </button>
+          </section>
+        </div>
+      </BookingTemplate>
+    );
+  }
 
   return (
     <BookingTemplate>
@@ -323,10 +343,7 @@ export function BookingFormPage() {
               {patient &&
                 (patient.allergyStatus === 'HAS' || patient.allergyStatus === 'UNDECLARED') && (
                   <div className="mt-4">
-                    <PatientAllergyAlert
-                      status={patient.allergyStatus}
-                      note={patient.allergyNote}
-                    />
+                    <AllergyAlert status={patient.allergyStatus} note={patient.allergyNote} />
                   </div>
                 )}
             </section>
@@ -394,32 +411,15 @@ export function BookingFormPage() {
             <section className="booking-template-section">
               <h2>Phương thức thanh toán</h2>
               <div className="booking-confirm-methods">
-                <label className="booking-confirm-method" data-selected={payMethod === 'ONLINE'}>
-                  <input
-                    type="radio"
-                    name="payMethod"
-                    checked={payMethod === 'ONLINE'}
-                    onChange={() => setPayMethod('ONLINE')}
-                  />
+                <div className="booking-confirm-method" data-selected="true">
                   <div>
                     <strong>Thanh toán trực tuyến</strong>
-                    <span>Quét mã QR hoặc chuyển khoản ngân hàng để xác nhận giữ chỗ ngay.</span>
-                  </div>
-                </label>
-                <label className="booking-confirm-method" data-selected={payMethod === 'CLINIC'}>
-                  <input
-                    type="radio"
-                    name="payMethod"
-                    checked={payMethod === 'CLINIC'}
-                    onChange={() => setPayMethod('CLINIC')}
-                  />
-                  <div>
-                    <strong>Thanh toán tại phòng khám</strong>
                     <span>
-                      Giữ lịch hẹn và thanh toán trực tiếp tại quầy tiếp nhận khi đến khám.
+                      Sau khi xác nhận lịch hẹn, bạn sẽ chuyển sang bước quét mã QR hoặc chọn ví
+                      điện tử (có thể chọn thanh toán sau từ trang thanh toán).
                     </span>
                   </div>
-                </label>
+                </div>
               </div>
             </section>
 
@@ -550,7 +550,7 @@ export function BookingFormPage() {
                       Cập nhật dị ứng →
                     </Link>
                   </div>
-                  <PatientAllergyAlert
+                  <AllergyAlert
                     status={patient.allergyStatus}
                     note={patient.allergyNote}
                     compact={patient.allergyStatus !== 'HAS'}
@@ -583,24 +583,58 @@ export function BookingFormPage() {
             <section className="booking-template-section" aria-labelledby="booking-visit">
               <h2 id="booking-visit">Thông tin buổi khám</h2>
 
-              <div className="booking-mode-tabs" role="group" aria-label="Hình thức đặt khám">
-                <button
-                  type="button"
-                  className="booking-mode-tab"
-                  aria-pressed={!isPackageMode}
-                  onClick={() => switchMode('specialty')}
-                >
-                  Khám chuyên khoa
-                </button>
-                <button
-                  type="button"
-                  className="booking-mode-tab"
-                  aria-pressed={isPackageMode}
-                  onClick={() => switchMode('package')}
-                >
-                  Đặt gói khám sức khỏe
-                </button>
-              </div>
+              {followUpFrom && !isPackageMode && specialty && doctor && (
+                <div className="mb-4 rounded-xl border border-[#bde0e6] bg-[#eef8f9] px-4 py-3 text-[13.5px] leading-relaxed text-brand-ink">
+                  <div>
+                    <strong>
+                      Đặt lịch tái khám theo lượt khám SL-
+                      {String(followUpFrom).padStart(5, '0')}
+                    </strong>{' '}
+                    — Đã chọn sẵn bác sĩ phụ trách:{' '}
+                    <strong>
+                      {doctor.title} {doctor.fullName}
+                    </strong>{' '}
+                    (Chuyên khoa {specialty.name}).
+                  </div>
+                  {selectedDate ? (
+                    <p className="mt-1 mb-0 text-[13px]">
+                      Ngày hẹn dự kiến <strong>{formatDateVN(selectedDate.date)}</strong> đã được
+                      điền sẵn — vui lòng chọn khung giờ phù hợp bên dưới.
+                    </p>
+                  ) : isBeyondBookingWindow ? (
+                    <p className="mt-1 mb-0 text-[13px]">
+                      Ngày hẹn dự kiến ({formatDateVN(date)}) nằm ngoài khung mở đặt 30 ngày tới
+                      (hiện mở đến {formatDateVN(lastOpenDate)}). Bạn có thể chọn ngày sớm hơn bên
+                      dưới hoặc quay lại đặt gần ngày hẹn.
+                    </p>
+                  ) : (
+                    <p className="mt-1 mb-0 text-[13px]">
+                      Vui lòng chọn ngày khám và khung giờ phù hợp bên dưới.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {FEATURES.healthPackages && (
+                <div className="booking-mode-tabs" role="group" aria-label="Hình thức đặt khám">
+                  <button
+                    type="button"
+                    className="booking-mode-tab"
+                    aria-pressed={!isPackageMode}
+                    onClick={() => switchMode('specialty')}
+                  >
+                    Khám chuyên khoa
+                  </button>
+                  <button
+                    type="button"
+                    className="booking-mode-tab"
+                    aria-pressed={isPackageMode}
+                    onClick={() => switchMode('package')}
+                  >
+                    Đặt gói khám sức khỏe
+                  </button>
+                </div>
+              )}
 
               <div className="booking-template-fields">
                 {isPackageMode ? (
@@ -655,6 +689,7 @@ export function BookingFormPage() {
                           change({
                             specialtyId: val,
                             doctorId: '',
+                            followUpFrom: '',
                             date: '',
                             timeSlot: '',
                           })
@@ -800,8 +835,9 @@ export function BookingFormPage() {
               {isPatient ? (
                 <>
                   <div>
-                    <label className="booking-template-consent">
+                    <div className="booking-template-consent">
                       <input
+                        id={consentId}
                         name="consent"
                         type="checkbox"
                         required
@@ -809,9 +845,19 @@ export function BookingFormPage() {
                         onChange={(event) => setConsent(event.target.checked)}
                       />
                       <span>
-                        Tôi đồng ý với chính sách bảo mật thông tin. <ReqStar />
+                        <label htmlFor={consentId} className="cursor-pointer">
+                          Tôi đồng ý với
+                        </label>{' '}
+                        <button
+                          type="button"
+                          className="booking-consent-link"
+                          onClick={() => setPolicyOpen(true)}
+                        >
+                          chính sách bảo mật thông tin
+                        </button>
+                        . <ReqStar />
                       </span>
-                    </label>
+                    </div>
                     {error && (
                       <p role="alert" className="booking-template-error">
                         {error}
@@ -828,7 +874,7 @@ export function BookingFormPage() {
                       !['yes', 'no'].includes(insurance)
                     }
                   >
-                    Tiếp tục xác nhận →
+                    Tiếp tục xác nhận
                   </button>
                 </>
               ) : user ? (
@@ -852,7 +898,7 @@ export function BookingFormPage() {
                 <span>
                   {selectedPackage.items.length} hạng mục · {selectedPackage.audience}
                 </span>
-                <Link to={packagePath(selectedPackage.slug)}>Xem chi tiết gói →</Link>
+                <Link to={packagePath(selectedPackage.slug)}>Xem chi tiết gói</Link>
               </div>
             )}
             {!isPackageMode && doctor && (
@@ -934,6 +980,65 @@ export function BookingFormPage() {
           </section>
         </aside>
       </div>
+
+      <Modal
+        open={policyOpen}
+        onClose={() => setPolicyOpen(false)}
+        title="Chính sách bảo mật thông tin"
+        maxWidthClass="max-w-[640px]"
+        actions={
+          <>
+            <button
+              type="button"
+              className="booking-button booking-button--secondary"
+              onClick={() => setPolicyOpen(false)}
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              className="booking-button"
+              onClick={() => {
+                setConsent(true);
+                setPolicyOpen(false);
+              }}
+            >
+              Đồng ý và áp dụng
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-4 text-body-14 leading-relaxed text-ink-secondary">
+          <p>
+            Phòng khám Đa khoa SERELLE cam kết bảo vệ dữ liệu cá nhân và thông tin sức khỏe của
+            người bệnh theo quy định của Luật Khám bệnh, chữa bệnh và Nghị định 13/2023/NĐ-CP.
+          </p>
+          <div className="space-y-1.5 rounded-lg border border-line bg-paper p-3.5">
+            <h3 className="text-body-14-semibold text-ink">1. Phạm vi và mục đích sử dụng</h3>
+            <p>
+              Thông tin hành chính, lý do khám và tiền sử dị ứng chỉ được dùng để tiếp nhận lịch
+              hẹn, cấp phiếu khám điện tử và hỗ trợ bác sĩ sàng lọc an toàn trước khi thăm khám, kê
+              đơn.
+            </p>
+          </div>
+          <div className="space-y-1.5 rounded-lg border border-line bg-paper p-3.5">
+            <h3 className="text-body-14-semibold text-ink">2. Phân quyền truy cập hồ sơ</h3>
+            <p>
+              Chỉ bạn và bác sĩ phụ trách chuyên môn mới có quyền xem nội dung lâm sàng (chẩn đoán,
+              kết quả xét nghiệm, đơn thuốc). Bộ phận quản trị vận hành chỉ theo dõi trạng thái
+              phiếu hẹn và hóa đơn, không đọc chi tiết bệnh án.
+            </p>
+          </div>
+          <div className="space-y-1.5 rounded-lg border border-line bg-paper p-3.5">
+            <h3 className="text-body-14-semibold text-ink">3. Quyền của người bệnh</h3>
+            <p>
+              Bạn có thể xem lại, chỉnh sửa thông tin cá nhân bất cứ lúc nào tại mục Hồ sơ cá nhân
+              hoặc liên hệ <strong className="text-ink">{supportEmail}</strong> khi cần hỗ trợ về dữ
+              liệu.
+            </p>
+          </div>
+        </div>
+      </Modal>
     </BookingTemplate>
   );
 }

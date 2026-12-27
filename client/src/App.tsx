@@ -12,8 +12,7 @@ import {
 import { setOnAccountLocked, setOnUnauthorized } from './api/client';
 import { ToastProvider, useToast } from './components';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { AdminLayout } from './pages/AdminLayout';
-import { DoctorLayout, PublicOrPatientLayout } from './pages/Layouts';
+import { AdminLayout, DoctorLayout, PublicOrPatientLayout } from './pages/Layouts';
 import { APP_ROUTES, RouteGuard } from './routes';
 
 const queryClient = new QueryClient({
@@ -89,7 +88,6 @@ function PageNavigation() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     const route = APP_ROUTES.find((item) => matchPath(item.path, pathname));
-    if (route?.layout === 'admin' || route?.layout === 'doctor') return;
     document.title = (route?.title ?? 'Không tìm thấy trang') + ' · SERELLE';
     if (!hash) window.scrollTo(0, 0);
   }, [pathname, hash]);
@@ -166,7 +164,11 @@ export default function App() {
                   <Route
                     key={`${route.code}-${route.path}`}
                     path={route.path}
-                    element={route.element}
+                    element={
+                      <RouteGuard isPublic={route.isPublic} roles={route.roles}>
+                        {route.element}
+                      </RouteGuard>
+                    }
                   />
                 ))}
               </Route>

@@ -37,8 +37,7 @@ const clinicStrengths = [
   {
     icon: Microscope,
     title: 'Thiết bị chẩn đoán đồng bộ',
-    detail:
-      'Quy trình xét nghiệm máu, nước tiểu, siêu âm và X-quang thực hiện ngay tại phòng khám.',
+    detail: 'Quy trình xét nghiệm máu, nước tiểu, siêu âm và X-quang thực hiện ngay tại phòng khám.',
   },
   {
     icon: ShieldCheck,
@@ -109,7 +108,9 @@ export function PackageDetailPage() {
     .map(packageService);
 
   const matchedSpecialty = (specialtiesQueryResult.data ?? []).find((item) =>
-    specialties.some((pkgSpec) => normalizeSearchText(pkgSpec) === normalizeSearchText(item.name)),
+    specialties.some(
+      (pkgSpec) => normalizeSearchText(pkgSpec) === normalizeSearchText(item.name),
+    ),
   );
 
   return (
@@ -226,10 +227,7 @@ export function PackageDetailPage() {
         </div>
       </div>
 
-      <section
-        className="package-detail__band package-detail__band--tinted package-detail__related"
-        aria-labelledby="package-related-title"
-      >
+      <section className="package-detail__band package-detail__band--tinted package-detail__related" aria-labelledby="package-related-title">
         <div className="package-detail__container">
           <h2 id="package-related-title">Gói khám khác</h2>
           <ul className="service-grid">
@@ -248,10 +246,7 @@ export function PackageDetailPage() {
         </div>
       </section>
 
-      <section
-        className="package-detail__band package-detail__doctors"
-        aria-labelledby="package-doctors-title"
-      >
+      <section className="package-detail__band package-detail__doctors" aria-labelledby="package-doctors-title">
         <div className="package-detail__container">
           <h2 id="package-doctors-title">Đội ngũ bác sĩ tận tâm</h2>
           <DoctorResults specialtyId={matchedSpecialty?.id} layout="portraits" />

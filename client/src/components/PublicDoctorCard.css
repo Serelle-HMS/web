@@ -20,9 +20,7 @@
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   overflow: hidden;
-  transition:
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .doctor-card:hover {
@@ -98,18 +96,58 @@
   min-height: 100%;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 16px;
-  padding: 26px 24px 24px 26px;
+  gap: 12px;
+  padding: 24px 24px 22px 24px;
+}
+
+.doctor-card__header {
+  display: grid;
+  gap: 4px;
+}
+
+.doctor-card__specialty {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-brand);
 }
 
 .doctor-card__body h3 {
-  font-size: clamp(17px, 1.3vw, 19px);
-  font-weight: 700;
-  letter-spacing: 0.005em;
-  line-height: 1.38;
-  text-transform: uppercase;
+  font-size: clamp(17px, 1.3vw, 19.5px);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
   color: var(--color-brand-ink);
   overflow-wrap: break-word;
+}
+
+.doctor-card__bio {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.doctor-card__foot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.doctor-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+  text-decoration: none;
+}
+
+.doctor-card__more:hover {
+  color: var(--color-brand);
 }
 
 .doctor-profile-link {
@@ -199,9 +237,7 @@
   font-size: 14px;
   font-weight: 600;
   box-shadow: 0 4px 14px rgba(0, 120, 137, 0.3);
-  transition:
-    background 0.18s ease,
-    transform 0.18s ease;
+  transition: background 0.18s ease, transform 0.18s ease;
 }
 
 .doctor-card--nam-saigon .doctor-schedule-link:hover {
@@ -306,10 +342,7 @@
   color: var(--color-brand-ink);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
   cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    border-color 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 .doctor-carousel > button:first-of-type {
   left: -20px;
@@ -345,10 +378,7 @@
   background: #ffffff;
   overflow: hidden;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-  transition:
-    transform 200ms ease,
-    box-shadow 200ms ease,
-    border-color 200ms ease;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 .doctor-grid--portraits .doctor-card:hover {
   transform: translateY(-3px);

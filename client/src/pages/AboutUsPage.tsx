@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { FEATURES } from '../lib/features';
 import './AboutUsPage.css';
 
 function HLetterGraphic() {
@@ -95,6 +96,10 @@ const CLINIC_SPACES = [
     to: '/doi-ngu-bac-si',
   },
 ] as const;
+
+const VISIBLE_CLINIC_SPACES = CLINIC_SPACES.filter(
+  (space) => space.to !== '/goi-kham' || FEATURES.healthPackages,
+);
 
 export function AboutUsPage() {
   return (
@@ -309,7 +314,7 @@ export function AboutUsPage() {
           </header>
 
           <ul className="about-spaces__grid">
-            {CLINIC_SPACES.map((space) => (
+            {VISIBLE_CLINIC_SPACES.map((space) => (
               <li key={space.title} className="about-space-card">
                 <Link to={space.to}>
                   <div className="about-space-card__media">
