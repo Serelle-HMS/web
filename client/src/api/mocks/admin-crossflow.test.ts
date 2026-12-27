@@ -182,11 +182,9 @@ describe('Cross-flow mock integration (Patient <-> Doctor <-> Admin)', () => {
       timeSlot: '13:00',
       hasInsurance: true,
     });
-    await resolveMockResponse<Appointment>(
-      'POST',
-      `/api/appointments/${bookedForNewDoc!.id}/pay`,
-      { method: 'QR' },
-    );
+    await resolveMockResponse<Appointment>('POST', `/api/appointments/${bookedForNewDoc!.id}/pay`, {
+      method: 'QR',
+    });
 
     // Bác sĩ mới đăng nhập -> GET /api/doctor/me trả đúng bác sĩ mới (không cứng BS. Nguyễn Văn An)
     await resolveMockResponse<{ user: User }>('POST', '/api/auth/login', {
@@ -219,7 +217,10 @@ describe('Cross-flow mock integration (Patient <-> Doctor <-> Admin)', () => {
     ).rejects.toMatchObject({ code: 'ACCOUNT_LOCKED' });
 
     await expect(
-      resolveMockResponse('GET', `/api/doctors/${createdDoc!.doctorId}/slots?date=${nextWeekdayDate(4)}`),
+      resolveMockResponse(
+        'GET',
+        `/api/doctors/${createdDoc!.doctorId}/slots?date=${nextWeekdayDate(4)}`,
+      ),
     ).rejects.toMatchObject({ code: 'NOT_ACCEPTING' });
 
     // Mở khóa -> isAcceptingBookings giữ nguyên false cho đến khi bật thủ công
@@ -248,7 +249,10 @@ describe('Cross-flow mock integration (Patient <-> Doctor <-> Admin)', () => {
     );
     expect(pkgUpdated!.price).toBe(1290000);
 
-    const publicPackages = await resolveMockResponse<HealthPackage[]>('GET', '/api/health-packages');
+    const publicPackages = await resolveMockResponse<HealthPackage[]>(
+      'GET',
+      '/api/health-packages',
+    );
     const foundPkg = publicPackages!.find((p) => p.slug === 'suc-khoe-dinh-ky');
     expect(foundPkg?.price).toBe(1290000);
 
@@ -258,7 +262,7 @@ describe('Cross-flow mock integration (Patient <-> Doctor <-> Admin)', () => {
       password: 'serelle123',
     });
     const secretDiagnosis = 'CHAN_DOAN_NHAY_CAM_TEST_123';
-    await resolveMockResponse('PUT', '/api/doctor/appointments/1/result', {
+    await resolveMockResponse('PUT', '/api/doctor/appointments/1/exam-result', {
       status: 'PUBLISHED',
       resultText: secretDiagnosis,
       labResults: 'ALT | 35 | U/L | <= 40 | NORMAL',

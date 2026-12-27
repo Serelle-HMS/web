@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api } from '../api/client';
+import { ApiError, api } from '../api/client';
 import type {
   DoctorAppointmentDetail,
   DoctorDayAppointmentItem,
@@ -27,11 +27,7 @@ import { useToast } from '../components';
 import { AllergyAlert } from '../components/AllergyAlert';
 import { BookingDatePicker } from '../components/BookingDatePicker';
 import { BookingSelect } from '../components/BookingSelect';
-import {
-  ALLERGY_STATUS_LABELS,
-  GENDER_LABELS,
-  VISIT_STATUS_LABELS,
-} from '../lib/labels';
+import { ALLERGY_STATUS_LABELS, GENDER_LABELS, VISIT_STATUS_LABELS } from '../lib/labels';
 import {
   addDays,
   dayjs,
@@ -43,6 +39,7 @@ import {
   todayVN,
 } from '../lib/time';
 import { BookingMessage } from './BookingFrame';
+import { FEATURES } from '../lib/features';
 import { DoctorPreVisitCard } from './DoctorPreVisitCard';
 import './DoctorPortal.css';
 
@@ -98,7 +95,7 @@ function DayAppointmentDetailPanel({
 
   const statusMutation = useMutation({
     mutationFn: (nextStatus: VisitStatus) =>
-      api.patch<UpdateVisitStatusResponse>(`/api/doctor/appointments/${visit.id}/status`, {
+      api.patch<UpdateVisitStatusResponse>(`/api/doctor/appointments/${visit.id}/visit-status`, {
         visitStatus: nextStatus,
       }),
     onSuccess: (res) => {
@@ -109,11 +106,15 @@ function DayAppointmentDetailPanel({
         description: `${visit.patient.fullName} → ${VISIT_STATUS_LABELS[res.visitStatus]}`,
       });
     },
-    onError: () => {
+    onError: (error) => {
       showToast({
         tone: 'danger',
         title: 'Không thể cập nhật trạng thái',
-        description: 'Vui lòng thử lại hoặc kiểm tra quyền cập nhật trong ngày.',
+        // Máy chủ chỉ cho đổi trạng thái phiếu đã thanh toán và đúng ngày khám, kèm lý do cụ thể.
+        description:
+          error instanceof ApiError
+            ? error.message
+            : 'Vui lòng thử lại hoặc kiểm tra quyền cập nhật trong ngày.',
       });
     },
   });
@@ -122,11 +123,7 @@ function DayAppointmentDetailPanel({
   const info = detail.data;
 
   const step1State =
-    visit.visitStatus === 'WAITING'
-      ? 'active'
-      : visit.visitStatus === 'NO_SHOW'
-        ? 'idle'
-        : 'done';
+    visit.visitStatus === 'WAITING' ? 'active' : visit.visitStatus === 'NO_SHOW' ? 'idle' : 'done';
   const step2State =
     visit.visitStatus === 'ARRIVED' || visit.visitStatus === 'IN_PROGRESS'
       ? 'active'
@@ -290,9 +287,11 @@ function DayAppointmentDetailPanel({
           </div>
         </div>
 
-        <div className="doc-detail-section">
-          <DoctorPreVisitCard appointmentId={visit.id} compact embedded />
-        </div>
+        {FEATURES.preVisit && (
+          <div className="doc-detail-section">
+            <DoctorPreVisitCard appointmentId={visit.id} compact embedded />
+          </div>
+        )}
 
         {info?.previousVisit && (
           <div className="doc-detail-section text-[13px]">
@@ -413,7 +412,8 @@ export function DoctorDayPage() {
         <div>
           <h1 className="doc-head__title">Lịch hẹn trong ngày</h1>
           <p className="doc-head__sub">
-            Chọn một người bệnh ở bên trái để tiếp nhận, xem khai báo trước khám và mở phiếu nhập kết quả.
+            Chọn một người bệnh ở bên trái để tiếp nhận, xem khai báo trước khám và mở phiếu nhập
+            kết quả.
           </p>
         </div>
         <div className="doc-head__right">
@@ -514,9 +514,7 @@ export function DoctorDayPage() {
           <div className="doc-card">
             <div className="doc-card__head">
               <div>
-                <h2 className="doc-card__title">
-                  Lịch khám ngày {dayjs(date).format('DD/MM')}
-                </h2>
+                <h2 className="doc-card__title">Lịch khám ngày {dayjs(date).format('DD/MM')}</h2>
                 <p className="doc-card__sub tabular-nums">
                   <strong className="text-ink">{totalCount} lượt</strong> đã thanh toán
                 </p>
@@ -569,9 +567,7 @@ export function DoctorDayPage() {
                           </span>
                           <div className="doc-queue-row__main">
                             <div className="doc-queue-row__title">
-                              <span className="doc-queue-row__name">
-                                {visit.patient.fullName}
-                              </span>
+                              <span className="doc-queue-row__name">{visit.patient.fullName}</span>
                               <span className="doc-queue-row__code">
                                 {visit.patient.patientCode}
                               </span>
@@ -700,22 +696,38 @@ export function DoctorWeekPage() {
           </div>
           {weekStats.totalCap > 0 && (
             <span className="text-[13px] font-medium text-ink-secondary tabular-nums">
-              Đã đặt <strong className="text-ink">{weekStats.totalBooked}/{weekStats.totalCap}</strong> chỗ
+              Đã đặt{' '}
+              <strong className="text-ink">
+                {weekStats.totalBooked}/{weekStats.totalCap}
+              </strong>{' '}
+              chỗ
             </span>
           )}
         </div>
 
         <div className="doc-legend" aria-label="Chú thích mật độ ca khám">
           <span className="doc-legend__item">
-            <span className="doc-legend__dot" style={{ background: '#007889' }} aria-hidden="true" />
+            <span
+              className="doc-legend__dot"
+              style={{ background: '#007889' }}
+              aria-hidden="true"
+            />
             Còn chỗ
           </span>
           <span className="doc-legend__item">
-            <span className="doc-legend__dot" style={{ background: '#c77d12' }} aria-hidden="true" />
+            <span
+              className="doc-legend__dot"
+              style={{ background: '#c77d12' }}
+              aria-hidden="true"
+            />
             Sắp đầy (≤ 3 chỗ)
           </span>
           <span className="doc-legend__item">
-            <span className="doc-legend__dot" style={{ background: '#b43b2a' }} aria-hidden="true" />
+            <span
+              className="doc-legend__dot"
+              style={{ background: '#b43b2a' }}
+              aria-hidden="true"
+            />
             Hết chỗ (15/15)
           </span>
         </div>
@@ -750,11 +762,7 @@ export function DoctorWeekPage() {
                 Tuần {dayjs(week).format('DD/MM')} – {dayjs(addDays(week, 4)).format('DD/MM/YYYY')}
               </span>
               {week !== currentWeek && (
-                <button
-                  type="button"
-                  className="doc-gcal__todaylink"
-                  onClick={() => setParams({})}
-                >
+                <button type="button" className="doc-gcal__todaylink" onClick={() => setParams({})}>
                   Về tuần này
                 </button>
               )}
@@ -810,7 +818,11 @@ export function DoctorWeekPage() {
                   const isDayToday = day.date === today;
 
                   return (
-                    <div key={`${day.date}-${slot}`} className="doc-gcal__cell" data-today={isDayToday}>
+                    <div
+                      key={`${day.date}-${slot}`}
+                      className="doc-gcal__cell"
+                      data-today={isDayToday}
+                    >
                       <Link
                         to={`/bac-si/lich-hen?date=${day.date}&slot=${slot}`}
                         className="doc-gcal__event"
@@ -905,7 +917,9 @@ export function DoctorProfilePage() {
                   <h3 className="m-0 text-[18px] font-semibold text-ink">
                     {me.title} {me.fullName}
                   </h3>
-                  <p className="mt-0.5 mb-0 truncate text-[13.5px] text-ink-secondary">{me.email}</p>
+                  <p className="mt-0.5 mb-0 truncate text-[13.5px] text-ink-secondary">
+                    {me.email}
+                  </p>
                   <span className="mt-2 inline-flex rounded-full bg-brand-wash px-2.5 py-0.5 text-[12px] font-semibold text-brand-ink">
                     Khoa {me.specialty.name}
                   </span>
@@ -949,9 +963,7 @@ export function DoctorProfilePage() {
                 </strong>
               </div>
               <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] px-4 py-3">
-                <span className="text-[13px] font-medium text-ink-muted">
-                  Giới hạn tiếp nhận
-                </span>
+                <span className="text-[13px] font-medium text-ink-muted">Giới hạn tiếp nhận</span>
                 <strong className="text-brand-ink tabular-nums">
                   Tối đa {me.capacityPerSlot} người bệnh / khung giờ
                 </strong>

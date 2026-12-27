@@ -1,12 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Check,
-  ClipboardList,
-  Copy,
-  FileText,
-  Mail,
-  Printer,
-} from 'lucide-react';
+import { Check, ClipboardList, Copy, FileText, Mail, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
@@ -19,10 +12,8 @@ import type {
   PaymentMethod,
 } from '../api/types';
 import { BookingSummary, Modal, useToast } from '../components';
-import {
-  PrintableInvoiceSheet,
-  PrintableTicketSheet,
-} from '../components/ClinicalPrintDocuments';
+import { PrintableInvoiceSheet, PrintableTicketSheet } from '../components/ClinicalPrintDocuments';
+import { FEATURES } from '../lib/features';
 import { PAYMENT_METHOD_LABELS as paymentLabels } from '../lib/labels';
 import { canPay, endpoint, paymentPath, statusLabels, ticketPath } from '../lib/bookingJourney';
 import { formatDateVN, formatTimeSlot, formatVND } from '../lib/time';
@@ -250,7 +241,11 @@ export function BookingPaymentPage() {
                 </div>
               </div>
 
-              <div className="booking-payment-methods" role="group" aria-label="Chọn phương thức thanh toán">
+              <div
+                className="booking-payment-methods"
+                role="group"
+                aria-label="Chọn phương thức thanh toán"
+              >
                 {(['QR', 'EWALLET'] as const).map((value) => (
                   <button
                     key={value}
@@ -501,7 +496,7 @@ export function BookingTicketPage() {
       .join(', ');
   const isPaid = item?.status === 'PAID';
   const ticketCode = item ? `SL-${String(item.id).padStart(5, '0')}` : '';
-  const showPreparation = isPaid && USE_MOCKS;
+  const showPreparation = isPaid && FEATURES.preVisit;
   const prepCompleted = showPreparation && item ? readPrepCompletedCount(item.id) : 0;
   const isPrepComplete = prepCompleted >= 6;
 
@@ -541,13 +536,12 @@ export function BookingTicketPage() {
           </div>
 
           {showPreparation && (
-            <section
-              className="ticket-prep-callout no-print"
-              aria-label="Chuẩn bị trước buổi khám"
-            >
+            <section className="ticket-prep-callout no-print" aria-label="Chuẩn bị trước buổi khám">
               <div>
                 <div className="ticket-prep-callout__eyebrow">
-                  <span>{isPrepComplete ? 'Đã hoàn tất khai báo' : 'Bước tiếp theo khuyên làm'}</span>
+                  <span>
+                    {isPrepComplete ? 'Đã hoàn tất khai báo' : 'Bước tiếp theo khuyên làm'}
+                  </span>
                   <span className="ticket-prep-callout__progress">
                     {Math.min(prepCompleted, 6)}/6 mục
                   </span>
@@ -576,11 +570,7 @@ export function BookingTicketPage() {
             <div className="ticket-utility-bar no-print">
               <span className="ticket-utility-bar__label">Phiếu khám điện tử · {ticketCode}</span>
               <div className="ticket-utility-bar__actions">
-                <button
-                  type="button"
-                  className="ticket-utility-btn"
-                  onClick={() => window.print()}
-                >
+                <button type="button" className="ticket-utility-btn" onClick={() => window.print()}>
                   <Printer size={15} aria-hidden="true" />
                   In / Lưu PDF
                 </button>
@@ -616,7 +606,10 @@ export function BookingTicketPage() {
               </button>
             ) : (
               <>
-                <Link className="booking-button booking-button--secondary no-underline-link" to="/lich-hen">
+                <Link
+                  className="booking-button booking-button--secondary no-underline-link"
+                  to="/lich-hen"
+                >
                   Lịch hẹn của tôi
                 </Link>
                 {canPay(item) && (

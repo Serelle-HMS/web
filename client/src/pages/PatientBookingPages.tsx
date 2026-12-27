@@ -47,6 +47,7 @@ import {
   PrintableExamResultSheet,
 } from '../components/ClinicalPrintDocuments';
 import { useAuth } from '../contexts/AuthContext';
+import { FEATURES } from '../lib/features';
 import { GENDER_LABELS } from '../lib/labels';
 import { dayjs } from '../lib/time';
 import { BookingDatePicker } from '../components/BookingDatePicker';
@@ -54,7 +55,14 @@ import { BookingSelect } from '../components/BookingSelect';
 import { HomeSpecialtyIcon } from '../components/HomeSpecialtyIcon';
 import { specialtyIconCode } from '../lib/specialty-paths';
 import { schedulePath } from '../lib/clinicDoctors';
-import { formatDateVN, formatIssuedDate, formatShortDateVN, formatTimeSlot, formatVND, todayVN } from '../lib/time';
+import {
+  formatDateVN,
+  formatIssuedDate,
+  formatShortDateVN,
+  formatTimeSlot,
+  formatVND,
+  todayVN,
+} from '../lib/time';
 import { BookingFrame, BookingMessage } from './BookingFrame';
 import { BookingInvoice, CancelBooking } from './BookingPaymentPages';
 import { canCancel, canPay, paymentPath, statusLabels, visitLabels } from '../lib/bookingJourney';
@@ -155,7 +163,10 @@ export function PatientAppointmentsPage() {
                         </p>
                         <div className="booking-actions !mt-0">
                           {canPay(item) && (
-                            <Link className="booking-button no-underline-link" to={paymentPath(item.id)}>
+                            <Link
+                              className="booking-button no-underline-link"
+                              to={paymentPath(item.id)}
+                            >
                               Thanh toán ngay
                             </Link>
                           )}
@@ -260,7 +271,7 @@ export function PatientResultsPage() {
     queryKey: ['record-versions', 'PATIENT', selectedId],
     queryFn: () =>
       api.get<MedicalRecordVersionsResponse>(`/api/me/exam-results/${selectedId}/versions`),
-    enabled: selectedId !== null,
+    enabled: FEATURES.recordVersions && selectedId !== null,
     retry: false,
   });
 
@@ -268,7 +279,7 @@ export function PatientResultsPage() {
     queryKey: ['patient-amendments', selectedId],
     queryFn: () =>
       api.get<AmendmentRequestItem[]>(`/api/me/amendment-requests?appointmentId=${selectedId}`),
-    enabled: selectedId !== null,
+    enabled: FEATURES.amendments && selectedId !== null,
     retry: false,
   });
 
@@ -326,7 +337,8 @@ export function PatientResultsPage() {
         <div className="booking-panel booking-stack" role="status">
           <p className="font-semibold text-ink">Chưa có kết quả khám</p>
           <p className="booking-muted">
-            Sau khi hoàn tất buổi khám với bác sĩ, kết luận lâm sàng và đơn thuốc sẽ được lưu tại đây.
+            Sau khi hoàn tất buổi khám với bác sĩ, kết luận lâm sàng và đơn thuốc sẽ được lưu tại
+            đây.
           </p>
           <div>
             <Link className="booking-button no-underline-link" to="/lich-hen">
@@ -392,25 +404,29 @@ export function PatientResultsPage() {
                   </div>
 
                   <div className="exam-detail-toolbar__actions">
-                    <button
-                      type="button"
-                      className="clinical-action-link"
-                      onClick={() => setVersionModalOpen(true)}
-                    >
-                      <History size={15} aria-hidden="true" />
-                      Lịch sử phiên bản
-                      {versionsQuery.data && versionsQuery.data.versions.length > 0
-                        ? ` (${versionsQuery.data.versions.length})`
-                        : ''}
-                    </button>
-                    <button
-                      type="button"
-                      className="clinical-action-link"
-                      onClick={() => setAmendModalOpen(true)}
-                    >
-                      <FilePenLine size={15} aria-hidden="true" />
-                      Yêu cầu hiệu chỉnh
-                    </button>
+                    {FEATURES.recordVersions && (
+                      <button
+                        type="button"
+                        className="clinical-action-link"
+                        onClick={() => setVersionModalOpen(true)}
+                      >
+                        <History size={15} aria-hidden="true" />
+                        Lịch sử phiên bản
+                        {versionsQuery.data && versionsQuery.data.versions.length > 0
+                          ? ` (${versionsQuery.data.versions.length})`
+                          : ''}
+                      </button>
+                    )}
+                    {FEATURES.amendments && (
+                      <button
+                        type="button"
+                        className="clinical-action-link"
+                        onClick={() => setAmendModalOpen(true)}
+                      >
+                        <FilePenLine size={15} aria-hidden="true" />
+                        Yêu cầu hiệu chỉnh
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="booking-button booking-button--secondary"
@@ -448,293 +464,291 @@ export function PatientResultsPage() {
                 />
 
                 <div className="booking-stack no-print">
-                    <div className="exam-patient-banner">
-                      <div>
-                        <p className="text-caption-12 font-semibold text-brand-ink">
-                          Chuyên khoa {detail.data.specialty.name} · Mã hồ sơ HS-
-                          {String(detail.data.appointmentId).padStart(5, '0')}
-                        </p>
-                        <h2 className="mt-1 text-heading-24 font-semibold text-ink">
-                          {patientName}
-                        </h2>
-                        <div className="exam-patient-banner__meta">
-                          <span>Mã BN: {patientCode}</span>
-                          {profile && (
-                            <span>
-                              {GENDER_LABELS[profile.gender]}
-                              {patientAge ? ` · ${patientAge}` : ''}
-                            </span>
-                          )}
-                          <span>
-                            Bác sĩ: {detail.data.doctor.title} {detail.data.doctor.fullName}
-                          </span>
-                          <span>{detail.data.doctor.room}</span>
-                        </div>
-                      </div>
-                      <span className="self-start rounded-lg border border-line bg-surface px-3.5 py-1.5 text-body-14-medium text-ink tabular-nums">
-                        {formatDateVN(detail.data.date)} · {formatTimeSlot(detail.data.timeSlot)}
-                      </span>
-                    </div>
-
-                    {profile?.allergyStatus === 'HAS' && (
-                      <AllergyAlert status="HAS" note={profile.allergyNote} />
-                    )}
-
-                    <div className="space-y-2">
-                      <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
-                        <FileText size={17} aria-hidden="true" />
-                        I. Chẩn đoán &amp; Kết luận lâm sàng
-                      </h3>
-                      <p className="text-body-16 leading-relaxed text-ink-secondary">
-                        {detail.data.resultText}
+                  <div className="exam-patient-banner">
+                    <div>
+                      <p className="text-caption-12 font-semibold text-brand-ink">
+                        Chuyên khoa {detail.data.specialty.name} · Mã hồ sơ HS-
+                        {String(detail.data.appointmentId).padStart(5, '0')}
                       </p>
+                      <h2 className="mt-1 text-heading-24 font-semibold text-ink">{patientName}</h2>
+                      <div className="exam-patient-banner__meta">
+                        <span>Mã BN: {patientCode}</span>
+                        {profile && (
+                          <span>
+                            {GENDER_LABELS[profile.gender]}
+                            {patientAge ? ` · ${patientAge}` : ''}
+                          </span>
+                        )}
+                        <span>
+                          Bác sĩ: {detail.data.doctor.title} {detail.data.doctor.fullName}
+                        </span>
+                        <span>{detail.data.doctor.room}</span>
+                      </div>
                     </div>
+                    <span className="self-start rounded-lg border border-line bg-surface px-3.5 py-1.5 text-body-14-medium text-ink tabular-nums">
+                      {formatDateVN(detail.data.date)} · {formatTimeSlot(detail.data.timeSlot)}
+                    </span>
+                  </div>
 
-                    {parsedLab && (parsedLab.markers.length > 0 || parsedLab.notes.length > 0) && (
-                      <div className="space-y-3 border-t border-line pt-4">
-                        <h3 className="text-title-16 text-ink">II. Kết quả cận lâm sàng</h3>
-                        {parsedLab.markers.length > 0 && (
-                          <table className="exam-lab-table">
-                            <thead>
-                              <tr>
-                                <th>Tên chỉ số xét nghiệm</th>
-                                <th>Kết quả</th>
-                                <th>Đơn vị</th>
-                                <th>Khoảng tham chiếu</th>
-                                <th>Đánh giá</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {parsedLab.markers.map((marker, idx) => (
-                                <tr key={idx}>
-                                  <td className="font-semibold text-ink">{marker.name}</td>
-                                  <td className="font-semibold tabular-nums text-ink">
-                                    {marker.value}
-                                  </td>
-                                  <td className="text-ink-secondary">{marker.unit}</td>
-                                  <td className="tabular-nums text-ink-secondary">
-                                    {marker.reference}
-                                  </td>
-                                  <td>
-                                    <span
-                                      className={`lab-flag ${
-                                        marker.flag === 'HIGH'
-                                          ? 'lab-flag--high'
-                                          : marker.flag === 'LOW'
-                                            ? 'lab-flag--low'
-                                            : 'lab-flag--normal'
-                                      }`}
-                                    >
-                                      {marker.flag === 'HIGH'
-                                        ? 'Cao (H)'
-                                        : marker.flag === 'LOW'
-                                          ? 'Thấp (L)'
-                                          : 'Bình thường'}
-                                    </span>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        )}
-                        {parsedLab.notes.length > 0 && (
-                          <p className="rounded-lg border border-line bg-paper p-3.5 text-body-14 leading-relaxed text-ink-secondary">
-                            {parsedLab.notes.join(' · ')}
-                          </p>
-                        )}
-                      </div>
-                    )}
+                  {profile?.allergyStatus === 'HAS' && (
+                    <AllergyAlert status="HAS" note={profile.allergyNote} />
+                  )}
 
-                    {detail.data.images.length > 0 && (
-                      <div className="space-y-3 border-t border-line pt-4">
-                        <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
-                          <ImageIcon size={17} aria-hidden="true" />
-                          Hình ảnh cận lâm sàng ({detail.data.images.length})
-                        </h3>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          {detail.data.images.map((img) => (
-                            <button
-                              type="button"
-                              key={img.id}
-                              onClick={() => setLightboxImage(img)}
-                              className="group overflow-hidden rounded-xl border border-line bg-paper text-left transition-colors hover:border-brand cursor-pointer"
-                            >
-                              <img
-                                src={img.url}
-                                alt={img.name}
-                                className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                              />
-                              <span className="block truncate px-3.5 py-2.5 text-caption-12-medium text-ink">
-                                {img.name}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                  <div className="space-y-2">
+                    <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
+                      <FileText size={17} aria-hidden="true" />
+                      I. Chẩn đoán &amp; Kết luận lâm sàng
+                    </h3>
+                    <p className="text-body-16 leading-relaxed text-ink-secondary">
+                      {detail.data.resultText}
+                    </p>
+                  </div>
 
-                    {detail.data.prescription.length > 0 && (
-                      <div className="space-y-3 border-t border-line pt-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
-                            <Pill size={17} aria-hidden="true" />
-                            Đơn thuốc đã kê
-                          </h3>
-                          <Link
-                            className="clinical-action-link"
-                            to={`/thong-bao?appointmentId=${detail.data.appointmentId}#nhac-uong-thuoc`}
-                          >
-                            <Bell size={15} aria-hidden="true" />
-                            Bật nhắc uống thuốc
-                          </Link>
-                        </div>
-
-                        <table className="exam-rx-table">
+                  {parsedLab && (parsedLab.markers.length > 0 || parsedLab.notes.length > 0) && (
+                    <div className="space-y-3 border-t border-line pt-4">
+                      <h3 className="text-title-16 text-ink">II. Kết quả cận lâm sàng</h3>
+                      {parsedLab.markers.length > 0 && (
+                        <table className="exam-lab-table">
                           <thead>
                             <tr>
-                              <th style={{ width: '44px' }}>STT</th>
-                              <th>Tên thuốc &amp; hàm lượng</th>
-                              <th style={{ width: '54px' }} className="text-center">
-                                Sáng
-                              </th>
-                              <th style={{ width: '54px' }} className="text-center">
-                                Trưa
-                              </th>
-                              <th style={{ width: '54px' }} className="text-center">
-                                Tối
-                              </th>
-                              <th>Liều &amp; Cách dùng</th>
+                              <th>Tên chỉ số xét nghiệm</th>
+                              <th>Kết quả</th>
+                              <th>Đơn vị</th>
+                              <th>Khoảng tham chiếu</th>
+                              <th>Đánh giá</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {detail.data.prescription.map((med, index) => {
-                              const dose = parseDosingSchedule(med.dosage, med.instructions);
-                              return (
-                                <tr key={med.id}>
-                                  <td className="tabular-nums text-ink-secondary">{index + 1}</td>
-                                  <td>
-                                    <span className="font-semibold text-ink">{med.name}</span>
-                                    <span className="block text-caption-12 text-ink-secondary">
-                                      {med.dosage}
-                                    </span>
-                                  </td>
-                                  <td className="text-center tabular-nums font-semibold">
-                                    {dose.morning}
-                                  </td>
-                                  <td className="text-center tabular-nums font-semibold">
-                                    {dose.noon}
-                                  </td>
-                                  <td className="text-center tabular-nums font-semibold">
-                                    {dose.evening}
-                                  </td>
-                                  <td className="text-ink-secondary">{med.instructions}</td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-
-                    {detail.data.followUpDate && (
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-tint bg-brand-wash px-4 py-3.5 text-body-14">
-                        <div>
-                          <span className="inline-flex items-center gap-2 font-semibold text-brand-ink">
-                            <CalendarDays size={16} aria-hidden="true" />
-                            Lịch hẹn tái khám dự kiến:{' '}
-                            <strong className="tabular-nums">
-                              {formatDateVN(detail.data.followUpDate)}
-                            </strong>
-                          </span>
-                          <p className="mt-1 mb-0 text-[12.5px] text-ink-secondary">
-                            Đặt hẹn tái khám trực tiếp với {detail.data.doctor.title}{' '}
-                            {detail.data.doctor.fullName} ({detail.data.specialty.name}).
-                          </p>
-                        </div>
-                        <Link
-                          className="booking-button no-underline-link"
-                          to={schedulePath(
-                            detail.data.specialty.id,
-                            detail.data.doctor.id,
-                            detail.data.followUpDate >= todayVN()
-                              ? detail.data.followUpDate
-                              : undefined,
-                            {
-                              followUpFrom: detail.data.appointmentId,
-                              reason: `Tái khám theo kết quả ngày ${formatShortDateVN(detail.data.date)}`,
-                            },
-                          )}
-                        >
-                          Đặt đúng lịch hẹn này
-                        </Link>
-                      </div>
-                    )}
-
-                    {amendmentsQuery.data && amendmentsQuery.data.length > 0 && (
-                      <div className="space-y-3 border-t border-line pt-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
-                            <FilePenLine size={17} aria-hidden="true" />
-                            Theo dõi yêu cầu hiệu chỉnh ({amendmentsQuery.data.length})
-                          </h3>
-                          <button
-                            type="button"
-                            className="clinical-action-link"
-                            onClick={() => setAmendModalOpen(true)}
-                          >
-                            Gửi yêu cầu mới
-                          </button>
-                        </div>
-                        <div className="grid gap-2.5">
-                          {amendmentsQuery.data.map((req) => (
-                            <div
-                              key={req.id}
-                              className="rounded-xl border border-line bg-[#fafcfd] p-3.5 text-[13.5px]"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <strong className="text-brand-ink tabular-nums">
-                                    {req.requestCode}
-                                  </strong>
-                                  <span className="text-ink-secondary">
-                                    · {AMENDMENT_CATEGORY_LABELS[req.category]} (Bản v
-                                    {req.targetVersionNumber})
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  {req.publishedVersionNumber && (
-                                    <span className="rounded-full bg-brand-wash px-2.5 py-0.5 text-[11.5px] font-semibold text-brand-ink">
-                                      Đã công bố v{req.publishedVersionNumber}
-                                    </span>
-                                  )}
+                            {parsedLab.markers.map((marker, idx) => (
+                              <tr key={idx}>
+                                <td className="font-semibold text-ink">{marker.name}</td>
+                                <td className="font-semibold tabular-nums text-ink">
+                                  {marker.value}
+                                </td>
+                                <td className="text-ink-secondary">{marker.unit}</td>
+                                <td className="tabular-nums text-ink-secondary">
+                                  {marker.reference}
+                                </td>
+                                <td>
                                   <span
-                                    className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${
-                                      req.status === 'APPROVED'
-                                        ? 'bg-success-bg text-success-text'
-                                        : req.status === 'REJECTED'
-                                          ? 'bg-danger-bg text-danger-text'
-                                          : 'bg-warning-bg text-warning-text'
+                                    className={`lab-flag ${
+                                      marker.flag === 'HIGH'
+                                        ? 'lab-flag--high'
+                                        : marker.flag === 'LOW'
+                                          ? 'lab-flag--low'
+                                          : 'lab-flag--normal'
                                     }`}
                                   >
-                                    {AMENDMENT_STATUS_LABELS[req.status]}
+                                    {marker.flag === 'HIGH'
+                                      ? 'Cao (H)'
+                                      : marker.flag === 'LOW'
+                                        ? 'Thấp (L)'
+                                        : 'Bình thường'}
                                   </span>
-                                </div>
-                              </div>
-                              <p className="mt-2 mb-0 text-ink">{req.requestedContent}</p>
-                              <p className="mt-1 mb-0 text-[12.5px] text-ink-secondary">
-                                Lý do: {req.reason}
-                              </p>
-                              {req.reviewerNote && (
-                                <p className="mt-2 mb-0 rounded-lg border border-[#e3eef1] bg-white px-3 py-2 text-[12.5px] text-ink-secondary">
-                                  <strong className="text-ink">Phản hồi từ {req.reviewedBy}:</strong>{' '}
-                                  {req.reviewerNote}
-                                </p>
-                              )}
-                            </div>
-                          ))}
-                        </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                      {parsedLab.notes.length > 0 && (
+                        <p className="rounded-lg border border-line bg-paper p-3.5 text-body-14 leading-relaxed text-ink-secondary">
+                          {parsedLab.notes.join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {detail.data.images.length > 0 && (
+                    <div className="space-y-3 border-t border-line pt-4">
+                      <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
+                        <ImageIcon size={17} aria-hidden="true" />
+                        Hình ảnh cận lâm sàng ({detail.data.images.length})
+                      </h3>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {detail.data.images.map((img) => (
+                          <button
+                            type="button"
+                            key={img.id}
+                            onClick={() => setLightboxImage(img)}
+                            className="group overflow-hidden rounded-xl border border-line bg-paper text-left transition-colors hover:border-brand cursor-pointer"
+                          >
+                            <img
+                              src={img.url}
+                              alt={img.name}
+                              className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                            />
+                            <span className="block truncate px-3.5 py-2.5 text-caption-12-medium text-ink">
+                              {img.name}
+                            </span>
+                          </button>
+                        ))}
                       </div>
-                    )}
+                    </div>
+                  )}
+
+                  {detail.data.prescription.length > 0 && (
+                    <div className="space-y-3 border-t border-line pt-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
+                          <Pill size={17} aria-hidden="true" />
+                          Đơn thuốc đã kê
+                        </h3>
+                        <Link
+                          className="clinical-action-link"
+                          to={`/thong-bao?appointmentId=${detail.data.appointmentId}#nhac-uong-thuoc`}
+                        >
+                          <Bell size={15} aria-hidden="true" />
+                          Bật nhắc uống thuốc
+                        </Link>
+                      </div>
+
+                      <table className="exam-rx-table">
+                        <thead>
+                          <tr>
+                            <th style={{ width: '44px' }}>STT</th>
+                            <th>Tên thuốc &amp; hàm lượng</th>
+                            <th style={{ width: '54px' }} className="text-center">
+                              Sáng
+                            </th>
+                            <th style={{ width: '54px' }} className="text-center">
+                              Trưa
+                            </th>
+                            <th style={{ width: '54px' }} className="text-center">
+                              Tối
+                            </th>
+                            <th>Liều &amp; Cách dùng</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {detail.data.prescription.map((med, index) => {
+                            const dose = parseDosingSchedule(med.dosage, med.instructions);
+                            return (
+                              <tr key={med.id}>
+                                <td className="tabular-nums text-ink-secondary">{index + 1}</td>
+                                <td>
+                                  <span className="font-semibold text-ink">{med.name}</span>
+                                  <span className="block text-caption-12 text-ink-secondary">
+                                    {med.dosage}
+                                  </span>
+                                </td>
+                                <td className="text-center tabular-nums font-semibold">
+                                  {dose.morning}
+                                </td>
+                                <td className="text-center tabular-nums font-semibold">
+                                  {dose.noon}
+                                </td>
+                                <td className="text-center tabular-nums font-semibold">
+                                  {dose.evening}
+                                </td>
+                                <td className="text-ink-secondary">{med.instructions}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {detail.data.followUpDate && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-tint bg-brand-wash px-4 py-3.5 text-body-14">
+                      <div>
+                        <span className="inline-flex items-center gap-2 font-semibold text-brand-ink">
+                          <CalendarDays size={16} aria-hidden="true" />
+                          Lịch hẹn tái khám dự kiến:{' '}
+                          <strong className="tabular-nums">
+                            {formatDateVN(detail.data.followUpDate)}
+                          </strong>
+                        </span>
+                        <p className="mt-1 mb-0 text-[12.5px] text-ink-secondary">
+                          Đặt hẹn tái khám trực tiếp với {detail.data.doctor.title}{' '}
+                          {detail.data.doctor.fullName} ({detail.data.specialty.name}).
+                        </p>
+                      </div>
+                      <Link
+                        className="booking-button no-underline-link"
+                        to={schedulePath(
+                          detail.data.specialty.id,
+                          detail.data.doctor.id,
+                          detail.data.followUpDate >= todayVN()
+                            ? detail.data.followUpDate
+                            : undefined,
+                          {
+                            followUpFrom: detail.data.appointmentId,
+                            reason: `Tái khám theo kết quả ngày ${formatShortDateVN(detail.data.date)}`,
+                          },
+                        )}
+                      >
+                        Đặt đúng lịch hẹn này
+                      </Link>
+                    </div>
+                  )}
+
+                  {amendmentsQuery.data && amendmentsQuery.data.length > 0 && (
+                    <div className="space-y-3 border-t border-line pt-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="inline-flex items-center gap-2 text-title-16 text-ink">
+                          <FilePenLine size={17} aria-hidden="true" />
+                          Theo dõi yêu cầu hiệu chỉnh ({amendmentsQuery.data.length})
+                        </h3>
+                        <button
+                          type="button"
+                          className="clinical-action-link"
+                          onClick={() => setAmendModalOpen(true)}
+                        >
+                          Gửi yêu cầu mới
+                        </button>
+                      </div>
+                      <div className="grid gap-2.5">
+                        {amendmentsQuery.data.map((req) => (
+                          <div
+                            key={req.id}
+                            className="rounded-xl border border-line bg-[#fafcfd] p-3.5 text-[13.5px]"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <strong className="text-brand-ink tabular-nums">
+                                  {req.requestCode}
+                                </strong>
+                                <span className="text-ink-secondary">
+                                  · {AMENDMENT_CATEGORY_LABELS[req.category]} (Bản v
+                                  {req.targetVersionNumber})
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {req.publishedVersionNumber && (
+                                  <span className="rounded-full bg-brand-wash px-2.5 py-0.5 text-[11.5px] font-semibold text-brand-ink">
+                                    Đã công bố v{req.publishedVersionNumber}
+                                  </span>
+                                )}
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${
+                                    req.status === 'APPROVED'
+                                      ? 'bg-success-bg text-success-text'
+                                      : req.status === 'REJECTED'
+                                        ? 'bg-danger-bg text-danger-text'
+                                        : 'bg-warning-bg text-warning-text'
+                                  }`}
+                                >
+                                  {AMENDMENT_STATUS_LABELS[req.status]}
+                                </span>
+                              </div>
+                            </div>
+                            <p className="mt-2 mb-0 text-ink">{req.requestedContent}</p>
+                            <p className="mt-1 mb-0 text-[12.5px] text-ink-secondary">
+                              Lý do: {req.reason}
+                            </p>
+                            {req.reviewerNote && (
+                              <p className="mt-2 mb-0 rounded-lg border border-[#e3eef1] bg-white px-3 py-2 text-[12.5px] text-ink-secondary">
+                                <strong className="text-ink">Phản hồi từ {req.reviewedBy}:</strong>{' '}
+                                {req.reviewerNote}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -742,7 +756,7 @@ export function PatientResultsPage() {
         </div>
       )}
 
-      {selectedId !== null && (
+      {FEATURES.recordVersions && selectedId !== null && (
         <MedicalRecordVersionModal
           open={versionModalOpen}
           onClose={() => setVersionModalOpen(false)}
@@ -765,8 +779,8 @@ export function PatientResultsPage() {
           }}
         >
           <p className="m-0 rounded-xl border border-[#d6e6ea] bg-[#f6fbfc] px-3.5 py-2.5 text-[13px] text-brand-ink">
-            Bạn chỉ gửi phản hồi để bác sĩ phụ trách đối chiếu và phát hành phiên bản mới; nội
-            dung bệnh án gốc luôn được bảo toàn theo quy định.
+            Bạn chỉ gửi phản hồi để bác sĩ phụ trách đối chiếu và phát hành phiên bản mới; nội dung
+            bệnh án gốc luôn được bảo toàn theo quy định.
           </p>
 
           <div className="grid gap-1.5 text-[13.5px] font-semibold text-ink">
@@ -980,8 +994,10 @@ export function PatientNotificationsPage() {
     !item.isRead || (initialUnreadIds?.includes(item.id) ?? false);
   const filteredNotifications = allNotifications.filter((item) => {
     if (notifFilter === 'UNREAD') return isUnreadInSession(item);
-    if (notifFilter === 'APPOINTMENT') return item.type === 'PAYMENT_SUCCESS' || item.type === 'FOLLOW_UP';
-    if (notifFilter === 'CLINICAL') return item.type === 'RESULT_READY' || item.type === 'MEDICATION_REMINDER';
+    if (notifFilter === 'APPOINTMENT')
+      return item.type === 'PAYMENT_SUCCESS' || item.type === 'FOLLOW_UP';
+    if (notifFilter === 'CLINICAL')
+      return item.type === 'RESULT_READY' || item.type === 'MEDICATION_REMINDER';
     return true;
   });
 
@@ -1097,11 +1113,7 @@ export function PatientNotificationsPage() {
                   const Icon = notificationIcon(item.type);
                   const unread = isUnreadInSession(item);
                   return (
-                    <li
-                      key={item.id}
-                      className="notif-item"
-                      data-unread={unread}
-                    >
+                    <li key={item.id} className="notif-item" data-unread={unread}>
                       <span className="notif-item__icon" data-type={item.type} aria-hidden="true">
                         <Icon size={18} />
                       </span>
@@ -1248,9 +1260,7 @@ export function PatientNotificationsPage() {
                             checked={rem.enabled}
                             ariaLabel={`Bật tắt nhắc lúc ${rem.time}`}
                             disabled={toggleReminder.isPending}
-                            onChange={(enabled) =>
-                              toggleReminder.mutate({ id: rem.id, enabled })
-                            }
+                            onChange={(enabled) => toggleReminder.mutate({ id: rem.id, enabled })}
                           />
                           <button
                             type="button"
@@ -1276,9 +1286,7 @@ export function PatientNotificationsPage() {
                   onClick={() => sendTestMedReminder.mutate()}
                 >
                   <Mail size={16} aria-hidden="true" />
-                  {sendTestMedReminder.isPending
-                    ? 'Đang gửi…'
-                    : 'Gửi thử email nhắc uống thuốc'}
+                  {sendTestMedReminder.isPending ? 'Đang gửi…' : 'Gửi thử email nhắc uống thuốc'}
                 </button>
               )}
             </>
@@ -1479,9 +1487,7 @@ function ProfileEditor({
               name="provinceCode"
               ariaLabel="Tỉnh hoặc thành phố"
               value={province}
-              placeholder={
-                provinces.isPending ? 'Đang tải danh sách…' : 'Chọn tỉnh hoặc thành phố'
-              }
+              placeholder={provinces.isPending ? 'Đang tải danh sách…' : 'Chọn tỉnh hoặc thành phố'}
               options={[
                 ...(profile?.provinceCode &&
                 !provinces.data?.some((item) => item.code === profile.provinceCode)
@@ -1583,7 +1589,11 @@ function ProfileEditor({
 
             <div className="profile-allergy-block">
               <span className="profile-allergy-block__label">Mức độ phản ứng ghi nhận</span>
-              <div className="profile-allergy-severity" role="group" aria-label="Mức độ phản ứng dị ứng">
+              <div
+                className="profile-allergy-severity"
+                role="group"
+                aria-label="Mức độ phản ứng dị ứng"
+              >
                 {allergySeverities.map(([sev, hint]) => (
                   <button
                     key={sev}
@@ -1607,7 +1617,8 @@ function ProfileEditor({
               required
             />
             <p className="profile-allergy-clinical-note">
-              Cảnh báo này sẽ tự động đính kèm vào phiếu đặt khám để bác sĩ sàng lọc trước khi kê đơn.
+              Cảnh báo này sẽ tự động đính kèm vào phiếu đặt khám để bác sĩ sàng lọc trước khi kê
+              đơn.
             </p>
           </div>
         )}
@@ -1634,11 +1645,7 @@ function ProfileEditor({
           type="submit"
           disabled={mutation.isPending || mutation.isSuccess || (provinces.isPending && !province)}
         >
-          {mutation.isPending
-            ? 'Đang lưu…'
-            : returnTo
-              ? 'Lưu và quay lại đặt khám'
-              : 'Lưu hồ sơ'}
+          {mutation.isPending ? 'Đang lưu…' : returnTo ? 'Lưu và quay lại đặt khám' : 'Lưu hồ sơ'}
         </button>
       </div>
     </form>

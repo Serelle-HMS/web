@@ -1,11 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  Activity,
-  ArrowRight,
-  CalendarClock,
-  Info,
-  TrendingUp,
-} from 'lucide-react';
+import { Activity, ArrowRight, CalendarClock, Info, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
@@ -109,7 +103,8 @@ export function AdminOverviewPage() {
 
   const ageQ = useQuery({
     queryKey: ['admin', 'stats', 'age-groups'],
-    queryFn: ({ signal }) => api.get<AdminAgeGroupStat[]>('/api/admin/stats/age-groups', { signal }),
+    queryFn: ({ signal }) =>
+      api.get<AdminAgeGroupStat[]>('/api/admin/stats/age-groups', { signal }),
   });
 
   const specialtiesQ = useQuery({
@@ -130,7 +125,7 @@ export function AdminOverviewPage() {
   const auditQ = useQuery({
     queryKey: ['admin', 'audit-logs', 'overview-recent'],
     queryFn: ({ signal }) =>
-      api.get<AdminAuditLogsResponse>('/api/admin/audit-logs?period=ALL&page=1', { signal }),
+      api.get<AdminAuditLogsResponse>('/api/admin/audit-logs?page=1', { signal }),
   });
 
   const monthlyPoints = (visitsMonthQ.data?.months ?? []).map((m) => ({
@@ -379,9 +374,7 @@ export function AdminOverviewPage() {
         <section className="doc-card adm-span-8" aria-label="Lịch khám hôm nay">
           <div className="doc-card__head">
             <div>
-              <h2 className="doc-card__title">
-                Lịch khám ngày {dayjs(today).format('DD/MM')}
-              </h2>
+              <h2 className="doc-card__title">Lịch khám ngày {dayjs(today).format('DD/MM')}</h2>
               {todayApptsQ.data && (
                 <p className="doc-card__sub tabular-nums">
                   <strong className="text-ink">{todayApptsQ.data.summary.total} phiếu</strong> đã
@@ -483,7 +476,9 @@ export function AdminOverviewPage() {
                 {(specialtiesQ.data?.items ?? []).map((spec) => {
                   const acceptingCount = spec.acceptingDoctorCount ?? spec.doctorCount;
                   const pct =
-                    spec.doctorCount > 0 ? Math.round((acceptingCount / spec.doctorCount) * 100) : 0;
+                    spec.doctorCount > 0
+                      ? Math.round((acceptingCount / spec.doctorCount) * 100)
+                      : 0;
                   return (
                     <div
                       key={spec.id}
@@ -698,7 +693,10 @@ export function AdminOverviewPage() {
         </section>
 
         {/* Nhật ký hoạt động mới nhất (A7 + MR10 metadata) */}
-        <section className="doc-card adm-span-12 col-span-12" aria-label="Nhật ký hoạt động gần đây">
+        <section
+          className="doc-card adm-span-12 col-span-12"
+          aria-label="Nhật ký hoạt động gần đây"
+        >
           <div className="doc-card__head">
             <div className="flex items-center gap-2">
               <Activity size={17} className="text-brand-ink" aria-hidden="true" />

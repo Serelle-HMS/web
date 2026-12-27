@@ -9,7 +9,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom';
-import { setOnUnauthorized } from './api/client';
+import { setOnAccountLocked, setOnUnauthorized } from './api/client';
 import { ToastProvider, useToast } from './components';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AdminLayout, DoctorLayout, PublicOrPatientLayout } from './pages/Layouts';
@@ -31,7 +31,7 @@ const doctorRoutes = APP_ROUTES.filter((r) => r.layout === 'doctor');
 const adminRoutes = APP_ROUTES.filter((r) => r.layout === 'admin');
 
 function UnauthorizedSessionBridge() {
-  const { user, clearSession } = useAuth();
+  const { user, clearSession, setAccountLocked } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -67,6 +67,19 @@ function UnauthorizedSessionBridge() {
 
     return () => setOnUnauthorized(null);
   }, [clearSession, navigate, showToast]);
+
+  useEffect(() => {
+    setOnAccountLocked(() => {
+      // Máy chủ xóa cookie khi phát hiện khóa, nên các request còn lại có thể trả 401:
+      // đánh dấu đã xử lý để không hiện thêm thông báo hết phiên.
+      handlingRef.current = true;
+      setAccountLocked(true);
+      clearSession();
+      navigate('/dang-nhap', { replace: true });
+    });
+
+    return () => setOnAccountLocked(null);
+  }, [clearSession, navigate, setAccountLocked]);
 
   return null;
 }
@@ -139,7 +152,14 @@ export default function App() {
                 ))}
               </Route>
 
-              <Route element={<AdminLayout />}>
+              {/* Chặn vai trò ngay ở khung để người không phải quản trị không thấy thanh bên. */}
+              <Route
+                element={
+                  <RouteGuard isPublic={false} roles={['ADMIN']}>
+                    <AdminLayout />
+                  </RouteGuard>
+                }
+              >
                 {adminRoutes.map((route) => (
                   <Route
                     key={`${route.code}-${route.path}`}

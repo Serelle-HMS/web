@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { api } from '../api/client';
+import { ApiError, api } from '../api/client';
 import type {
   AmendmentRequestItem,
   AmendmentRequestStatus,
@@ -40,15 +40,31 @@ import { Modal, useToast } from '../components';
 import { AllergyAlert } from '../components/AllergyAlert';
 import { BookingDatePicker } from '../components/BookingDatePicker';
 import { BookingSelect } from '../components/BookingSelect';
-import { type ParsedLabMarker, parseStructuredLabResults } from '../components/ClinicalPrintDocuments';
+import {
+  type ParsedLabMarker,
+  parseStructuredLabResults,
+} from '../components/ClinicalPrintDocuments';
 import {
   AMENDMENT_CATEGORY_LABELS,
   AMENDMENT_STATUS_LABELS,
   MedicalRecordVersionModal,
 } from '../components/MedicalRecordVersionModal';
 import { ALLERGY_STATUS_LABELS, GENDER_LABELS, VISIT_STATUS_LABELS } from '../lib/labels';
-import { FOLLOW_UP_MAX_DAYS } from '../lib/rules';
-import { addDays, formatDateVN, formatIssuedDate, formatShortDateVN, formatTimeSlot, todayVN } from '../lib/time';
+import { FEATURES } from '../lib/features';
+import {
+  ALLOWED_IMAGE_TYPES,
+  FOLLOW_UP_MAX_DAYS,
+  MAX_IMAGE_SIZE_BYTES,
+  MAX_IMAGES_PER_VISIT,
+} from '../lib/rules';
+import {
+  addDays,
+  formatDateVN,
+  formatIssuedDate,
+  formatShortDateVN,
+  formatTimeSlot,
+  todayVN,
+} from '../lib/time';
 import { BookingMessage } from './BookingFrame';
 import { DoctorPreVisitCard } from './DoctorPreVisitCard';
 import './DoctorPortal.css';
@@ -66,7 +82,13 @@ const FLAG_LABELS: Record<ParsedLabMarker['flag'], string> = {
 };
 
 const LAB_MARKER_PRESETS: ParsedLabMarker[] = [
-  { name: 'Test hơi thở C13-Urea (HP)', value: 'Âm tính', unit: 'DOB', reference: '< 4.0', flag: 'NORMAL' },
+  {
+    name: 'Test hơi thở C13-Urea (HP)',
+    value: 'Âm tính',
+    unit: 'DOB',
+    reference: '< 4.0',
+    flag: 'NORMAL',
+  },
   { name: 'Men gan ALT (SGPT)', value: '', unit: 'U/L', reference: '≤ 40', flag: 'NORMAL' },
   { name: 'Men gan AST (SGOT)', value: '', unit: 'U/L', reference: '≤ 37', flag: 'NORMAL' },
   { name: 'WBC (Bạch cầu)', value: '', unit: 'G/L', reference: '4.0 – 10.0', flag: 'NORMAL' },
@@ -162,7 +184,10 @@ function LabMarkersReadonly({ raw, compact = false }: { raw: string | null; comp
 export function DoctorExamResultPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const linkedRequestCode = searchParams.get('requestCode')?.trim() || null;
+  // Mã yêu cầu hiệu chỉnh chỉ có ý nghĩa khi chức năng yêu cầu hiệu chỉnh đang bật.
+  const linkedRequestCode = FEATURES.amendments
+    ? searchParams.get('requestCode')?.trim() || null
+    : null;
   const appointmentId = Number(id ?? '1');
   return (
     <DoctorExamResultForm
@@ -194,7 +219,7 @@ function DoctorExamResultForm({
   const resultQuery = useQuery({
     queryKey: ['doctor', 'exam-result', appointmentId],
     queryFn: ({ signal }) =>
-      api.get<ExamResult>(`/api/doctor/appointments/${appointmentId}/result`, { signal }),
+      api.get<ExamResult>(`/api/doctor/appointments/${appointmentId}/exam-result`, { signal }),
     enabled: Number.isSafeInteger(appointmentId) && appointmentId > 0,
   });
 
@@ -204,7 +229,7 @@ function DoctorExamResultForm({
       api.get<MedicalRecordVersionsResponse>(`/api/doctor/appointments/${appointmentId}/versions`, {
         signal,
       }),
-    enabled: Number.isSafeInteger(appointmentId) && appointmentId > 0,
+    enabled: FEATURES.recordVersions && Number.isSafeInteger(appointmentId) && appointmentId > 0,
     retry: false,
   });
 
@@ -257,7 +282,7 @@ function DoctorExamResultForm({
         );
       const combinedLab = [...markerLines, labNotes.trim()].filter(Boolean).join('\n');
 
-      return api.put<ExamResult>(`/api/doctor/appointments/${appointmentId}/result`, {
+      return api.put<ExamResult>(`/api/doctor/appointments/${appointmentId}/exam-result`, {
         resultText: resultText.trim(),
         labResults: combinedLab || null,
         followUpDate: followUpDate || null,
@@ -268,9 +293,10 @@ function DoctorExamResultForm({
             dosage: m.dosage.trim() || 'Theo chỉ định',
             instructions: m.instructions.trim(),
           })),
-        status,
-        reason: revisionReason.trim(),
-        linkedRequestCode,
+        // Nháp và phiên bản chỉ có khi máy chủ hỗ trợ; nếu không, máy chủ lưu và hoàn tất lượt khám.
+        ...(FEATURES.recordVersions
+          ? { status, reason: revisionReason.trim(), linkedRequestCode }
+          : {}),
       });
     },
     onSuccess: (saved, status) => {
@@ -278,7 +304,14 @@ function DoctorExamResultForm({
       void client.invalidateQueries({ queryKey: ['doctor'] });
       void client.invalidateQueries({ queryKey: ['record-versions'] });
       void client.invalidateQueries({ queryKey: ['exam-results'] });
-      if (status === 'DRAFT') {
+      if (!FEATURES.recordVersions) {
+        showToast({
+          tone: 'success',
+          title: 'Đã lưu kết quả khám',
+          description: 'Lượt khám đã hoàn tất và cập nhật sang hồ sơ người bệnh.',
+        });
+        navigate('/bac-si/lich-hen');
+      } else if (status === 'DRAFT') {
         showToast({
           tone: 'info',
           title: 'Đã lưu bản nháp bệnh án',
@@ -306,45 +339,69 @@ function DoctorExamResultForm({
   });
 
   const uploadMutation = useMutation({
-    mutationFn: (file: File) => {
+    // Máy chủ nhận cả lô ảnh trong một request, trường `images`, và trả về mảng ảnh vừa tạo.
+    mutationFn: (files: File[]) => {
       const formData = new FormData();
-      formData.append('file', file);
-      return api.post<ExamImage>(
-        `/api/doctor/appointments/${appointmentId}/result/images`,
-        formData,
-      );
+      for (const file of files) formData.append('images', file);
+      return api.post<ExamImage[]>(`/api/doctor/appointments/${appointmentId}/images`, formData);
     },
     onSuccess: (created) => {
-      setImages((prev) => [...prev, created]);
-      showToast({ tone: 'success', title: `Đã đính kèm ảnh ${created.name}` });
+      setImages((prev) => [...prev, ...created]);
+      showToast({
+        tone: 'success',
+        title:
+          created.length === 1
+            ? `Đã đính kèm ảnh ${created[0]?.name ?? ''}`
+            : `Đã đính kèm ${created.length} ảnh`,
+      });
     },
-    onError: () => {
+    onError: (error) => {
       showToast({
         tone: 'danger',
         title: 'Không thể tải ảnh lên',
-        description: 'Vui lòng chọn tệp JPG, PNG hoặc WEBP dung lượng hợp lệ.',
+        description:
+          error instanceof ApiError ? error.message : 'Vui lòng chọn tệp JPG, tối đa 5 MB mỗi ảnh.',
       });
     },
   });
 
   const handleImageFiles = (files: FileList | null) => {
     if (!files?.length) return;
+    const accepted: File[] = [];
     for (const file of Array.from(files)) {
-      if (!file.type.startsWith('image/')) {
+      if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
         showToast({
           tone: 'warning',
           title: 'Định dạng không hỗ trợ',
-          description: `Tệp ${file.name} không phải hình ảnh JPG/PNG/WEBP.`,
+          description: `Tệp ${file.name} không phải ảnh JPG.`,
         });
         continue;
       }
-      uploadMutation.mutate(file);
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        showToast({
+          tone: 'warning',
+          title: 'Ảnh vượt dung lượng cho phép',
+          description: `Tệp ${file.name} lớn hơn ${MAX_IMAGE_SIZE_BYTES / (1024 * 1024)} MB.`,
+        });
+        continue;
+      }
+      accepted.push(file);
     }
+    if (accepted.length === 0) return;
+    if (images.length + accepted.length > MAX_IMAGES_PER_VISIT) {
+      showToast({
+        tone: 'warning',
+        title: 'Quá số ảnh cho phép',
+        description: `Mỗi lượt khám chỉ được đính kèm tối đa ${MAX_IMAGES_PER_VISIT} ảnh.`,
+      });
+      return;
+    }
+    uploadMutation.mutate(accepted);
   };
 
   const deleteImageMutation = useMutation({
     mutationFn: (imageId: number) =>
-      api.delete<{ ok: boolean }>(`/api/doctor/appointments/${appointmentId}/result/images/${imageId}`),
+      api.delete<void>(`/api/doctor/appointments/${appointmentId}/images/${imageId}`),
     onSuccess: (_, imageId) => {
       setImages((prev) => prev.filter((img) => img.id !== imageId));
     },
@@ -365,7 +422,8 @@ function DoctorExamResultForm({
       const name = med.name.toLowerCase();
       if (!name) continue;
       const hit = tokens.find((t) => name.includes(t));
-      if (hit) return `${med.name} có từ khóa liên quan tới tiền sử dị ứng (${detail.patient.allergyNote}).`;
+      if (hit)
+        return `${med.name} có từ khóa liên quan tới tiền sử dị ứng (${detail.patient.allergyNote}).`;
     }
     return null;
   }, [detail, medications]);
@@ -380,7 +438,7 @@ function DoctorExamResultForm({
       });
       return;
     }
-    if (currentPublishedVersion > 0 && !revisionReason.trim()) {
+    if (FEATURES.recordVersions && currentPublishedVersion > 0 && !revisionReason.trim()) {
       showToast({
         tone: 'warning',
         title: 'Thiếu lý do hiệu chỉnh',
@@ -416,18 +474,18 @@ function DoctorExamResultForm({
             Quay lại lịch hẹn
           </Link>
           <h1 className="doc-head__title">
-            {currentPublishedVersion > 0 ? 'Hiệu chỉnh & cập nhật bệnh án' : 'Nhập kết quả khám & kê đơn'}
+            {currentPublishedVersion > 0
+              ? 'Hiệu chỉnh & cập nhật bệnh án'
+              : 'Nhập kết quả khám & kê đơn'}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className="doc-btn"
-            onClick={() => setVersionModalOpen(true)}
-          >
-            <History size={15} aria-hidden="true" />
-            Lịch sử phiên bản ({versionsQuery.data?.versions.length ?? 0})
-          </button>
+          {FEATURES.recordVersions && (
+            <button type="button" className="doc-btn" onClick={() => setVersionModalOpen(true)}>
+              <History size={15} aria-hidden="true" />
+              Lịch sử phiên bản ({versionsQuery.data?.versions.length ?? 0})
+            </button>
+          )}
           <Link to={`/bac-si/benh-nhan/${detail.patient.id}`} className="doc-btn doc-btn--soft">
             Mở hồ sơ bệnh nhân
           </Link>
@@ -437,8 +495,9 @@ function DoctorExamResultForm({
       {linkedRequestCode && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#cde4e8] bg-[#f4fbfc] px-4 py-3 text-[13.5px] text-brand-ink">
           <span>
-            Đang hiệu chỉnh theo yêu cầu <strong>{linkedRequestCode}</strong> — khi công bố, phiên bản{' '}
-            <strong>v{nextPublishedVersion}</strong> sẽ cập nhật tự động trạng thái xử lý yêu cầu.
+            Đang hiệu chỉnh theo yêu cầu <strong>{linkedRequestCode}</strong> — khi công bố, phiên
+            bản <strong>v{nextPublishedVersion}</strong> sẽ cập nhật tự động trạng thái xử lý yêu
+            cầu.
           </span>
           <Link to="/bac-si/hieu-chinh" className="doc-link text-[12.5px]">
             Xem danh sách yêu cầu
@@ -447,7 +506,10 @@ function DoctorExamResultForm({
       )}
 
       {/* Tier 1: Unified Clinical Patient Identity & Safety Banner (no duplicate sidebar card) */}
-      <section className="doc-patient-banner" aria-label="Thông tin nhận diện và an toàn người bệnh">
+      <section
+        className="doc-patient-banner"
+        aria-label="Thông tin nhận diện và an toàn người bệnh"
+      >
         <div className="doc-patient-banner__top">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="m-0 text-[20px] font-semibold text-brand-ink">
@@ -535,7 +597,9 @@ function DoctorExamResultForm({
           <section className="doc-sheet__section">
             <div className="doc-sheet__head">
               <div>
-                <h2 className="doc-sheet__title">2. Chỉ số xét nghiệm &amp; hình ảnh cận lâm sàng</h2>
+                <h2 className="doc-sheet__title">
+                  2. Chỉ số xét nghiệm &amp; hình ảnh cận lâm sàng
+                </h2>
                 <p className="doc-sheet__sub">
                   Đồng bộ trực tiếp thành bảng tham chiếu trên hồ sơ người bệnh.
                 </p>
@@ -637,9 +701,7 @@ function DoctorExamResultForm({
                           onChange={(nextFlag) =>
                             setMarkers((prev) =>
                               prev.map((m, i) =>
-                                i === idx
-                                  ? { ...m, flag: nextFlag as ParsedLabMarker['flag'] }
-                                  : m,
+                                i === idx ? { ...m, flag: nextFlag as ParsedLabMarker['flag'] } : m,
                               ),
                             )
                           }
@@ -666,9 +728,11 @@ function DoctorExamResultForm({
               <div className="grid gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-ink-secondary">
-                    Ảnh kết quả đính kèm (siêu âm, nội soi, X-quang — JPG / PNG / WEBP)
+                    Ảnh kết quả đính kèm (siêu âm, nội soi, X-quang — JPG, tối đa 5 MB mỗi ảnh)
                   </span>
-                  <span className="text-[12px] text-ink-muted tabular-nums">{images.length} ảnh</span>
+                  <span className="text-[12px] text-ink-muted tabular-nums">
+                    {images.length} ảnh
+                  </span>
                 </div>
 
                 <label
@@ -696,12 +760,12 @@ function DoctorExamResultForm({
                       : 'Kéo thả ảnh kết quả vào đây hoặc bấm để chọn tệp'}
                   </span>
                   <span className="text-[12px] text-ink-muted">
-                    Hỗ trợ tải nhiều ảnh (JPG, PNG, WEBP) — bấm ảnh đã tải để xem lớn
+                    Tối đa 10 ảnh JPG mỗi lượt khám — bấm ảnh đã tải để xem lớn
                   </span>
                   <input
                     type="file"
                     multiple
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/jpeg"
                     className="sr-only"
                     onChange={(e) => {
                       handleImageFiles(e.target.files);
@@ -877,11 +941,7 @@ function DoctorExamResultForm({
                     />
                   </div>
                   {followUpDate && (
-                    <button
-                      type="button"
-                      className="doc-btn"
-                      onClick={() => setFollowUpDate('')}
-                    >
+                    <button type="button" className="doc-btn" onClick={() => setFollowUpDate('')}>
                       Xóa
                     </button>
                   )}
@@ -890,58 +950,81 @@ function DoctorExamResultForm({
                   Chỉ chọn ngày làm việc (Thứ 2 – Thứ 6, trong vòng {FOLLOW_UP_MAX_DAYS} ngày tới).
                 </p>
               </div>
-              <div>
-                <label
-                  htmlFor="doctor-revision-reason"
-                  className="mb-1.5 block text-[13px] font-semibold text-ink"
-                >
-                  {currentPublishedVersion > 0
-                    ? 'Lý do tạo phiên bản hiệu chỉnh *'
-                    : 'Ghi chú phiên bản (tùy chọn)'}
-                </label>
-                <input
-                  id="doctor-revision-reason"
-                  type="text"
-                  className="doc-input w-full"
-                  required={currentPublishedVersion > 0}
-                  placeholder={
-                    currentPublishedVersion > 0
-                      ? 'VD: Bổ sung kết quả siêu âm / điều chỉnh liều thuốc'
-                      : 'VD: Công bố kết quả khám ban đầu'
-                  }
-                  value={revisionReason}
-                  onChange={(e) => setRevisionReason(e.target.value)}
-                />
-              </div>
+              {FEATURES.recordVersions && (
+                <div>
+                  <label
+                    htmlFor="doctor-revision-reason"
+                    className="mb-1.5 block text-[13px] font-semibold text-ink"
+                  >
+                    {currentPublishedVersion > 0
+                      ? 'Lý do tạo phiên bản hiệu chỉnh *'
+                      : 'Ghi chú phiên bản (tùy chọn)'}
+                  </label>
+                  <input
+                    id="doctor-revision-reason"
+                    type="text"
+                    className="doc-input w-full"
+                    required={currentPublishedVersion > 0}
+                    placeholder={
+                      currentPublishedVersion > 0
+                        ? 'VD: Bổ sung kết quả siêu âm / điều chỉnh liều thuốc'
+                        : 'VD: Công bố kết quả khám ban đầu'
+                    }
+                    value={revisionReason}
+                    onChange={(e) => setRevisionReason(e.target.value)}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="doc-publish-bar">
-              <p className="doc-publish-hint">
-                <strong>Lưu nháp</strong> chỉ lưu nội bộ (người bệnh chưa nhìn thấy).{' '}
-                <strong>Công bố v{nextPublishedVersion}</strong> sẽ phát hành chính thức lên hồ sơ
-                người bệnh và chuyển lượt khám sang Hoàn tất.
-              </p>
-              <div className="flex flex-wrap gap-2.5">
-                <button
-                  type="button"
-                  className="doc-btn"
-                  disabled={saveMutation.isPending}
-                  onClick={() => saveMutation.mutate('DRAFT')}
-                >
-                  <Save size={15} aria-hidden="true" />
-                  Lưu nháp
-                </button>
-                <button
-                  type="submit"
-                  className="doc-btn doc-btn--primary"
-                  disabled={saveMutation.isPending}
-                >
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  {saveMutation.isPending
-                    ? 'Đang công bố…'
-                    : `Công bố phiên bản v${nextPublishedVersion}`}
-                </button>
-              </div>
+              {FEATURES.recordVersions ? (
+                <>
+                  <p className="doc-publish-hint">
+                    <strong>Lưu nháp</strong> chỉ lưu nội bộ (người bệnh chưa nhìn thấy).{' '}
+                    <strong>Công bố v{nextPublishedVersion}</strong> sẽ phát hành chính thức lên hồ
+                    sơ người bệnh và chuyển lượt khám sang Hoàn tất.
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      className="doc-btn"
+                      disabled={saveMutation.isPending}
+                      onClick={() => saveMutation.mutate('DRAFT')}
+                    >
+                      <Save size={15} aria-hidden="true" />
+                      Lưu nháp
+                    </button>
+                    <button
+                      type="submit"
+                      className="doc-btn doc-btn--primary"
+                      disabled={saveMutation.isPending}
+                    >
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                      {saveMutation.isPending
+                        ? 'Đang công bố…'
+                        : `Công bố phiên bản v${nextPublishedVersion}`}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="doc-publish-hint">
+                    <strong>Lưu kết quả khám</strong> sẽ cập nhật hồ sơ người bệnh và chuyển lượt
+                    khám sang Hoàn tất.
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="submit"
+                      className="doc-btn doc-btn--primary"
+                      disabled={saveMutation.isPending}
+                    >
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                      {saveMutation.isPending ? 'Đang lưu…' : 'Lưu kết quả khám'}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </section>
         </div>
@@ -949,9 +1032,11 @@ function DoctorExamResultForm({
         {/* Right: Pure Reference Sidebar (Pre-visit intake + Previous visit, NO duplicate identity/allergy) */}
         <aside className="doc-sticky-panel" aria-label="Thông tin tham chiếu lâm sàng">
           <div className="doc-card doc-detail-card">
-            <div className="doc-detail-section">
-              <DoctorPreVisitCard appointmentId={appointmentId} embedded />
-            </div>
+            {FEATURES.preVisit && (
+              <div className="doc-detail-section">
+                <DoctorPreVisitCard appointmentId={appointmentId} embedded />
+              </div>
+            )}
 
             {detail.previousVisit && (
               <div className="doc-detail-section grid gap-2.5 text-[13.5px]">
@@ -987,12 +1072,14 @@ function DoctorExamResultForm({
         </aside>
       </form>
 
-      <MedicalRecordVersionModal
-        open={versionModalOpen}
-        onClose={() => setVersionModalOpen(false)}
-        appointmentId={appointmentId}
-        viewerRole="DOCTOR"
-      />
+      {FEATURES.recordVersions && (
+        <MedicalRecordVersionModal
+          open={versionModalOpen}
+          onClose={() => setVersionModalOpen(false)}
+          appointmentId={appointmentId}
+          viewerRole="DOCTOR"
+        />
+      )}
 
       <Modal
         open={Boolean(lightboxImage)}
@@ -1336,7 +1423,10 @@ export function DoctorPatientRecordPage() {
           Danh sách bệnh nhân
         </Link>
 
-        <section className="doc-patient-banner" aria-label="Thông tin hành chính và an toàn bệnh nhân">
+        <section
+          className="doc-patient-banner"
+          aria-label="Thông tin hành chính và an toàn bệnh nhân"
+        >
           <div className="doc-patient-banner__top">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h1 className="m-0 text-[22px] font-semibold leading-tight text-brand-ink">
@@ -1691,14 +1781,16 @@ export function DoctorPatientRecordPage() {
                   <span className="text-[13px] font-medium text-ink-secondary tabular-nums">
                     {formatDateVN(item.date)}
                   </span>
-                  <button
-                    type="button"
-                    className="doc-btn text-[12.5px]"
-                    onClick={() => setVersionApptId(item.appointmentId)}
-                  >
-                    <History size={14} aria-hidden="true" />
-                    Phiên bản
-                  </button>
+                  {FEATURES.recordVersions && (
+                    <button
+                      type="button"
+                      className="doc-btn text-[12.5px]"
+                      onClick={() => setVersionApptId(item.appointmentId)}
+                    >
+                      <History size={14} aria-hidden="true" />
+                      Phiên bản
+                    </button>
+                  )}
                   {item.isMine && (
                     <Link
                       to={`/bac-si/nhap-ket-qua/${item.appointmentId}`}
@@ -1830,8 +1922,7 @@ export function DoctorPrescriptionsPage() {
     queryKey: ['doctor', 'prescriptions', submittedSearch, filter],
     queryFn: ({ signal }) =>
       api.get<DoctorPrescriptionsResponse>(
-        '/api/doctor/prescriptions?' +
-          new URLSearchParams({ q: submittedSearch, filter }),
+        '/api/doctor/prescriptions?' + new URLSearchParams({ q: submittedSearch, filter }),
         { signal },
       ),
   });
@@ -1886,11 +1977,7 @@ export function DoctorPrescriptionsPage() {
         </form>
 
         <div className="doc-tabs" role="group" aria-label="Lọc đơn thuốc">
-          <button
-            type="button"
-            aria-pressed={filter === 'ALL'}
-            onClick={() => setFilter('ALL')}
-          >
+          <button type="button" aria-pressed={filter === 'ALL'} onClick={() => setFilter('ALL')}>
             Tất cả ({query.data?.counts.all ?? 0})
           </button>
           <button
@@ -1980,10 +2067,12 @@ export function DoctorPrescriptionsPage() {
                       <h2 className="doc-card__title">{selected.patient.fullName}</h2>
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[12.5px] text-ink-secondary tabular-nums">
                         <span>
-                          Mã BN: <strong className="text-ink">{selected.patient.patientCode}</strong>
+                          Mã BN:{' '}
+                          <strong className="text-ink">{selected.patient.patientCode}</strong>
                         </span>
                         <span>
-                          Ngày kê: <strong className="text-ink">{formatDateVN(selected.date)}</strong>
+                          Ngày kê:{' '}
+                          <strong className="text-ink">{formatDateVN(selected.date)}</strong>
                         </span>
                       </div>
                     </div>
@@ -2080,11 +2169,7 @@ export function DoctorLabResultsPage() {
 
       <div className="doc-toolbar">
         <div className="doc-tabs" role="group" aria-label="Lọc kết quả cận lâm sàng">
-          <button
-            type="button"
-            aria-pressed={filter === 'ALL'}
-            onClick={() => setFilter('ALL')}
-          >
+          <button type="button" aria-pressed={filter === 'ALL'} onClick={() => setFilter('ALL')}>
             Tất cả ({query.data?.counts.all ?? 0})
           </button>
           <button
@@ -2180,7 +2265,8 @@ export function DoctorLabResultsPage() {
                         Mã BN: <strong className="text-ink">{selected.patient.patientCode}</strong>
                       </span>
                       <span>
-                        Ngày nhập: <strong className="text-ink">{formatDateVN(selected.date)}</strong>
+                        Ngày nhập:{' '}
+                        <strong className="text-ink">{formatDateVN(selected.date)}</strong>
                       </span>
                     </div>
                   </div>
@@ -2281,7 +2367,11 @@ export function DoctorAmendmentsPage() {
   }
 
   const reviewMutation = useMutation({
-    mutationFn: (payload: { id: number; decision: 'APPROVED' | 'REJECTED'; reviewerNote: string }) =>
+    mutationFn: (payload: {
+      id: number;
+      decision: 'APPROVED' | 'REJECTED';
+      reviewerNote: string;
+    }) =>
       api.post<AmendmentRequestItem>(`/api/doctor/amendments/${payload.id}/review`, {
         decision: payload.decision,
         reviewerNote: payload.reviewerNote,
@@ -2447,7 +2537,8 @@ export function DoctorAmendmentsPage() {
                           </strong>
                         </span>
                         <span>
-                          Khám ngày: <strong className="text-ink">{formatDateVN(selected.visitDate)}</strong>
+                          Khám ngày:{' '}
+                          <strong className="text-ink">{formatDateVN(selected.visitDate)}</strong>
                         </span>
                       </div>
                     </div>

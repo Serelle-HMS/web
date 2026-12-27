@@ -2,6 +2,7 @@ import { Calendar, Clock, FilePenLine, FlaskConical, LogOut, Pill, Users } from 
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { FEATURES } from '../lib/features';
 import { Logo } from './Logo';
 
 export interface DoctorSidebarProps {
@@ -16,7 +17,7 @@ const PRIMARY_ITEMS = [
   { to: '/bac-si/lich-lam-viec', label: 'Lịch làm việc', icon: Clock, showBadge: false },
 ];
 
-const SECONDARY_ITEMS = [
+const ALL_SECONDARY_ITEMS = [
   { to: '/bac-si/benh-nhan', label: 'Danh sách bệnh nhân', icon: Users, badgeKey: 'none' },
   { to: '/bac-si/don-thuoc', label: 'Đơn thuốc đã kê', icon: Pill, badgeKey: 'none' },
   {
@@ -32,6 +33,10 @@ const SECONDARY_ITEMS = [
     badgeKey: 'amendments',
   },
 ];
+
+const SECONDARY_ITEMS = ALL_SECONDARY_ITEMS.filter(
+  ({ to }) => to !== '/bac-si/hieu-chinh' || FEATURES.amendments,
+);
 
 function getInitials(name: string | null, email: string): string {
   if (name && name.trim()) {
@@ -148,7 +153,9 @@ export function DoctorSidebar({
                         <span
                           className={[
                             'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
-                            isActive ? 'bg-[#d6eef0] text-[#07556b]' : 'bg-[#f59e0b] text-[#182f37]',
+                            isActive
+                              ? 'bg-[#d6eef0] text-[#07556b]'
+                              : 'bg-[#f59e0b] text-[#182f37]',
                           ].join(' ')}
                         >
                           {pendingAmendmentsCount}

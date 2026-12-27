@@ -7,6 +7,7 @@ import { AdminSidebar } from '../components/AdminSidebar';
 import { DoctorSidebar, Footer, Header } from '../components';
 import { QuickCareBar } from '../components/QuickCareBar';
 import { useAuth } from '../contexts/AuthContext';
+import { FEATURES } from '../lib/features';
 import { USE_MOCKS } from '../api/mocks';
 import './DoctorLayout.css';
 
@@ -88,7 +89,7 @@ export function DoctorLayout() {
     queryKey: ['doctor', 'amendments', 'ALL'],
     queryFn: ({ signal }) =>
       apiClient.get<DoctorAmendmentsResponse>('/api/doctor/amendments', { signal }),
-    enabled: user?.role === 'DOCTOR',
+    enabled: user?.role === 'DOCTOR' && FEATURES.amendments,
     staleTime: 30_000,
   });
   const specialtySummary = doctorMe ? `Khoa ${doctorMe.specialty.name}` : undefined;

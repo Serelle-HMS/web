@@ -1,14 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Eye,
-  FilePlus2,
-  Lock,
-  Pencil,
-  Plus,
-  Search,
-  Unlock,
-  UserPlus,
-} from 'lucide-react';
+import { Eye, FilePlus2, Lock, Pencil, Plus, Search, Unlock, UserPlus } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type {
@@ -28,6 +19,7 @@ import type {
 import { Modal, useToast } from '../components';
 import { AdminPagination, TrendChip } from '../components/AdminCharts';
 import { BookingSelect } from '../components/BookingSelect';
+import { FEATURES } from '../lib/features';
 import { ARTICLE_STATUS_LABELS } from '../lib/labels';
 import { formatIssuedDate, formatShortDateVN, formatVND } from '../lib/time';
 import { BookingMessage } from './BookingFrame';
@@ -257,10 +249,7 @@ export function AdminPatientsPage() {
                       {formatIssuedDate(item.registeredAt)}
                     </td>
                     <td>
-                      <span
-                        className="doc-pill"
-                        data-tone={item.isActive ? 'COMPLETED' : 'HAS'}
-                      >
+                      <span className="doc-pill" data-tone={item.isActive ? 'COMPLETED' : 'HAS'}>
                         {item.isActive ? 'Hoạt động' : 'Đã khóa'}
                       </span>
                     </td>
@@ -388,7 +377,9 @@ export function AdminSpecialtiesPage() {
   const query = useQuery({
     queryKey: ['admin', 'specialties', accepting],
     queryFn: ({ signal }) =>
-      api.get<AdminSpecialtiesResponse>(`/api/admin/specialties?accepting=${accepting}`, { signal }),
+      api.get<AdminSpecialtiesResponse>(`/api/admin/specialties?accepting=${accepting}`, {
+        signal,
+      }),
   });
 
   const packagesQuery = useQuery({
@@ -398,6 +389,7 @@ export function AdminSpecialtiesPage() {
       if (pkgQ) qs.set('q', pkgQ);
       return api.get<AdminPackagesResponse>(`/api/admin/packages?${qs}`, { signal });
     },
+    enabled: FEATURES.healthPackages,
   });
 
   function openEdit(item: AdminSpecialtyItem) {
@@ -440,8 +432,7 @@ export function AdminSpecialtiesPage() {
       });
     },
     onError: (err) => {
-      const msg =
-        err instanceof ApiError ? err.message : 'Không thể lưu thay đổi chuyên khoa.';
+      const msg = err instanceof ApiError ? err.message : 'Không thể lưu thay đổi chuyên khoa.';
       if (editing) setEditError(msg);
       else showToast({ tone: 'danger', title: msg });
     },
@@ -466,8 +457,7 @@ export function AdminSpecialtiesPage() {
       });
     },
     onError: (err) => {
-      const msg =
-        err instanceof ApiError ? err.message : 'Không thể lưu thay đổi gói khám.';
+      const msg = err instanceof ApiError ? err.message : 'Không thể lưu thay đổi gói khám.';
       if (editingPkg) setPkgError(msg);
       else showToast({ tone: 'danger', title: msg });
     },
@@ -482,29 +472,33 @@ export function AdminSpecialtiesPage() {
         <div>
           <h1 className="doc-head__title">Quản lý chuyên khoa &amp; bảng giá</h1>
           <p className="doc-head__sub">
-            Điều chỉnh giá khám chuyên khoa, bảng giá gói khám sức khỏe và trạng thái áp dụng đặt lịch mới.
+            {FEATURES.healthPackages
+              ? 'Điều chỉnh giá khám chuyên khoa, bảng giá gói khám sức khỏe và trạng thái áp dụng đặt lịch mới.'
+              : 'Điều chỉnh giá khám chuyên khoa và trạng thái áp dụng đặt lịch mới.'}
           </p>
         </div>
-        <div className="doc-tabs" role="tablist" aria-label="Phân loại bảng giá dịch vụ">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'SPECIALTIES'}
-            aria-pressed={tab === 'SPECIALTIES'}
-            onClick={() => setTab('SPECIALTIES')}
-          >
-            Khám chuyên khoa ({s?.totalSpecialties ?? 6})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'PACKAGES'}
-            aria-pressed={tab === 'PACKAGES'}
-            onClick={() => setTab('PACKAGES')}
-          >
-            Bảng giá gói khám ({ps?.total ?? 8})
-          </button>
-        </div>
+        {FEATURES.healthPackages && (
+          <div className="doc-tabs" role="tablist" aria-label="Phân loại bảng giá dịch vụ">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'SPECIALTIES'}
+              aria-pressed={tab === 'SPECIALTIES'}
+              onClick={() => setTab('SPECIALTIES')}
+            >
+              Khám chuyên khoa ({s?.totalSpecialties ?? 6})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'PACKAGES'}
+              aria-pressed={tab === 'PACKAGES'}
+              onClick={() => setTab('PACKAGES')}
+            >
+              Bảng giá gói khám ({ps?.total ?? 8})
+            </button>
+          </div>
+        )}
       </div>
 
       {tab === 'SPECIALTIES' ? (
@@ -625,11 +619,7 @@ export function AdminSpecialtiesPage() {
                           </div>
                         </td>
                         <td className="text-right">
-                          <button
-                            type="button"
-                            className="doc-btn"
-                            onClick={() => openEdit(item)}
-                          >
+                          <button type="button" className="doc-btn" onClick={() => openEdit(item)}>
                             <Pencil size={14} aria-hidden="true" />
                             Sửa
                           </button>
@@ -1118,7 +1108,8 @@ export function AdminDoctorsPage() {
 
   const specialtiesQ = useQuery({
     queryKey: ['admin', 'specialties', 'doc-tab'],
-    queryFn: ({ signal }) => api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
+    queryFn: ({ signal }) =>
+      api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
   });
 
   const accountsQ = useQuery({
@@ -1241,8 +1232,7 @@ export function AdminDoctorsPage() {
         <div>
           <h1 className="doc-head__title">Quản lý đội ngũ bác sĩ</h1>
           <p className="doc-head__sub">
-            Cấp tài khoản bác sĩ mới, khóa hoặc mở khóa tài khoản và điều phối trạng thái nhận
-            khám.
+            Cấp tài khoản bác sĩ mới, khóa hoặc mở khóa tài khoản và điều phối trạng thái nhận khám.
           </p>
         </div>
         <button
@@ -1538,9 +1528,7 @@ export function AdminDoctorsPage() {
                           aria-checked={doc.isAcceptingBookings}
                           disabled={!doc.isActive || acceptingMutation.isPending}
                           title={
-                            !doc.isActive
-                              ? 'Mở khóa tài khoản trước khi bật nhận khám'
-                              : undefined
+                            !doc.isActive ? 'Mở khóa tài khoản trước khi bật nhận khám' : undefined
                           }
                           className="adm-switch"
                           onClick={() =>
@@ -1784,8 +1772,8 @@ export function AdminDoctorsPage() {
                 <strong className="text-ink">
                   {lockTarget.title} {lockTarget.fullName}
                 </strong>
-                . Sau khi mở khóa, vui lòng bật lại công tắc ở tab Nhận khám nếu muốn tiếp nhận
-                lịch mới.
+                . Sau khi mở khóa, vui lòng bật lại công tắc ở tab Nhận khám nếu muốn tiếp nhận lịch
+                mới.
               </>
             )}
           </p>
@@ -1827,7 +1815,8 @@ export function AdminArticlesPage() {
 
   const specialtiesQ = useQuery({
     queryKey: ['admin', 'specialties', 'articles'],
-    queryFn: ({ signal }) => api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
+    queryFn: ({ signal }) =>
+      api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
   });
 
   const query = useQuery({
@@ -1869,10 +1858,7 @@ export function AdminArticlesPage() {
   }
 
   const saveMutation = useMutation({
-    mutationFn: (payload: {
-      id: number | null;
-      body: Partial<AdminArticleItem>;
-    }) =>
+    mutationFn: (payload: { id: number | null; body: Partial<AdminArticleItem> }) =>
       payload.id !== null
         ? api.patch<AdminArticleItem>(`/api/admin/articles/${payload.id}`, payload.body)
         : api.post<AdminArticleItem>('/api/admin/articles', payload.body),

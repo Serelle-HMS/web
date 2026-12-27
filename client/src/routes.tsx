@@ -2,6 +2,7 @@ import { lazy, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import type { Role } from './api/client';
 import { useAuth } from './contexts/AuthContext';
+import { FEATURES, type FeatureKey } from './lib/features';
 import { PatientOverview } from './pages/PatientOverview';
 import { BookingPaymentPage, BookingTicketPage } from './pages/BookingPaymentPages';
 import { BookingPreparationPage } from './pages/BookingPreparationPage';
@@ -17,11 +18,7 @@ import { ClinicDoctorPage } from './pages/ClinicDoctorPage';
 import { DoctorDirectoryPage } from './pages/DoctorDirectoryPage';
 import './pages/HomePage.css';
 import { LoginPage } from './pages/LoginPage';
-import {
-  DoctorDayPage,
-  DoctorProfilePage,
-  DoctorWeekPage,
-} from './pages/DoctorPages';
+import { DoctorDayPage, DoctorProfilePage, DoctorWeekPage } from './pages/DoctorPages';
 import {
   DoctorAmendmentsPage,
   DoctorExamResultPage,
@@ -101,11 +98,12 @@ export interface AppRouteConfig {
   roles?: Role[];
   layout: RouteLayoutKind;
   element: ReactNode;
+  /** Route chỉ có khi chức năng tương ứng được bật (xem lib/features.ts). */
+  feature?: FeatureKey;
 }
 
 // Bảng cấu hình route dùng chung cho App.tsx, đặt cùng route guards (RequireAuth/RequireGuest).
-// eslint-disable-next-line react-refresh/only-export-components
-export const APP_ROUTES: AppRouteConfig[] = [
+const ALL_ROUTES: AppRouteConfig[] = [
   // Công khai (Khách và Đã đăng nhập) — tràn 1440 px
   {
     code: 'P0',
@@ -142,6 +140,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: true,
     layout: 'public-full',
     element: <PackagesPage />,
+    feature: 'healthPackages',
   },
   {
     code: 'P0-package-detail',
@@ -151,6 +150,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     isPublic: true,
     layout: 'public-full',
     element: <PackageDetailPage />,
+    feature: 'healthPackages',
   },
   {
     code: 'P0-specialties',
@@ -293,6 +293,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     roles: ['PATIENT'],
     layout: 'patient',
     element: <BookingPreparationPage />,
+    feature: 'preVisit',
   },
   {
     code: 'PatientOverview',
@@ -425,6 +426,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     roles: ['DOCTOR'],
     layout: 'doctor',
     element: <DoctorAmendmentsPage />,
+    feature: 'amendments',
   },
 
   // Quản trị viên (cần đăng nhập, vai trò ADMIN)
@@ -497,6 +499,7 @@ export const APP_ROUTES: AppRouteConfig[] = [
     roles: ['ADMIN'],
     layout: 'admin',
     element: <AdminArticlesPage />,
+    feature: 'adminArticles',
   },
   {
     code: 'A7/MR10',
@@ -509,6 +512,12 @@ export const APP_ROUTES: AppRouteConfig[] = [
     element: <AdminAuditLogsPage />,
   },
 ];
+
+// Bảng route thực dùng: bỏ các route của chức năng đang tắt.
+// eslint-disable-next-line react-refresh/only-export-components
+export const APP_ROUTES: AppRouteConfig[] = ALL_ROUTES.filter(
+  (route) => !route.feature || FEATURES[route.feature],
+);
 
 export function RouteGuard({
   isPublic,

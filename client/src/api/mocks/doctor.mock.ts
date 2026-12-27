@@ -1,4 +1,4 @@
-import { SLOT_CAPACITY } from '../../lib/rules';
+import { MAX_IMAGE_SIZE_BYTES, MAX_IMAGES_PER_VISIT, SLOT_CAPACITY } from '../../lib/rules';
 import { addDays, dayjs, nextWorkingDay, todayVN } from '../../lib/time';
 import type {
   AllergyStatus,
@@ -295,7 +295,10 @@ const MOCK_OLD_PRESCRIPTION_SVG = `data:image/svg+xml;charset=utf-8,${encodeURIC
   </svg>`,
 )}`;
 
-const SEEDED_PREVISIT_PREP: Record<number, Omit<DoctorPreVisitDeclaration, 'confirmedAt' | 'confirmedByDoctor'>> = {
+const SEEDED_PREVISIT_PREP: Record<
+  number,
+  Omit<DoctorPreVisitDeclaration, 'confirmedAt' | 'confirmedByDoctor'>
+> = {
   1: {
     appointmentId: 1,
     hasDeclaration: true,
@@ -664,10 +667,9 @@ export function getDoctorExamResultMock(appointmentId: number): ExamResult {
       labResults: draft.labResults,
       followUpDate: draft.followUpDate,
       prescription: draft.prescription.map((m, i) => ({ id: i + 1, ...m })),
-      images:
-        existing?.images.length
-          ? existing.images
-          : draft.images.map((img) => ({ ...img, fileName: `${img.name}.jpg`, size: 150000 })),
+      images: existing?.images.length
+        ? existing.images
+        : draft.images.map((img) => ({ ...img, fileName: `${img.name}.jpg`, size: 150000 })),
       createdAt: draft.createdAt,
       updatedAt: draft.publishedAt,
     };
@@ -680,7 +682,11 @@ export function getDoctorExamResultMock(appointmentId: number): ExamResult {
       labResults: latestPub.labResults,
       followUpDate: latestPub.followUpDate,
       prescription: latestPub.prescription.map((m, i) => ({ id: i + 1, ...m })),
-      images: latestPub.images.map((img) => ({ ...img, fileName: `${img.name}.jpg`, size: 150000 })),
+      images: latestPub.images.map((img) => ({
+        ...img,
+        fileName: `${img.name}.jpg`,
+        size: 150000,
+      })),
       createdAt: latestPub.createdAt,
       updatedAt: latestPub.publishedAt,
     };
@@ -783,44 +789,47 @@ export function saveDoctorExamResultMock(
   return saved;
 }
 
-export function uploadDoctorExamImageMock(appointmentId: number, body: unknown): ExamImage {
+export function uploadDoctorExamImageMock(appointmentId: number, body: unknown): ExamImage[] {
   const current = getDoctorExamResultMock(appointmentId);
-  let fileName = `can-lam-sang-${Date.now()}.jpg`;
-  let fileSize = 148000;
-  let url = '/images/specialty-detail/tieu-hoa-overview.webp';
+  const created: ExamImage[] = [];
 
-  if (body instanceof FormData) {
-    const file = body.get('file') ?? body.get('image');
-    if (file instanceof File) {
-      fileName = file.name;
-      fileSize = file.size || 120000;
-      url = URL.createObjectURL(file);
-    }
-  } else if (body && typeof body === 'object' && 'name' in body) {
-    fileName = String((body as { name: string }).name);
+  // Giống máy chủ thật: nhận nhiều ảnh trong trường `images`, trả về mảng ảnh vừa tạo.
+  const files = body instanceof FormData ? body.getAll('images') : [];
+  if (files.length === 0) {
+    throw createMockApiError(400, 'FILE_INVALID', 'Vui lòng chọn ít nhất một tệp ảnh JPG.');
   }
-
-  const image: ExamImage = {
-    id: nextImageId++,
-    name: fileName.replace(/\.[^.]+$/, ''),
-    fileName,
-    size: fileSize,
-    url,
-  };
+  if (current.images.length + files.length > MAX_IMAGES_PER_VISIT) {
+    throw createMockApiError(
+      400,
+      'FILE_INVALID',
+      `Mỗi lượt khám chỉ được tải tối đa ${MAX_IMAGES_PER_VISIT} ảnh.`,
+    );
+  }
+  for (const file of files) {
+    if (!(file instanceof File) || file.type !== 'image/jpeg' || file.size > MAX_IMAGE_SIZE_BYTES) {
+      throw createMockApiError(400, 'FILE_INVALID');
+    }
+    created.push({
+      id: nextImageId++,
+      name: file.name.replace(/\.[^.]+$/, ''),
+      fileName: file.name,
+      size: file.size || 120000,
+      url: URL.createObjectURL(file),
+    });
+  }
   examResultStore.set(appointmentId, {
     ...current,
-    images: [...current.images, image],
+    images: [...current.images, ...created],
   });
-  return image;
+  return created;
 }
 
-export function deleteDoctorExamImageMock(appointmentId: number, imageId: number): { ok: true } {
+export function deleteDoctorExamImageMock(appointmentId: number, imageId: number): void {
   const current = getDoctorExamResultMock(appointmentId);
   examResultStore.set(appointmentId, {
     ...current,
     images: current.images.filter((img) => img.id !== imageId),
   });
-  return { ok: true };
 }
 
 export function getDoctorPatientsLiveMock(queryString: string): DoctorPatientsResponse {
@@ -960,9 +969,10 @@ export function getDoctorPatientRecordMock(patientId: number): DoctorPatientReco
       specialty: { id: 2, name: 'Nội tiết' },
       doctorName: p.id === 1 ? 'ThS. BS Nguyễn Thị Kim Dung' : 'TS. BS. Lê Hoàng Cường',
       isMine: false,
-      summary: (
-        pub8842?.resultText ?? 'Tầm soát đường huyết lúc đói và mỡ máu định kỳ.'
-      ).slice(0, 85),
+      summary: (pub8842?.resultText ?? 'Tầm soát đường huyết lúc đói và mỡ máu định kỳ.').slice(
+        0,
+        85,
+      ),
       resultText:
         pub8842?.resultText ??
         'Đường huyết lúc đói trong giới hạn bình thường. Chú ý kiểm soát cân nặng và vận động 30 phút/ngày.',

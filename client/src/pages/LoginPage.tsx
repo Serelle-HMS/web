@@ -4,11 +4,12 @@ import { Link, Navigate, useLocation, type Location } from 'react-router-dom';
 import { ApiError, authApi } from '../api/client';
 import { USE_MOCKS } from '../api/mocks';
 import { Button, Input, useToast } from '../components';
+import { ERROR_MESSAGES } from '../lib/errorMessages';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthForm } from './AuthForm';
 
 export function LoginPage() {
-  const { user: currentUser, setUser } = useAuth();
+  const { user: currentUser, setUser, accountLocked, setAccountLocked } = useAuth();
   const { showToast } = useToast();
   const { state } = useLocation();
   const from = (state as { from?: Location } | null)?.from;
@@ -40,6 +41,7 @@ export function LoginPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
+    setAccountLocked(false);
     setErrorMessage(null);
     setFieldErrors({});
     setSubmitting(true);
@@ -53,7 +55,8 @@ export function LoginPage() {
       });
     } catch (err) {
       if (err instanceof ApiError) {
-        setErrorMessage(err.message);
+        if (err.code === 'ACCOUNT_LOCKED') setAccountLocked(true);
+        else setErrorMessage(err.message);
         if (err.fields) setFieldErrors(err.fields);
       } else {
         setErrorMessage('Không thể đăng nhập. Vui lòng thử lại.');
@@ -85,7 +88,9 @@ export function LoginPage() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          error={fieldErrors.password}
+          error={
+            fieldErrors.password ?? (accountLocked ? ERROR_MESSAGES.ACCOUNT_LOCKED : undefined)
+          }
           trailingIcon={
             <button
               type="button"
@@ -123,7 +128,9 @@ export function LoginPage() {
       </p>
       {USE_MOCKS && (
         <div className="mt-4 rounded-xl border border-[#dce7ea] bg-[#f7fbfc] p-3 text-[12.5px] text-ink-secondary">
-          <p className="m-0 mb-2 font-semibold text-ink">Điền nhanh tài khoản minh họa (mật khẩu: serelle123)</p>
+          <p className="m-0 mb-2 font-semibold text-ink">
+            Điền nhanh tài khoản minh họa (mật khẩu: serelle123)
+          </p>
           <div className="flex flex-wrap gap-1.5">
             {(
               [

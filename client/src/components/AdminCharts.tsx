@@ -1,10 +1,7 @@
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
-import type {
-  AdminAgeGroupKey,
-  AdminAgeGroupStat,
-  AdminSpecialtyVisitStat,
-} from '../api/types';
+import type { AdminAgeGroupKey, AdminAgeGroupStat, AdminSpecialtyVisitStat } from '../api/types';
+import { pageWindow } from '../lib/pagination';
 
 export function formatDecimalVN(val: number): string {
   return val.toFixed(1).replace('.', ',');
@@ -26,13 +23,7 @@ export function TrendChip({ value }: { value: number | null }) {
   );
 }
 
-export function SemiGaugeChart({
-  rate,
-  label,
-}: {
-  rate: number;
-  label: string;
-}) {
+export function SemiGaugeChart({ rate, label }: { rate: number; label: string }) {
   const clamped = Math.max(0, Math.min(100, rate));
   const radius = 64;
   const circumference = Math.PI * radius;
@@ -93,15 +84,11 @@ export function DualLineChart({
   const innerW = w - padL - padR;
   const innerH = h - padT - padB;
 
-  const maxVal = Math.max(
-    10,
-    ...points.flatMap((p) => [p.primary, p.secondary]),
-  );
+  const maxVal = Math.max(10, ...points.flatMap((p) => [p.primary, p.secondary]));
   const niceMax = Math.ceil(maxVal / 5) * 5;
 
   const coords = points.map((p, idx) => {
-    const x =
-      points.length <= 1 ? padL + innerW / 2 : padL + (idx / (points.length - 1)) * innerW;
+    const x = points.length <= 1 ? padL + innerW / 2 : padL + (idx / (points.length - 1)) * innerW;
     const y1 = padT + innerH - (p.primary / niceMax) * innerH;
     const y2 = padT + innerH - (p.secondary / niceMax) * innerH;
     return { x, y1, y2, point: p };
@@ -140,13 +127,7 @@ export function DualLineChart({
           return (
             <g key={t}>
               <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="#e7eff2" strokeDasharray="3 3" />
-              <text
-                x={padL - 6}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="10.5"
-                fill="#73878e"
-              >
+              <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10.5" fill="#73878e">
                 {Math.round(niceMax * t).toLocaleString('vi-VN')}
               </text>
             </g>
@@ -171,11 +152,7 @@ export function DualLineChart({
         <path d={primaryPath} fill="none" stroke={primaryColor} strokeWidth="2.4" />
 
         {coords.map((c, idx) => (
-          <g
-            key={c.point.label}
-            className="cursor-pointer"
-            onMouseEnter={() => setHoverIdx(idx)}
-          >
+          <g key={c.point.label} className="cursor-pointer" onMouseEnter={() => setHoverIdx(idx)}>
             <rect
               x={c.x - Math.max(12, innerW / points.length / 2)}
               y={padT}
@@ -269,7 +246,11 @@ const AGE_META: Record<AdminAgeGroupKey, { label: string; color: string }> = {
 export function AgeGroupsStackedBar({ groups }: { groups: AdminAgeGroupStat[] }) {
   return (
     <div className="grid gap-3.5">
-      <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-[#edf3f5]" role="img" aria-label="Phân bố độ tuổi người bệnh">
+      <div
+        className="flex h-3.5 w-full overflow-hidden rounded-full bg-[#edf3f5]"
+        role="img"
+        aria-label="Phân bố độ tuổi người bệnh"
+      >
         {groups.map((g) => (
           <div
             key={g.group}
@@ -340,17 +321,24 @@ export function AdminPagination({
           >
             <ChevronLeft size={15} aria-hidden="true" />
           </button>
-          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
-            <button
-              key={p}
-              type="button"
-              className="adm-pager__page"
-              aria-current={p === page ? 'page' : undefined}
-              onClick={() => onChange(p)}
-            >
-              {p}
-            </button>
-          ))}
+          {pageWindow(page, totalPages).map((p, idx) =>
+            p === 'gap' ? (
+              <span key={`gap-${idx}`} className="adm-pager__gap" aria-hidden="true">
+                …
+              </span>
+            ) : (
+              <button
+                key={p}
+                type="button"
+                className="adm-pager__page"
+                aria-label={`Trang ${p}`}
+                aria-current={p === page ? 'page' : undefined}
+                onClick={() => onChange(p)}
+              >
+                {p}
+              </button>
+            ),
+          )}
           <button
             type="button"
             className="adm-pager__page inline-flex items-center justify-center"

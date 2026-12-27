@@ -487,7 +487,8 @@ export async function resolveMockResponse<T>(
   }
   if (normalizedMethod === 'GET' && pathname === '/api/me/notifications') {
     await delay(MOCK_DELAY_MS);
-    const paidUpcoming = listDemoAppointments('PAID').upcoming[0] ?? listDemoAppointments('PAID').today[0] ?? null;
+    const paidUpcoming =
+      listDemoAppointments('PAID').upcoming[0] ?? listDemoAppointments('PAID').today[0] ?? null;
     return {
       unreadCount: mockNotifications.filter((n) => !n.isRead).length,
       upcoming: paidUpcoming,
@@ -536,7 +537,9 @@ export async function resolveMockResponse<T>(
     await delay(MOCK_DELAY_MS);
     const id = Number(patchReminderMatch[1]);
     const payload = body as { enabled: boolean };
-    mockReminders = mockReminders.map((r) => (r.id === id ? { ...r, enabled: payload.enabled } : r));
+    mockReminders = mockReminders.map((r) =>
+      r.id === id ? { ...r, enabled: payload.enabled } : r,
+    );
     return { ok: true } as T;
   }
   if (normalizedMethod === 'DELETE' && patchReminderMatch) {
@@ -587,7 +590,7 @@ export async function resolveMockResponse<T>(
     await delay(MOCK_DELAY_MS);
     return getDoctorDayAppointmentsLiveMock(params.get('date'), mockCurrentUser) as T;
   }
-  const doctorStatusMatch = pathname.match(/^\/api\/doctor\/appointments\/(\d+)\/status$/);
+  const doctorStatusMatch = pathname.match(/^\/api\/doctor\/appointments\/(\d+)\/visit-status$/);
   if (normalizedMethod === 'PATCH' && doctorStatusMatch) {
     await delay(MOCK_DELAY_MS);
     const apptId = Number(doctorStatusMatch[1]);
@@ -615,23 +618,23 @@ export async function resolveMockResponse<T>(
     return confirmDoctorPreVisitPrepMock(Number(doctorPrepConfirmMatch[1]), mockCurrentUser) as T;
   }
   const doctorResultImagesDeleteMatch = pathname.match(
-    /^\/api\/doctor\/appointments\/(\d+)\/result\/images\/(\d+)$/,
+    /^\/api\/doctor\/appointments\/(\d+)\/images\/(\d+)$/,
   );
   if (normalizedMethod === 'DELETE' && doctorResultImagesDeleteMatch) {
     await delay(MOCK_DELAY_MS);
-    return deleteDoctorExamImageMock(
+    deleteDoctorExamImageMock(
       Number(doctorResultImagesDeleteMatch[1]),
       Number(doctorResultImagesDeleteMatch[2]),
-    ) as T;
+    );
+    // 204 không có thân phản hồi; trả null để không bị coi là "mock chưa hỗ trợ".
+    return null as T;
   }
-  const doctorResultImagesMatch = pathname.match(
-    /^\/api\/doctor\/appointments\/(\d+)\/result\/images$/,
-  );
+  const doctorResultImagesMatch = pathname.match(/^\/api\/doctor\/appointments\/(\d+)\/images$/);
   if (normalizedMethod === 'POST' && doctorResultImagesMatch) {
     await delay(MOCK_DELAY_MS);
     return uploadDoctorExamImageMock(Number(doctorResultImagesMatch[1]), body) as T;
   }
-  const doctorResultMatch = pathname.match(/^\/api\/doctor\/appointments\/(\d+)\/result$/);
+  const doctorResultMatch = pathname.match(/^\/api\/doctor\/appointments\/(\d+)\/exam-result$/);
   if (normalizedMethod === 'GET' && doctorResultMatch) {
     await delay(MOCK_DELAY_MS);
     return getDoctorExamResultMock(Number(doctorResultMatch[1])) as T;
@@ -665,7 +668,10 @@ export async function resolveMockResponse<T>(
   const doctorApptDetailMatch = pathname.match(/^\/api\/doctor\/appointments\/(\d+)$/);
   if (normalizedMethod === 'GET' && doctorApptDetailMatch) {
     await delay(MOCK_DELAY_MS);
-    return getDoctorAppointmentDetailLiveMock(Number(doctorApptDetailMatch[1]), mockCurrentUser) as T;
+    return getDoctorAppointmentDetailLiveMock(
+      Number(doctorApptDetailMatch[1]),
+      mockCurrentUser,
+    ) as T;
   }
   if (normalizedMethod === 'GET' && pathname === '/api/doctor/prescriptions') {
     await delay(MOCK_DELAY_MS);

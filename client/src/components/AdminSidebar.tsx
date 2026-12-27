@@ -12,9 +12,10 @@ import {
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { FEATURES } from '../lib/features';
 import { Logo } from './Logo';
 
-const PRIMARY_ITEMS = [
+const ALL_PRIMARY_ITEMS = [
   { to: '/admin', label: 'Tổng quan', icon: LayoutGrid, end: true },
   { to: '/admin/lich-dat-kham', label: 'Lịch đặt khám', icon: CalendarDays, end: false },
   { to: '/admin/benh-nhan', label: 'Bệnh nhân', icon: Users, end: false },
@@ -23,6 +24,10 @@ const PRIMARY_ITEMS = [
   { to: '/admin/thanh-toan', label: 'Thanh toán', icon: CreditCard, end: false },
   { to: '/admin/bai-viet', label: 'Bài viết', icon: BookOpenText, end: false },
 ] as const;
+
+const PRIMARY_ITEMS = ALL_PRIMARY_ITEMS.filter(
+  ({ to }) => to !== '/admin/bai-viet' || FEATURES.adminArticles,
+);
 
 const SYSTEM_ITEMS = [
   { to: '/admin/nhat-ky', label: 'Nhật ký hoạt động', icon: Activity },

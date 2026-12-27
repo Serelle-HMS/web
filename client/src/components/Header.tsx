@@ -1,18 +1,31 @@
-import { Bell, CalendarDays, ChevronDown, FileText, LayoutGrid, LogOut, Menu, User, X } from 'lucide-react';
+import {
+  Bell,
+  CalendarDays,
+  ChevronDown,
+  FileText,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  User,
+  X,
+} from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { FEATURES } from '../lib/features';
 import { Logo } from './Logo';
 import { useToast } from './Toast';
 import './Header.css';
 
-const publicLinks = [
+const allPublicLinks = [
   ['/chuyen-khoa', 'Chuyên khoa'],
   ['/doi-ngu-bac-si', 'Đội ngũ bác sĩ'],
   ['/huong-dan-dat-lich', 'Hướng dẫn'],
   ['/goi-kham', 'Gói khám'],
   ['/bai-viet', 'Góc sức khỏe'],
 ] as const;
+
+const publicLinks = allPublicLinks.filter(([to]) => to !== '/goi-kham' || FEATURES.healthPackages);
 
 function getInitials(name: string | null, email: string) {
   const parts = name?.trim().split(/\s+/).filter(Boolean);
@@ -179,11 +192,7 @@ export function Header({ unreadCount = 0 }: { unreadCount?: number }) {
                   </NavLink>
                   {patient &&
                     (location.pathname.startsWith('/phieu-kham/') ? (
-                      <Link
-                        to="/lich-hen"
-                        aria-current="location"
-                        onClick={() => setOpen(null)}
-                      >
+                      <Link to="/lich-hen" aria-current="location" onClick={() => setOpen(null)}>
                         <CalendarDays size={17} aria-hidden="true" /> Lịch hẹn
                       </Link>
                     ) : (

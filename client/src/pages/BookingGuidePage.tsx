@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { CareBanner } from '../components/CareBanner';
+import { FEATURES } from '../lib/features';
 import './BookingGuidePage.css';
 
 const GUIDE_STEPS = [
@@ -18,8 +19,9 @@ const GUIDE_STEPS = [
     number: '01',
     icon: Stethoscope,
     title: 'Chọn hình thức khám phù hợp',
-    detail:
-      'Chọn Khám chuyên khoa nếu bạn muốn tự chọn chuyên khoa và bác sĩ cụ thể, hoặc chọn Đặt gói khám sức khỏe để phòng khám điều phối đa chuyên khoa theo gói.',
+    detail: FEATURES.healthPackages
+      ? 'Chọn Khám chuyên khoa nếu bạn muốn tự chọn chuyên khoa và bác sĩ cụ thể, hoặc chọn Đặt gói khám sức khỏe để phòng khám điều phối đa chuyên khoa theo gói.'
+      : 'Chọn chuyên khoa và bác sĩ bạn muốn khám, hoặc để hệ thống gợi ý bác sĩ còn lịch trống phù hợp với chuyên khoa đó.',
   },
   {
     number: '02',
@@ -51,14 +53,17 @@ export function BookingGuidePage() {
   return (
     <section className="booking-guide" aria-labelledby="directory-title">
       <CareBanner title="Hướng dẫn đặt lịch" photo="guide">
-        Đặt lịch khám trực tuyến trong hai bước đơn giản. Hoàn tất hồ sơ bệnh nhân trước để tiết kiệm thời gian tại quầy tiếp nhận.
+        Đặt lịch khám trực tuyến trong hai bước đơn giản. Hoàn tất hồ sơ bệnh nhân trước để tiết
+        kiệm thời gian tại quầy tiếp nhận.
       </CareBanner>
 
       <div className="booking-guide__container">
         <header className="booking-guide__head">
           <h2>Quy trình 4 bước đặt lịch tại SERELLE</h2>
           <p>
-            Áp dụng thống nhất cho cả lượt khám chuyên khoa riêng lẻ và các gói tầm soát sức khỏe tổng quát.
+            {FEATURES.healthPackages
+              ? 'Áp dụng thống nhất cho cả lượt khám chuyên khoa riêng lẻ và các gói tầm soát sức khỏe tổng quát.'
+              : 'Áp dụng thống nhất cho mọi lượt khám chuyên khoa tại phòng khám.'}
           </p>
         </header>
 
@@ -89,14 +94,20 @@ export function BookingGuidePage() {
             <ShieldAlert size={20} strokeWidth={1.8} aria-hidden="true" />
             <div>
               <h3>Khai báo tiền sử dị ứng</h3>
-              <p>Cập nhật dị ứng thuốc, thực phẩm và mức độ phản ứng trong hồ sơ để bác sĩ sàng lọc an toàn.</p>
+              <p>
+                Cập nhật dị ứng thuốc, thực phẩm và mức độ phản ứng trong hồ sơ để bác sĩ sàng lọc
+                an toàn.
+              </p>
             </div>
           </div>
           <div className="booking-guide__note">
             <FileHeart size={20} strokeWidth={1.8} aria-hidden="true" />
             <div>
               <h3>Theo dõi phiếu khám &amp; đơn thuốc</h3>
-              <p>Mọi lịch hẹn, phiếu chuẩn bị và kết quả sau khám được lưu đồng bộ trong tài khoản bệnh nhân.</p>
+              <p>
+                Mọi lịch hẹn, phiếu chuẩn bị và kết quả sau khám được lưu đồng bộ trong tài khoản
+                bệnh nhân.
+              </p>
             </div>
           </div>
         </div>
