@@ -1,16 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import { CalendarDays, HeartPulse, Phone } from 'lucide-react';
+import { BookOpen, CalendarDays, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { FEATURES } from '../lib/features';
 import './QuickCareBar.css';
 
-const allLinks = [
+const links = [
   { to: '/dat-lich/chuyen-khoa', text: 'Đặt lịch hẹn', Icon: CalendarDays },
-  { to: '/goi-kham', text: 'Lựa chọn gói khám', Icon: HeartPulse },
+  { to: '/huong-dan-dat-lich', text: 'Hướng dẫn đặt lịch', Icon: BookOpen },
   { to: '/#sr-lien-he', text: 'Liên hệ', Icon: Phone },
 ];
-
-const links = allLinks.filter(({ to }) => to !== '/goi-kham' || FEATURES.healthPackages);
 
 function subscribeToScroll(onScroll: () => void) {
   window.addEventListener('scroll', onScroll, { passive: true });
