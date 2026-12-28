@@ -34,6 +34,13 @@ export const createAppointmentSchema = z.object({
   timeSlot: z.enum(TIME_SLOTS, 'Khung giờ khám không hợp lệ.'),
   // SE-39: bắt buộc gửi lựa chọn BHYT (true hoặc false), không nhận số thẻ
   hasInsurance: z.boolean('Vui lòng chọn tình trạng bảo hiểm y tế.'),
+  // Lý do thăm khám là tùy chọn, bác sĩ đọc trước khi khám
+  reason: z
+    .string('Lý do thăm khám không hợp lệ.')
+    .trim()
+    .normalize('NFC')
+    .max(500, 'Lý do thăm khám tối đa 500 ký tự.')
+    .optional(),
 });
 
 export type CreateAppointmentBody = z.infer<typeof createAppointmentSchema>;

@@ -20,6 +20,8 @@ import {
 
 const upload = multer({
   storage: multer.memoryStorage(),
+  // Trình duyệt gửi tên tệp bằng UTF-8; mặc định của multer là latin1 nên tên tiếng Việt bị rối.
+  defParamCharset: 'utf8',
   limits: {
     fileSize: MAX_IMAGE_SIZE_BYTES,
     files: MAX_IMAGES_PER_VISIT,

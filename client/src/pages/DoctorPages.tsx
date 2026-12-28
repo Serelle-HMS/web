@@ -184,6 +184,12 @@ function DayAppointmentDetailPanel({
             </div>
           </dl>
 
+          {info?.reason && (
+            <p className="m-0 mt-3 break-words whitespace-pre-line text-[12.5px] text-ink-secondary">
+              Lý do thăm khám: <strong className="font-semibold text-ink">{info.reason}</strong>
+            </p>
+          )}
+
           <div className="mt-3">
             <AllergyAlert status={p.allergyStatus} note={p.allergyNote} compact />
           </div>

@@ -159,6 +159,7 @@ model Appointment {
   status       AppointmentStatus @default(PENDING_PAYMENT)
   visitStatus  VisitStatus?
   hasInsurance Boolean
+  reason       String?
   price        Int
   ticketNumber Int?
   createdAt    DateTime          @default(now())

@@ -125,7 +125,7 @@ export async function listDoctorSlots(doctorId: number, date: string) {
 export async function createAppointment(patientId: number | null, input: CreateAppointmentBody) {
   if (!patientId) throw new AppError('PROFILE_REQUIRED');
 
-  const { doctorId, date, timeSlot, hasInsurance } = input;
+  const { doctorId, date, timeSlot, hasInsurance, reason } = input;
   assertBookingDateAllowed(date);
   if (isSlotEnded(date, timeSlot)) throw new AppError('SLOT_PASSED');
 
@@ -170,6 +170,7 @@ export async function createAppointment(patientId: number | null, input: CreateA
           visitStatus: null,
           ticketNumber: null,
           hasInsurance,
+          reason: reason || null,
           price: doctor.specialty.price,
         },
         include: appointmentInclude,

@@ -416,6 +416,32 @@ describe('p5-booking — chuyên khoa, bác sĩ, khung giờ và đặt phiếu 
       );
     });
 
+    it('lưu lý do thăm khám đã cắt khoảng trắng, để trống thì ghi null, quá 500 ký tự thì báo lỗi', async () => {
+      freezeTime('2026-12-07T08:00:00+07:00');
+      const { doctor } = await createDoctor();
+      const { user: patientUser } = await createPatient();
+      // Mỗi người chỉ được một phiếu chờ thanh toán nên lần đặt thứ hai dùng người khác.
+      const { user: otherUser } = await createPatient();
+      const book = (timeSlot: string, reason?: string, user = patientUser) =>
+        apiAs(user)
+          .post('/api/appointments')
+          .send({ doctorId: doctor.id, date: '2026-12-08', timeSlot, hasInsurance: false, reason });
+
+      expectApiError(await book('07:00', 'a'.repeat(501)), 400, 'VALIDATION_ERROR', ['reason']);
+
+      const withReason = await book('07:00', '  Đau bụng hai ngày nay  ');
+      expect(withReason.status).toBe(201);
+      await expect(
+        prisma.appointment.findUniqueOrThrow({ where: { id: withReason.body.id } }),
+      ).resolves.toMatchObject({ reason: 'Đau bụng hai ngày nay' });
+
+      const blank = await book('09:00', '   ', otherUser);
+      expect(blank.status).toBe(201);
+      await expect(
+        prisma.appointment.findUniqueOrThrow({ where: { id: blank.body.id } }),
+      ).resolves.toMatchObject({ reason: null });
+    });
+
     it('tạo phiếu thành công 201 với giá từ Specialty và chặn TOO_MANY_PENDING / DUPLICATE_BOOKING / SLOT_FULL', async () => {
       freezeTime('2026-12-07T08:00:00+07:00');
       const specialty = await createSpecialty({ name: 'Thần kinh', price: 300_000 });

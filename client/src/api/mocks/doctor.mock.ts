@@ -599,6 +599,7 @@ export function getDoctorAppointmentDetailLiveMock(
     timeSlot: row.timeSlot,
     visitStatus: liveVisitStatusOverrides.get(appointmentId) ?? row.visitStatus,
     hasInsurance: row.hasInsurance,
+    reason: null,
     patient: {
       id: p.id,
       fullName: p.fullName,

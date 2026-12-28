@@ -131,39 +131,46 @@ async function generateInvoiceNumber(year: string, startSeq: number): Promise<st
 async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
+  // Seed chạy lại mỗi lần deploy: chỉ thêm phần còn thiếu, không ghi đè những gì ứng dụng cho sửa.
   // Tài khoản quản trị (mục 5.37)
   await prisma.user.upsert({
     where: { email: 'admin@serelle.test' },
-    update: { role: 'ADMIN', passwordHash },
+    update: {},
     create: { email: 'admin@serelle.test', passwordHash, role: 'ADMIN' },
   });
 
   // 1. Chuyên khoa
+  const doctorsData = readJson<DoctorSeed[]>('doctors.json');
   const specialtiesData = readJson<SpecialtySeed[]>('specialties.json');
   const specialtyMap = new Map<string, { id: number; price: number }>();
 
   for (const item of specialtiesData) {
-    const specialty = await prisma.specialty.upsert({
-      where: { name: item.name },
-      update: {
-        price: item.price,
-        shortDescription: item.shortDescription,
-        scope: item.scope,
-        note: item.note,
-      },
-      create: {
-        name: item.name,
-        price: item.price,
-        shortDescription: item.shortDescription,
-        scope: item.scope,
-        note: item.note,
-      },
+    // Quản trị viên đổi được tên khoa: nhận lại khoa đó qua bác sĩ mẫu, không tạo khoa trùng.
+    const sampleEmails = doctorsData
+      .filter((doctor) => doctor.specialtyName === item.name)
+      .map((doctor) => doctor.email);
+    const renamed = await prisma.doctor.findFirst({
+      where: { user: { email: { in: sampleEmails } } },
+      select: { specialty: true },
     });
-    specialtyMap.set(specialty.name, { id: specialty.id, price: specialty.price });
+    const specialty =
+      (await prisma.specialty.findUnique({ where: { name: item.name } })) ??
+      renamed?.specialty ??
+      (await prisma.specialty.create({
+        data: {
+          name: item.name,
+          price: item.price,
+          shortDescription: item.shortDescription,
+          scope: item.scope,
+          note: item.note,
+        },
+      }));
+    // Danh mục dịch vụ không sửa được trong ứng dụng nên vẫn lấy theo tệp dữ liệu.
+    await prisma.specialty.update({ where: { id: specialty.id }, data: { scope: item.scope } });
+    specialtyMap.set(item.name, { id: specialty.id, price: specialty.price });
   }
 
   // 2. Tài khoản và hồ sơ bác sĩ
-  const doctorsData = readJson<DoctorSeed[]>('doctors.json');
   const doctorMap = new Map<string, { id: number; specialtyPrice: number }>();
 
   for (const item of doctorsData) {
@@ -176,7 +183,7 @@ async function main() {
 
     const user = await prisma.user.upsert({
       where: { email: item.email },
-      update: { role: 'DOCTOR', passwordHash },
+      update: {},
       create: {
         email: item.email,
         passwordHash,
@@ -220,7 +227,7 @@ async function main() {
   for (const item of patientsData) {
     const user = await prisma.user.upsert({
       where: { email: item.email },
-      update: { role: 'PATIENT', passwordHash },
+      update: {},
       create: {
         email: item.email,
         passwordHash,
@@ -230,18 +237,7 @@ async function main() {
 
     const patient = await prisma.patient.upsert({
       where: { userId: user.id },
-      update: {
-        patientCode: item.patientCode,
-        fullName: item.fullName,
-        dateOfBirth: new Date(`${item.dateOfBirth}T00:00:00.000Z`),
-        gender: item.gender,
-        phone: item.phone,
-        provinceCode: item.provinceCode,
-        ward: item.ward,
-        street: item.street,
-        allergyStatus: item.allergyStatus,
-        allergyNote: item.allergyNote,
-      },
+      update: {},
       create: {
         userId: user.id,
         patientCode: item.patientCode,
@@ -306,6 +302,18 @@ async function main() {
   const baseTodayYmd = todayVN();
   mkdirSync(uploadsDir, { recursive: true });
 
+  // Ngày của lịch mẫu tính theo hôm nay, nên chạy lại vào ngày khác sẽ ra ngày khác.
+  // Người bệnh mẫu đã có lịch thì bỏ qua, để không nhân đôi và không ghi đè lượt khám đang dùng.
+  const patientsWithHistory = new Set(
+    (
+      await prisma.appointment.findMany({
+        where: { patientId: { in: [...patientMap.values()] } },
+        distinct: ['patientId'],
+        select: { patientId: true },
+      })
+    ).map((row) => row.patientId),
+  );
+
   let invoiceCounter = 1;
   for (const item of appointmentsData) {
     const patientId = patientMap.get(item.patientEmail);
@@ -316,6 +324,7 @@ async function main() {
     if (!doctorInfo) {
       throw new Error(`Không tìm thấy bác sĩ "${item.doctorEmail}" trong doctors.json`);
     }
+    if (patientsWithHistory.has(patientId)) continue;
 
     const dateYmd = resolveWeekdayOffset(baseTodayYmd, item.dayOffset);
     const dbDate = toDbDate(dateYmd);
@@ -484,6 +493,15 @@ async function main() {
         }
       }
     }
+  }
+
+  // Ổ đĩa trên máy chủ deploy bị xóa sau mỗi lần deploy: chép lại ảnh mẫu đang có trong database.
+  const seededImages = await prisma.examImage.findMany({
+    where: { filePath: { startsWith: 'seed-' } },
+  });
+  for (const image of seededImages) {
+    const srcPath = join(seedImagesDir, image.fileName);
+    if (existsSync(srcPath)) copyFileSync(srcPath, join(uploadsDir, image.filePath));
   }
 
   console.log(
