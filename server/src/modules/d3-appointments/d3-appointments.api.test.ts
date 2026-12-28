@@ -268,6 +268,26 @@ describe('d3-appointments — lịch hẹn trong ngày và chi tiết lượt kh
       );
     });
 
+    it('trả lý do thăm khám người bệnh đã ghi lúc đặt lịch', async () => {
+      const { user: doctorUser, doctor } = await createDoctor();
+      const { patient } = await createPatient();
+      const appt = await createAppointment({
+        patient,
+        doctor,
+        date: '2026-12-07',
+        status: 'PAID',
+      });
+      await prisma.appointment.update({
+        where: { id: appt.id },
+        data: { reason: 'Đau đầu kéo dài' },
+      });
+
+      const res = await apiAs(doctorUser).get(`/api/doctor/appointments/${appt.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.reason).toBe('Đau đầu kéo dài');
+    });
+
     it('trả previousVisit: null khi chưa từng có kết quả khám', async () => {
       const { user: doctorUser, doctor } = await createDoctor();
       const { patient } = await createPatient({
@@ -297,6 +317,7 @@ describe('d3-appointments — lịch hẹn trong ngày và chi tiết lượt kh
         timeSlot: '13:00',
         visitStatus: 'ARRIVED',
         hasInsurance: true,
+        reason: null,
         patient: {
           id: patient.id,
           fullName: 'Phạm Minh Tuấn',

@@ -28,6 +28,7 @@ const baseRow: AppointmentWithRelations = {
   status: 'PAID',
   visitStatus: 'WAITING',
   hasInsurance: true,
+  reason: null,
   price: 150_000,
   ticketNumber: 4,
   createdAt: new Date('2026-12-07T01:00:00.000Z'),

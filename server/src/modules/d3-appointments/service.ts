@@ -111,6 +111,7 @@ export async function getDoctorAppointmentDetail(doctorId: number | null, id: nu
     timeSlot: row.timeSlot as TimeSlot,
     visitStatus: row.visitStatus ?? 'WAITING',
     hasInsurance: row.hasInsurance,
+    reason: row.reason,
     patient: { ...row.patient, dateOfBirth: fromDbDate(row.patient.dateOfBirth) },
     previousVisit,
   };

@@ -97,6 +97,30 @@ describe('d5-exam-result — nhập kết quả khám và ảnh đính kèm', ()
       );
     });
 
+    it('giữ đúng tên tệp tiếng Việt khi tải ảnh lên', async () => {
+      const { patient } = await createPatient();
+      const { user: doctorUser, doctor } = await createDoctor();
+      const appt = await createAppointment({
+        patient,
+        doctor,
+        date: '2026-12-15',
+        status: 'PAID',
+      });
+
+      const uploadRes = await apiAs(doctorUser)
+        .post(`/api/doctor/appointments/${appt.id}/images`)
+        .attach('images', createJpegBuffer(128), {
+          filename: 'ảnh siêu âm ổ bụng.jpg',
+          contentType: 'image/jpeg',
+        });
+
+      expect(uploadRes.status).toBe(201);
+      expect(uploadRes.body[0]).toMatchObject({
+        name: 'ảnh siêu âm ổ bụng',
+        fileName: 'ảnh siêu âm ổ bụng.jpg',
+      });
+    });
+
     it('chưa lưu kết quả trả về trường rỗng (createdAt: null) nhưng vẫn kèm ảnh đã tải lên', async () => {
       const { patient } = await createPatient();
       const { user: doctorUser, doctor } = await createDoctor();

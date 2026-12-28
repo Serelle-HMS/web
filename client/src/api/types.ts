@@ -502,6 +502,8 @@ export interface DoctorAppointmentDetail {
   timeSlot: TimeSlot;
   visitStatus: VisitStatus;
   hasInsurance: boolean;
+  /** Lý do thăm khám người bệnh ghi lúc đặt lịch. */
+  reason: string | null;
   patient: {
     id: number;
     fullName: string;
@@ -758,12 +760,7 @@ export interface MedicalRecordVersionsResponse {
   versions: MedicalRecordVersion[];
 }
 
-export type AmendmentCategory =
-  | 'DIAGNOSIS'
-  | 'LAB'
-  | 'PRESCRIPTION'
-  | 'FOLLOW_UP'
-  | 'OTHER';
+export type AmendmentCategory = 'DIAGNOSIS' | 'LAB' | 'PRESCRIPTION' | 'FOLLOW_UP' | 'OTHER';
 
 export type AmendmentRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
@@ -805,12 +802,7 @@ export interface DoctorAmendmentsResponse {
 // ============================================================================
 
 export type AdminAppointmentRowStatus =
-  | 'WAITING'
-  | 'ARRIVED'
-  | 'IN_PROGRESS'
-  | 'COMPLETED'
-  | 'NO_SHOW'
-  | 'CANCELLED';
+  'WAITING' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED';
 
 export type AdminAuditAction =
   | 'LOGIN'

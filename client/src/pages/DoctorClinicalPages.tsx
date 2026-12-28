@@ -566,6 +566,12 @@ function DoctorExamResultForm({
           </div>
         </dl>
 
+        {detail.reason && (
+          <p className="m-0 border-t border-[#ebf2f4] px-[22px] py-3 text-[13.5px] break-words whitespace-pre-line text-ink-secondary">
+            Lý do thăm khám: <strong className="font-semibold text-ink">{detail.reason}</strong>
+          </p>
+        )}
+
         <div className="doc-patient-banner__safety">
           <AllergyAlert
             status={detail.patient.allergyStatus}

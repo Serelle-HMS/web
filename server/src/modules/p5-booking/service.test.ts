@@ -405,6 +405,7 @@ describe('createAppointment', () => {
       visitStatus: null,
       ticketNumber: null,
       hasInsurance: true,
+      reason: null,
       price: 150000,
     } as const;
     const created: AppointmentWithRelations = {
@@ -472,6 +473,7 @@ describe('createAppointment', () => {
       visitStatus: null,
       ticketNumber: null,
       hasInsurance: true,
+      reason: null,
       price: 300000,
     } as const;
     const created: AppointmentWithRelations = {

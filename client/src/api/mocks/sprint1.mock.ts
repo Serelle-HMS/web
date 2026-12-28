@@ -27,11 +27,7 @@ import {
   syncPatientProfileToAdminMock,
 } from './admin.mock';
 import { findPreviewProvider } from './booking-providers.mock';
-import {
-  createMockApiError,
-  isMockApiError,
-  type MockApiErrorShape,
-} from './errors.mock';
+import { createMockApiError, isMockApiError, type MockApiErrorShape } from './errors.mock';
 
 export { createMockApiError, isMockApiError, type MockApiErrorShape };
 
@@ -388,11 +384,7 @@ export function createAppointmentMock(body: unknown): Appointment {
     ? findLiveHealthPackageMock(payload.packageSlug)
     : undefined;
   if (payload.packageSlug && !selectedPkg) {
-    throw createMockApiError(
-      409,
-      'NOT_ACCEPTING',
-      'Gói khám này hiện đã tạm ngưng áp dụng.',
-    );
+    throw createMockApiError(409, 'NOT_ACCEPTING', 'Gói khám này hiện đã tạm ngưng áp dụng.');
   }
   const effectivePrice =
     selectedPkg && selectedPkg.price !== null ? selectedPkg.price : specialty.price;
@@ -709,6 +701,7 @@ export function getDoctorAppointmentDetailMock(appointmentId: number): DoctorApp
     timeSlot: '09:00',
     visitStatus: 'IN_PROGRESS',
     hasInsurance: true,
+    reason: null,
     patient: {
       id: 1,
       fullName: 'Nguyễn Thị Hoa',

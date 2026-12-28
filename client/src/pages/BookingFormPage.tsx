@@ -208,6 +208,7 @@ export function BookingFormPage() {
         date,
         timeSlot,
         hasInsurance: insurance === 'yes',
+        ...(reason.trim() ? { reason: reason.trim() } : {}),
         ...(isPackageMode && selectedPackage ? { packageSlug: selectedPackage.slug } : {}),
       });
     },
@@ -784,6 +785,7 @@ export function BookingFormPage() {
                   {selectedPackage ? 'Ghi chú thêm cho buổi khám gói' : 'Lý do thăm khám'}
                   <textarea
                     value={reason}
+                    maxLength={500}
                     onChange={(event) => setReason(event.target.value)}
                     placeholder={
                       selectedPackage
