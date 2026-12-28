@@ -3,6 +3,7 @@ import { Eye, FilePlus2, Lock, Pencil, Plus, Search, Unlock, UserPlus } from 'lu
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type {
+  AdminAppointmentsResponse,
   AdminArticleItem,
   AdminArticlesResponse,
   AdminDoctorItem,
@@ -21,7 +22,8 @@ import { AdminPagination, TrendChip } from '../components/AdminCharts';
 import { BookingSelect } from '../components/BookingSelect';
 import { FEATURES } from '../lib/features';
 import { ARTICLE_STATUS_LABELS } from '../lib/labels';
-import { formatIssuedDate, formatShortDateVN, formatVND } from '../lib/time';
+import { BOOKING_WINDOW_DAYS } from '../lib/rules';
+import { addDays, formatIssuedDate, formatShortDateVN, formatVND, todayVN } from '../lib/time';
 import { BookingMessage } from './BookingFrame';
 import './AdminPortal.css';
 import './DoctorPortal.css';
@@ -1133,6 +1135,30 @@ export function AdminDoctorsPage() {
     enabled: tab === 'ACCEPTING',
   });
 
+  // Khóa tài khoản không hủy lịch đã thanh toán, nên admin cần biết còn bao nhiêu trước khi xác nhận.
+  const lockingDoctorId = lockTarget?.isActive ? lockTarget.doctorId : null;
+  const visitsBeforeLockQ = useQuery({
+    queryKey: ['admin', 'appointments', 'before-lock', lockingDoctorId],
+    queryFn: ({ signal }) => {
+      const today = todayVN();
+      // Chỉ đặt được trong BOOKING_WINDOW_DAYS ngày tới nên khoảng này chứa mọi lịch sắp tới.
+      const qs = new URLSearchParams({
+        doctorId: String(lockingDoctorId),
+        status: 'WAITING',
+        period: 'CUSTOM',
+        from: today,
+        to: addDays(today, BOOKING_WINDOW_DAYS),
+        sort: 'date',
+        order: 'asc',
+      });
+      return api.get<AdminAppointmentsResponse>(`/api/admin/appointments?${qs}`, { signal });
+    },
+    enabled: lockingDoctorId !== null,
+    // Mỗi lần mở hộp thoại đều hỏi lại, không dùng số cũ.
+    gcTime: 0,
+  });
+  const checkingVisits = lockingDoctorId !== null && visitsBeforeLockQ.isPending;
+
   const lockMutation = useMutation({
     mutationFn: (payload: { userId: number; locked: boolean }) =>
       api.patch<LockUserResponse>(`/api/admin/users/${payload.userId}/lock`, {
@@ -1742,7 +1768,7 @@ export function AdminDoctorsPage() {
               <button
                 type="button"
                 className="doc-btn doc-btn--primary"
-                disabled={lockMutation.isPending}
+                disabled={lockMutation.isPending || checkingVisits}
                 onClick={() =>
                   lockMutation.mutate({
                     userId: lockTarget.userId,
@@ -1776,6 +1802,25 @@ export function AdminDoctorsPage() {
                 mới.
               </>
             )}
+          </p>
+        )}
+        {lockTarget?.isActive && (
+          <p
+            role="status"
+            className={[
+              'mb-0 mt-3 leading-relaxed',
+              visitsBeforeLockQ.isError || (visitsBeforeLockQ.data?.total ?? 0) > 0
+                ? 'rounded-lg bg-warning-bg p-3 text-warning-text'
+                : 'text-ink-secondary',
+            ].join(' ')}
+          >
+            {visitsBeforeLockQ.isPending
+              ? 'Đang kiểm tra lịch hẹn…'
+              : visitsBeforeLockQ.isError
+                ? 'Chưa kiểm tra được lịch hẹn của bác sĩ này. Hãy xem mục Lịch đặt khám trước khi khóa.'
+                : visitsBeforeLockQ.data.total === 0
+                  ? 'Không còn lịch đã thanh toán nào chưa khám.'
+                  : `Còn ${visitsBeforeLockQ.data.total} lịch đã thanh toán chưa khám, sớm nhất ngày ${formatShortDateVN(visitsBeforeLockQ.data.items[0]?.date ?? '')}. Khóa tài khoản không hủy các lịch này và hệ thống chưa tự báo cho người bệnh. Xem chi tiết ở mục Lịch đặt khám.`}
           </p>
         )}
       </Modal>
