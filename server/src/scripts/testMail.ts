@@ -8,6 +8,10 @@ async function main() {
 
   try {
     const info = await sendMail({ to, subject, text });
+    if (info === null) {
+      console.log(`Không gửi: ${to} là địa chỉ mẫu. Đặt MAIL_TEST_TO bằng địa chỉ thật.`);
+      return;
+    }
     console.log(`Đã gửi email thử tới ${to}`);
     console.log(`Tiêu đề: ${subject}`);
     console.log(`Message-ID: ${info.messageId}`);

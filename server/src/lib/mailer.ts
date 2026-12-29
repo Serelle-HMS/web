@@ -24,8 +24,17 @@ export interface SendMailOptions {
   html?: string;
 }
 
+// Mailpit chạy trên máy nhận mọi địa chỉ. Máy chủ thư thật thì không.
+const LOCAL_HOSTS = ['', 'localhost', '127.0.0.1', '::1'];
+
+/** Trả `null` khi không gửi: địa chỉ .test (tài khoản mẫu, demo) không bao giờ nhận được thư. */
 export async function sendMail(options: SendMailOptions) {
-  const fromAddress = process.env.SMTP_USER || CLINIC_INFO.email;
+  // Gửi tới đó qua máy chủ thật chỉ bị trả lại, làm người gửi bị đánh giá là thư rác.
+  if (!LOCAL_HOSTS.includes(process.env.SMTP_HOST ?? '') && /\.test$/i.test(options.to)) {
+    return null;
+  }
+  // Có dịch vụ cấp tên đăng nhập riêng, khác địa chỉ người gửi đã xác minh.
+  const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER || CLINIC_INFO.email;
   return mailer.sendMail({
     from: `"${CLINIC_INFO.name}" <${fromAddress}>`,
     to: options.to,
