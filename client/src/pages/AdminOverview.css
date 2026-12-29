@@ -28,16 +28,12 @@
   flex-direction: column;
   gap: 10px;
   color: var(--admin-text);
-  font-variation-settings:
-    'GRAD' 0,
-    'ROND' 0,
-    'wdth' 100;
 }
 
-/* index.css gán Lexend trực tiếp cho tiêu đề, đoạn văn và nút: ép lại phông admin. */
+/* Chữ trong trang dùng cùng phông với thanh bên, kể cả chữ trong biểu đồ. */
 .adm-ov,
 .adm-ov * {
-  font-family: 'Google Sans Flex', var(--font-sans);
+  font-family: var(--font-sans);
 }
 
 /* Giờ và ngày (thay lời chào để trang vừa một màn hình, không phải cuộn) */
@@ -119,11 +115,18 @@
 
 .adm-ov-card__title {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 20px;
   font-weight: 500;
   letter-spacing: -0.003em;
   color: var(--admin-text);
+}
+
+/* Màn hẹp: cột thẻ nhỏ hơn, thu chữ tiêu đề để không xuống dòng. */
+@media (max-width: 1300px) {
+  .adm-ov-card__title {
+    font-size: 13px;
+  }
 }
 
 /* Cả thẻ bấm được nhờ lớp phủ của tiêu đề; nút bên trong nằm trên lớp phủ. */
@@ -263,6 +266,17 @@
   color: var(--admin-text);
 }
 
+/* Đáy mũi tên nằm ngang chân chữ số: nét thấp nhất của biểu tượng ở 18/24 ô vẽ,
+   nên ô 30px phải thò xuống dưới đường chân chữ 7,5px. */
+.adm-ov-hero:has(> .adm-ov-hero__arrow) {
+  align-items: baseline;
+}
+
+.adm-ov-hero__arrow {
+  position: relative;
+  top: 7.5px;
+}
+
 .adm-ov-hero__arrow[data-dir='up'] {
   color: var(--admin-trend-up-text);
 }
@@ -387,7 +401,6 @@
 }
 
 .adm-ov-pill__arrow {
-  font-family: Inter, system-ui, sans-serif;
   font-size: 9px;
 }
 
@@ -683,7 +696,6 @@
 }
 
 .adm-ov-table thead th span {
-  font-family: Inter, system-ui, sans-serif;
   font-weight: 600;
 }
 

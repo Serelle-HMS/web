@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { ArrowDownRight, ArrowUpRight, Info } from 'lucide-react';
+import { Info, TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
@@ -258,7 +258,7 @@ export function AdminOverviewPage() {
                     ? 0
                     : Math.sign(cap.bookedChange - cap.capacityChange);
                 const up = rateTrend > 0;
-                const Arrow = up ? ArrowUpRight : ArrowDownRight;
+                const TrendIcon = up ? TrendingUp : TrendingDown;
                 return (
                   <>
                     <div className="adm-ov-hero">
@@ -266,8 +266,8 @@ export function AdminOverviewPage() {
                         {formatDecimalVN(cap.rate)}%
                       </strong>
                       {rateTrend !== 0 && (
-                        <Arrow
-                          size={20}
+                        <TrendIcon
+                          size={30}
                           strokeWidth={2}
                           className="adm-ov-hero__arrow"
                           data-dir={up ? 'up' : 'down'}
