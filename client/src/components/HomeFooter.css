@@ -1,123 +1,112 @@
-.home-footer {
-  color: var(--color-ink-on-brand);
-  background: var(--color-brand);
+/* Footer: thông tin canh giữa ở trên, chữ SERELLE khổng lồ mờ dần xuống đáy trang. */
+.site-footer {
+  overflow: hidden;
+  padding-top: clamp(56px, 7vw, 112px);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
 }
 
-.home-footer__inner {
-  max-width: 1240px;
-  margin-inline: auto;
-  padding: clamp(32px, 5vw, 72px) var(--site-gutter, 16px) clamp(18px, 2vw, 32px);
-}
-
-.home-footer__groups {
-  display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, .8fr) minmax(0, .9fr) minmax(0, 1fr);
-  gap: clamp(22px, 4vw, 62px);
-}
-
-.home-footer__groups > * {
-  min-width: 0;
-}
-
-.home-footer__groups :is(nav, section),
-.home-footer address {
+.site-footer__info {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 9px;
-  line-height: 1.6;
-  font-size: 14px;
-  overflow-wrap: anywhere;
+  align-items: center;
+  padding-inline: 16px;
+  text-align: center;
 }
 
-.home-footer__groups h2 {
-  margin-bottom: 8px;
-  font-weight: 700;
-  font-size: 17px;
+.site-footer__headline {
+  font-size: clamp(30px, 3.4vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
-.home-footer__groups p,
-.home-footer__groups address {
-  color: var(--color-ink-on-brand-muted);
+.site-footer__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 28px;
+  padding-inline: 24px;
+  border-radius: 999px;
+  color: var(--color-surface);
+  background: var(--color-ink);
+  font-size: 15px;
+  transition: background-color 0.2s;
 }
 
-.home-footer__groups nav a {
+.site-footer__cta:hover {
+  background: var(--color-brand-ink);
+}
+
+.site-footer__info > nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px clamp(24px, 4vw, 64px);
+  margin-top: clamp(44px, 5vw, 80px);
+}
+
+.site-footer__info > nav a {
   padding-block: 4px;
-}
-
-.home-footer a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.home-footer a:focus-visible {
-  outline: 2px solid currentColor;
+.site-footer__info > nav a:hover {
+  color: var(--color-brand-ink);
+}
+
+.site-footer__meta {
+  margin-top: 24px;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+  text-wrap: balance;
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--color-ink);
   outline-offset: 4px;
 }
 
-.home-footer__brand {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 7px;
+/* Chân chữ nhòe và mờ dần nhưng không bị cắt: mất nét ngang của chữ L thì đọc thành chữ I. */
+.site-footer__mark {
+  position: relative;
+  margin-top: clamp(48px, 7vw, 108px);
+  margin-bottom: 0.6%;
 }
 
-.home-footer__brand > span {
-  font-size: clamp(21px, 2.6vw, 32px);
+/* Vị trí tính theo bề ngang và chiều cao của chữ, nên chim luôn đứng đúng trên chữ R. */
+.site-footer__bird {
+  position: absolute;
+  top: -18.84%;
+  left: 33.56%;
+  width: 4.474%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
 }
 
-.home-footer .home-footer__booking {
-  display: flex;
-  width: min(100%, 270px);
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 10px 16px;
-  border-radius: 9px;
-  background: var(--color-surface);
-  color: var(--color-brand-ink);
-  font-weight: 700;
+.site-footer__wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.home-footer .home-footer__booking:focus-visible {
-  outline-color: var(--color-ink-on-brand);
+.site-footer__fade-from {
+  stop-color: #dfdfda;
 }
 
-.home-footer address {
-  font-style: normal;
+.site-footer__fade-mid {
+  stop-color: #dfdfda;
+  stop-opacity: 0.6;
 }
 
-.home-footer__bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-top: clamp(24px, 4vw, 44px);
-  padding-top: 20px;
-  border-top: 1px solid rgb(255 255 255 / 32%);
-  color: var(--color-ink-on-brand-muted);
-  font-size: 13px;
-}
-
-.home-footer__bottom a {
-  text-underline-offset: 4px;
-}
-
-@media (max-width: 780px) {
-  .home-footer__groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 28px;
-  }
-}
-
-@media (max-width: 460px) {
-  .home-footer__groups > section {
-    grid-column: 1 / -1;
-  }
-
-  .home-footer__groups nav a {
-    min-height: 40px;
-  }
+.site-footer__fade-to {
+  stop-color: #dfdfda;
+  stop-opacity: 0.08;
 }

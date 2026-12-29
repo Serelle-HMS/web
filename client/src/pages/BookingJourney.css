@@ -2023,8 +2023,14 @@
 
 /* Redesigned Payment Workspace — single cohesive card, clear hierarchy & consequence separation */
 .booking-payment-layout {
-  grid-template-columns: minmax(0, 1.65fr) minmax(308px, 0.92fr);
   gap: clamp(20px, 2.6vw, 28px);
+}
+
+/* Chỉ chia hai cột khi đủ rộng; hẹp hơn thì theo .booking-columns (một cột). */
+@media (min-width: 851px) {
+  .booking-payment-layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(308px, 0.92fr);
+  }
 }
 
 .booking-payment-card {
@@ -2178,9 +2184,10 @@
 
 .booking-payment-kv__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   padding: 11px 0;
   border-bottom: 1px solid #eef0f2;
 }
@@ -2201,8 +2208,10 @@
 }
 
 .booking-payment-kv__row dd {
-  margin: 0;
+  /* Không đủ chỗ cạnh nhãn thì xuống dòng và vẫn canh phải, không tràn khỏi khung. */
+  margin: 0 0 0 auto;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
