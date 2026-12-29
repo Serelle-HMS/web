@@ -17,7 +17,14 @@ import { AdminPagination, formatDecimalVN, TrendChip } from '../components/Admin
 import { BookingDatePicker } from '../components/BookingDatePicker';
 import { BookingSelect } from '../components/BookingSelect';
 import { AUDIT_ACTION_LABELS } from '../lib/labels';
-import { dayjs, formatDateVN, formatIssuedDate, formatTimeSlot, formatVND, todayVN } from '../lib/time';
+import {
+  dayjs,
+  formatDateVN,
+  formatIssuedDate,
+  formatTimeSlot,
+  formatVND,
+  todayVN,
+} from '../lib/time';
 import { BookingMessage } from './BookingFrame';
 import './AdminPortal.css';
 import './DoctorPortal.css';
@@ -37,7 +44,7 @@ const APPT_STATUS_LABELS: Record<AdminAppointmentRowStatus, string> = {
 export function AdminAppointmentsPage() {
   const today = todayVN();
   const [status, setStatus] = useState('ALL');
-  const [period, setPeriod] = useState<'WEEK' | 'MONTH' | 'ALL' | 'CUSTOM'>('MONTH');
+  const [period, setPeriod] = useState<'WEEK' | 'MONTH' | 'CUSTOM'>('MONTH');
   const [fromDate, setFromDate] = useState(dayjs(today).startOf('month').format('YYYY-MM-DD'));
   const [toDate, setToDate] = useState(today);
   const [specialtyId, setSpecialtyId] = useState('');
@@ -58,7 +65,8 @@ export function AdminAppointmentsPage() {
 
   const specialtiesQ = useQuery({
     queryKey: ['admin', 'specialties', 'filter'],
-    queryFn: ({ signal }) => api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
+    queryFn: ({ signal }) =>
+      api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
   });
 
   const doctorsQ = useQuery({
@@ -71,7 +79,20 @@ export function AdminAppointmentsPage() {
   });
 
   const query = useQuery({
-    queryKey: ['admin', 'appointments', status, period, fromDate, toDate, specialtyId, doctorId, q, sort, order, page],
+    queryKey: [
+      'admin',
+      'appointments',
+      status,
+      period,
+      fromDate,
+      toDate,
+      specialtyId,
+      doctorId,
+      q,
+      sort,
+      order,
+      page,
+    ],
     queryFn: ({ signal }) => {
       const qs = new URLSearchParams({
         status,
@@ -120,7 +141,9 @@ export function AdminAppointmentsPage() {
       <div className="adm-metric-bar" aria-label="Tổng hợp phiếu đặt khám trong kỳ">
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Tổng phiếu trong kỳ</span>
-          <strong className="adm-metric-cell__value">{summary?.total ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(summary?.total ?? 0).toLocaleString('vi-VN')}
+          </strong>
           {summary && (
             <div className="adm-metric-cell__sub">
               <TrendChip value={summary.totalChange} />
@@ -133,19 +156,25 @@ export function AdminAppointmentsPage() {
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Chờ / Đang tiếp nhận</span>
-          <strong className="adm-metric-cell__value">{summary?.waiting ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(summary?.waiting ?? 0).toLocaleString('vi-VN')}
+          </strong>
           <div className="adm-metric-cell__sub">Chờ khám, Đã đến, Đang khám</div>
         </div>
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Hoàn tất lượt khám</span>
-          <strong className="adm-metric-cell__value">{summary?.completed ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(summary?.completed ?? 0).toLocaleString('vi-VN')}
+          </strong>
           <div className="adm-metric-cell__sub">Đã hoàn thành thăm khám</div>
         </div>
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Vắng / Đã hủy</span>
-          <strong className="adm-metric-cell__value">{summary?.noShowOrCancelled ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(summary?.noShowOrCancelled ?? 0).toLocaleString('vi-VN')}
+          </strong>
           <div className="adm-metric-cell__sub">Tỷ lệ {formatDecimalVN(noShowCancelRate)}%</div>
         </div>
       </div>
@@ -172,11 +201,10 @@ export function AdminAppointmentsPage() {
               options={[
                 { value: 'WEEK', label: 'Tuần này' },
                 { value: 'MONTH', label: 'Tháng này' },
-                { value: 'ALL', label: 'Tất cả thời gian' },
                 { value: 'CUSTOM', label: 'Tùy chọn ngày' },
               ]}
               onChange={(v) => {
-                setPeriod(v as 'WEEK' | 'MONTH' | 'ALL' | 'CUSTOM');
+                setPeriod(v as 'WEEK' | 'MONTH' | 'CUSTOM');
                 setPage(1);
               }}
             />
@@ -363,7 +391,7 @@ export function AdminAppointmentsPage() {
 export function AdminPaymentsPage() {
   const today = todayVN();
   const [status, setStatus] = useState<'ALL' | PaymentStatus>('ALL');
-  const [period, setPeriod] = useState<'WEEK' | 'MONTH' | 'ALL' | 'CUSTOM'>('MONTH');
+  const [period, setPeriod] = useState<'WEEK' | 'MONTH' | 'CUSTOM'>('MONTH');
   const [fromDate, setFromDate] = useState(dayjs(today).startOf('month').format('YYYY-MM-DD'));
   const [toDate, setToDate] = useState(today);
   const [specialtyId, setSpecialtyId] = useState('');
@@ -383,11 +411,24 @@ export function AdminPaymentsPage() {
 
   const specialtiesQ = useQuery({
     queryKey: ['admin', 'specialties', 'payments-filter'],
-    queryFn: ({ signal }) => api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
+    queryFn: ({ signal }) =>
+      api.get<AdminSpecialtiesResponse>('/api/admin/specialties', { signal }),
   });
 
   const query = useQuery({
-    queryKey: ['admin', 'payments', status, period, fromDate, toDate, specialtyId, q, sort, order, page],
+    queryKey: [
+      'admin',
+      'payments',
+      status,
+      period,
+      fromDate,
+      toDate,
+      specialtyId,
+      q,
+      sort,
+      order,
+      page,
+    ],
     queryFn: ({ signal }) => {
       const qs = new URLSearchParams({ status, period, sort, order, page: String(page) });
       if (period === 'CUSTOM') {
@@ -427,9 +468,7 @@ export function AdminPaymentsPage() {
       <div className="adm-metric-bar" aria-label="Tổng hợp giao dịch trong kỳ">
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Tổng thu thực nhận</span>
-          <strong className="adm-metric-cell__value">
-            {s ? formatVND(s.netRevenue) : '0 đ'}
-          </strong>
+          <strong className="adm-metric-cell__value">{s ? formatVND(s.netRevenue) : '0 đ'}</strong>
           {s && (
             <div className="adm-metric-cell__sub">
               <TrendChip value={s.netRevenueChange} />
@@ -440,13 +479,17 @@ export function AdminPaymentsPage() {
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Giao dịch thành công</span>
-          <strong className="adm-metric-cell__value">{s?.paidCount ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(s?.paidCount ?? 0).toLocaleString('vi-VN')}
+          </strong>
           <div className="adm-metric-cell__sub">Tỷ lệ {formatDecimalVN(s?.paidRate ?? 0)}%</div>
         </div>
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Đã hủy / Hoàn tiền</span>
-          <strong className="adm-metric-cell__value">{s?.refundedCount ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(s?.refundedCount ?? 0).toLocaleString('vi-VN')}
+          </strong>
           <div className="adm-metric-cell__sub">Tỷ lệ {formatDecimalVN(s?.refundedRate ?? 0)}%</div>
         </div>
 
@@ -455,7 +498,9 @@ export function AdminPaymentsPage() {
           <strong className="adm-metric-cell__value">
             {s ? formatVND(s.refundedAmount) : '0 đ'}
           </strong>
-          <div className="adm-metric-cell__sub">{s?.refundedCount ?? 0} phiếu hủy hợp lệ</div>
+          <div className="adm-metric-cell__sub">
+            {(s?.refundedCount ?? 0).toLocaleString('vi-VN')} phiếu hủy hợp lệ
+          </div>
         </div>
       </div>
 
@@ -466,7 +511,7 @@ export function AdminPaymentsPage() {
             <input
               type="search"
               className="doc-input min-w-[270px]"
-              placeholder="Tìm GD-…, LK-… hoặc mã BN…"
+              placeholder="Tìm mã giao dịch GD-… hoặc mã phiếu LK-…"
               aria-label="Tìm mã giao dịch hoặc mã phiếu"
               value={qDraft}
               onChange={(e) => setQDraft(e.target.value)}
@@ -481,11 +526,10 @@ export function AdminPaymentsPage() {
               options={[
                 { value: 'WEEK', label: 'Tuần này' },
                 { value: 'MONTH', label: 'Tháng này' },
-                { value: 'ALL', label: 'Tất cả thời gian' },
                 { value: 'CUSTOM', label: 'Tùy chọn ngày' },
               ]}
               onChange={(v) => {
-                setPeriod(v as 'WEEK' | 'MONTH' | 'ALL' | 'CUSTOM');
+                setPeriod(v as 'WEEK' | 'MONTH' | 'CUSTOM');
                 setPage(1);
               }}
             />
@@ -652,7 +696,7 @@ export function AdminPaymentsPage() {
 export function AdminAuditLogsPage() {
   const today = todayVN();
   const [group, setGroup] = useState<'ALL' | AdminAuditGroup>('ALL');
-  const [period, setPeriod] = useState<'TODAY' | 'LAST_7_DAYS' | 'ALL' | 'CUSTOM'>('LAST_7_DAYS');
+  const [period, setPeriod] = useState<'TODAY' | 'LAST_7_DAYS' | 'CUSTOM'>('LAST_7_DAYS');
   const [fromDate, setFromDate] = useState(dayjs(today).subtract(7, 'day').format('YYYY-MM-DD'));
   const [toDate, setToDate] = useState(today);
   const [actorUserId, setActorUserId] = useState('');
@@ -687,9 +731,10 @@ export function AdminAuditLogsPage() {
     <div className="doc-page">
       <div className="doc-head">
         <div>
-          <h1 className="doc-head__title">Nhật ký hoạt động &amp; phiên bản hồ sơ</h1>
+          <h1 className="doc-head__title">Nhật ký hoạt động</h1>
           <p className="doc-head__sub">
-            Theo dõi lịch sử đăng nhập, khóa tài khoản, cập nhật danh mục và phiên bản hồ sơ.
+            Theo dõi lịch sử đăng nhập, khóa tài khoản, cập nhật danh mục và thao tác với hồ sơ
+            khám.
           </p>
         </div>
         <span className="adm-readonly-note">Chỉ lưu metadata hệ thống</span>
@@ -701,7 +746,7 @@ export function AdminAuditLogsPage() {
             [
               ['ALL', 'Tất cả'],
               ['ACCOUNT', 'Tài khoản'],
-              ['RECORD', 'Hồ sơ & Hiệu chỉnh'],
+              ['RECORD', 'Hồ sơ'],
               ['CATALOG', 'Danh mục'],
             ] as const
           ).map(([key, label]) => (
@@ -728,11 +773,10 @@ export function AdminAuditLogsPage() {
               options={[
                 { value: 'TODAY', label: 'Hôm nay' },
                 { value: 'LAST_7_DAYS', label: '7 ngày qua' },
-                { value: 'ALL', label: 'Tất cả thời gian' },
                 { value: 'CUSTOM', label: 'Tùy chọn ngày' },
               ]}
               onChange={(v) => {
-                setPeriod(v as 'TODAY' | 'LAST_7_DAYS' | 'ALL' | 'CUSTOM');
+                setPeriod(v as 'TODAY' | 'LAST_7_DAYS' | 'CUSTOM');
                 setPage(1);
               }}
             />

@@ -891,7 +891,7 @@ export interface AdminAgeGroupStat {
   group: AdminAgeGroupKey;
   count: number;
   percent: number;
-  change: number;
+  change: number | null;
 }
 
 export interface AdminAppointmentItem {

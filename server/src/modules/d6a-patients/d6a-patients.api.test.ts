@@ -197,6 +197,29 @@ describe('d6a-patients — GET /api/doctor/patients', () => {
     expect(emptyRes.body.total).toBe(0);
   });
 
+  it('"Khám gần nhất" chỉ tính lượt đã đến ngày, không tính lịch đặt trước', async () => {
+    freezeTime('2026-12-07T09:00:00+07:00');
+    const { user: doctorUser, doctor } = await createDoctor();
+    const { patient: returning } = await createPatient();
+    await createAppointment({
+      patient: returning,
+      doctor,
+      date: '2026-12-01',
+      status: 'PAID',
+      visitStatus: 'COMPLETED',
+    });
+    await createAppointment({ patient: returning, doctor, date: '2026-12-10', status: 'PAID' });
+    const { patient: booked } = await createPatient();
+    await createAppointment({ patient: booked, doctor, date: '2026-12-09', status: 'PAID' });
+
+    const res = await apiAs(doctorUser).get('/api/doctor/patients');
+
+    expect(res.body.items).toMatchObject([
+      { id: returning.id, lastVisitDate: '2026-12-01' },
+      { id: booked.id, lastVisitDate: null },
+    ]);
+  });
+
   it('phân trang đúng 10 người mỗi trang', async () => {
     freezeTime('2026-12-07T09:00:00+07:00');
     const { user: doctorUser, doctor } = await createDoctor();

@@ -10,6 +10,7 @@ import { auditTarget } from '../../lib/audit.js';
 import { addDays, dayjs, isWeekday, todayVN, VN_TIMEZONE } from '../../lib/time.js';
 import { createPerson, type DemoPerson } from './people.js';
 import { createRandom, type Random } from './random.js';
+import { GENERIC_TEMPLATES, RESULT_TEMPLATES, type ResultTemplate } from './results.js';
 
 export const DEMO_EMAIL_DOMAIN = '@demo.serelle.test';
 
@@ -24,6 +25,8 @@ export interface DemoConfig {
   weeklyAppointments: number;
   /** Nhật ký hoạt động được sinh cho số ngày gần nhất này. */
   auditDays: number;
+  /** Lượt đã khám trong số ngày gần nhất này có kết quả và đơn thuốc. */
+  resultDays: number;
 }
 
 export const DEMO_CONFIG: DemoConfig = {
@@ -35,6 +38,7 @@ export const DEMO_CONFIG: DemoConfig = {
   lockedCount: 7,
   weeklyAppointments: 1_350,
   auditDays: 90,
+  resultDays: 90,
 };
 
 export interface DemoDoctor {
@@ -44,6 +48,14 @@ export interface DemoDoctor {
   fullName: string;
   email: string;
   price: number;
+  specialtyName: string;
+}
+
+/** Bệnh nhân mẫu có sẵn, được thêm lịch sử khám để đăng nhập vào là thấy dữ liệu. */
+export interface DemoSamplePatient {
+  id: number;
+  /** Những ngày người này đã có phiếu. */
+  takenDates: Set<string>;
 }
 
 export interface DemoContext {
@@ -56,6 +68,7 @@ export interface DemoContext {
   /** Số thứ tự lớn nhất đã cấp, khóa theo dayKey. */
   ticketMax: Map<string, number>;
   usedInvoiceNumbers: Set<string>;
+  samplePatients: DemoSamplePatient[];
 }
 
 export interface DemoAccount {
@@ -64,6 +77,11 @@ export interface DemoAccount {
   createdAt: Date;
   lockedAt: Date | null;
   patient: (DemoPerson & { patientCode: string; createdAt: Date }) | null;
+}
+
+export interface DemoResult extends ResultTemplate {
+  followUpDate: string | null;
+  createdAt: Date;
 }
 
 export interface DemoAppointment {
@@ -87,6 +105,7 @@ export interface DemoAppointment {
     paidAt: Date;
     refundedAt: Date | null;
   };
+  result: DemoResult | null;
 }
 
 export type DemoActor =
@@ -106,6 +125,10 @@ export interface DemoData {
   auditLogs: DemoAuditLog[];
   /** Đánh dấu "đã nhắc" để job 08:00 không gửi thư thật tới địa chỉ demo. */
   emailLogs: { appointment: number; refDate: string }[];
+  /** Như trên, cho thư nhắc tái khám. */
+  followUpLogs: { appointment: number; refDate: string }[];
+  /** Lịch sử khám của bệnh nhân mẫu. `account` là -1. */
+  history: (DemoAppointment & { patientId: number })[];
 }
 
 export const slotKey = (doctorId: number, date: string, timeSlot: string) =>
@@ -128,6 +151,8 @@ const RETURN_RATE = 1 / 3;
 // Trong khoảng 9% vắng hoặc hủy của lượt đã qua: một nửa hủy, một nửa vắng.
 const CANCEL_RATE = 0.045;
 const MISSED_RATE = 0.09;
+// Phần lớn đặt trước ngày khám 1 đến 14 ngày, số còn lại sớm hơn (tối đa BOOKING_WINDOW_DAYS).
+const EARLY_BOOKING_RATE = 0.2;
 const FUTURE_CANCEL_RATE = 0.05;
 
 const startOfDay = (date: string) => dayjs.tz(date, VN_TIMEZONE).valueOf();
@@ -196,6 +221,8 @@ interface Visit extends Omit<DemoAppointment, 'ticketNumber' | 'payment'> {
   paidAt: Date;
   /** Bệnh nhân đã khám xong chuyên khoa này vào ngày trước đó. */
   returning: boolean;
+  /** Chỉ có ở lịch sử của bệnh nhân mẫu. */
+  patientId?: number;
 }
 
 function generateVisits(
@@ -294,13 +321,19 @@ function generateVisits(
       }
 
       const registeredAt = accounts[account]!.patient!.createdAt.getTime();
-      const planned = dayStart - random.int(1, 14) * DAY + random.int(7 * 60, 22 * 60) * MINUTE;
-      const createdAt = Math.max(
-        Math.min(planned, now - random.int(15, 600) * MINUTE),
-        registeredAt + random.int(5, 45) * MINUTE,
-      );
+      const leadDays = random.chance(EARLY_BOOKING_RATE)
+        ? random.int(15, BOOKING_WINDOW_DAYS)
+        : random.int(1, 14);
+      const planned = dayStart - leadDays * DAY + random.int(7 * 60, 22 * 60) * MINUTE;
+      const createdAt = Math.max(planned, registeredAt + random.int(5, 45) * MINUTE);
       const paidAt = createdAt + random.int(1, 4) * MINUTE;
       const cancelRatio = random.next();
+      // Chưa tới lúc đặt thì chưa có phiếu, nên ngày khám càng xa càng thưa. Không dồn các phiếu
+      // này về ngày chạy lệnh vì sẽ làm doanh thu và số đặt trong ngày tăng vọt.
+      if (paidAt > now - 2 * MINUTE) {
+        if (!returning) fresh.get(specialty)!.push(account);
+        continue;
+      }
       const cancelledAt =
         status === 'CANCELLED'
           ? paidAt +
@@ -328,6 +361,7 @@ function generateVisits(
         createdAt: new Date(createdAt),
         paidAt: new Date(paidAt),
         cancelledAt: cancelledAt === null ? null : new Date(cancelledAt),
+        result: null,
         returning,
       });
     }
@@ -337,6 +371,91 @@ function generateVisits(
 
   // Phiếu đặt trước được ghi trước, để id tăng dần theo thời điểm đặt.
   return visits.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+}
+
+const toWeekday = (date: string, step: 1 | -1) => {
+  let day = date;
+  while (!isWeekday(day)) day = addDays(day, step);
+  return day;
+};
+
+function makeResult(
+  context: DemoContext,
+  visit: Pick<Visit, 'doctorId' | 'date' | 'timeSlot'>,
+  random: Random,
+): DemoResult {
+  const doctor = context.doctors.find((item) => item.id === visit.doctorId)!;
+  const template = random.pick(RESULT_TEMPLATES[doctor.specialtyName] ?? GENERIC_TEMPLATES);
+  const followUp = random.chance(0.4) ? random.pick([14, 30]) : null;
+  const slotStart = startOfDay(visit.date) + Number(visit.timeSlot.slice(0, 2)) * HOUR;
+  return {
+    ...template,
+    followUpDate: followUp === null ? null : toWeekday(addDays(visit.date, followUp), 1),
+    createdAt: new Date(Math.min(slotStart + random.int(20, 110) * MINUTE, context.now.getTime())),
+  };
+}
+
+function addResults(config: DemoConfig, context: DemoContext, visits: Visit[], random: Random) {
+  const since = addDays(todayVN(context.now), -config.resultDays);
+  for (const visit of visits) {
+    if (visit.visitStatus === 'COMPLETED' && visit.date >= since) {
+      visit.result = makeResult(context, visit, random);
+    }
+  }
+}
+
+// Mỗi bệnh nhân mẫu bốn lần khám, cách hôm nay chừng này ngày.
+const HISTORY_DAYS_AGO = [21, 63, 119, 182];
+
+function generateHistory(context: DemoContext, visits: Visit[], random: Random): Visit[] {
+  const today = todayVN(context.now);
+  const seats = new Map(context.takenSlots);
+  for (const { doctorId, date, timeSlot } of visits) {
+    const key = slotKey(doctorId, date, timeSlot);
+    seats.set(key, (seats.get(key) ?? 0) + 1);
+  }
+
+  return context.samplePatients.flatMap((patient) => {
+    const taken = new Set(patient.takenDates);
+    return HISTORY_DAYS_AGO.map((daysAgo, index): Visit => {
+      // Hai lần gần nhất khám bác sĩ demo đầu tiên, để bác sĩ đó có bệnh nhân mẫu trong danh sách.
+      const doctor = index < 2 ? context.doctors[0]! : random.pick(context.doctors);
+      let date = toWeekday(addDays(today, -daysAgo), -1);
+      let timeSlot: TimeSlot | undefined;
+      while (!timeSlot) {
+        const free = TIME_SLOTS.filter(
+          (slot) => (seats.get(slotKey(doctor.id, date, slot)) ?? 0) < SLOT_CAPACITY,
+        );
+        if (!taken.has(date) && free.length > 0) timeSlot = random.pick(free);
+        else date = toWeekday(addDays(date, -1), -1);
+      }
+      taken.add(date);
+      const key = slotKey(doctor.id, date, timeSlot);
+      seats.set(key, (seats.get(key) ?? 0) + 1);
+
+      const createdAt = startOfDay(date) - 3 * DAY + random.int(9 * 60, 20 * 60) * MINUTE;
+      const result = makeResult(context, { doctorId: doctor.id, date, timeSlot }, random);
+      // Chỉ giữ hẹn tái khám đã qua, để thư nhắc không gửi tới tài khoản mẫu.
+      if (result.followUpDate !== null && result.followUpDate >= today) result.followUpDate = null;
+      return {
+        account: -1,
+        patientId: patient.id,
+        doctorId: doctor.id,
+        date,
+        timeSlot,
+        status: 'PAID',
+        visitStatus: 'COMPLETED',
+        hasInsurance: random.chance(0.6),
+        price: doctor.price,
+        method: random.chance(0.7) ? 'QR' : 'EWALLET',
+        createdAt: new Date(createdAt),
+        paidAt: new Date(createdAt + 2 * MINUTE),
+        cancelledAt: null,
+        result,
+        returning: index === 0,
+      };
+    });
+  });
 }
 
 /** Cấp số thứ tự (theo bác sĩ và ngày) và số hóa đơn (theo năm thanh toán). */
@@ -484,7 +603,11 @@ export function generateDemoData(config: DemoConfig, context: DemoContext): Demo
     visits,
     createRandom(config.seed + 2),
   );
-  const appointments = numberVisits(context, visits);
+  addResults(config, context, visits, createRandom(config.seed + 3));
+  const past = generateHistory(context, visits, createRandom(config.seed + 4));
+  // Đánh số chung một lượt để số thứ tự và số hóa đơn không trùng nhau.
+  const numbered = numberVisits(context, [...visits, ...past]);
+  const appointments = numbered.slice(0, visits.length);
 
   return {
     accounts,
@@ -495,5 +618,10 @@ export function generateDemoData(config: DemoConfig, context: DemoContext): Demo
         ? [{ appointment: index, refDate: item.date }]
         : [],
     ),
+    followUpLogs: appointments.flatMap((item, index) => {
+      const refDate = item.result?.followUpDate;
+      return refDate && refDate >= today ? [{ appointment: index, refDate }] : [];
+    }),
+    history: numbered.slice(visits.length) as DemoData['history'],
   };
 }

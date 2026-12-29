@@ -244,7 +244,12 @@ export function AdminOverviewPage() {
           >
             <QueryBody query={capacityQ} errorText="Không tải được sức chứa phòng khám.">
               {(cap) => {
-                const up = (cap.bookedChange ?? 0) >= 0;
+                // Tỷ lệ = đã đặt / sức chứa, nên nó tăng khi số đã đặt tăng nhanh hơn sức chứa.
+                const rateTrend =
+                  cap.bookedChange === null || cap.capacityChange === null
+                    ? 0
+                    : Math.sign(cap.bookedChange - cap.capacityChange);
+                const up = rateTrend > 0;
                 const Arrow = up ? ArrowUpRight : ArrowDownRight;
                 return (
                   <>
@@ -252,7 +257,7 @@ export function AdminOverviewPage() {
                       <strong className="adm-ov-hero__value tabular-nums">
                         {formatDecimalVN(cap.rate)}%
                       </strong>
-                      {cap.bookedChange !== null && (
+                      {rateTrend !== 0 && (
                         <Arrow
                           size={20}
                           strokeWidth={2}
@@ -439,7 +444,7 @@ export function AdminOverviewPage() {
 
           <OverviewCard
             title="Lượt khám theo chuyên khoa"
-            to="/admin/chuyen-khoa"
+            to="/admin/lich-dat-kham"
             grow
             action={
               <PeriodSelect

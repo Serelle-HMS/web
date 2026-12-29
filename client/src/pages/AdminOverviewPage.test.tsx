@@ -150,3 +150,58 @@ it('bấm vào thẻ Lịch khám sắp tới mở trang lịch đặt khám', a
     '/admin/lich-dat-kham',
   );
 });
+
+it('mũi tên cạnh tỷ lệ lấp đầy đi theo tỷ lệ, không theo số đã đặt', async () => {
+  // Số đã đặt tăng 8,9% nhưng sức chứa tăng 9,5% nên tỷ lệ giảm.
+  renderWithProviders(<AdminOverviewPage />, {
+    route: '/admin',
+    api: {
+      ...statsApi,
+      'GET /api/admin/stats/capacity': {
+        body: {
+          booked: 6214,
+          capacity: 41400,
+          rate: 15,
+          bookedChange: 8.9,
+          capacityChange: 9.5,
+        },
+      },
+    },
+  });
+
+  const capacity = await screen.findByRole('region', { name: 'Sức chứa phòng khám' });
+  await within(capacity).findByText('6.214');
+  expect(within(capacity).getByLabelText('Giảm so với kỳ trước')).toBeInTheDocument();
+  expect(within(capacity).queryByLabelText('Tăng so với kỳ trước')).not.toBeInTheDocument();
+});
+
+it('nhóm tuổi không có số kỳ trước thì ẩn phần trăm thay đổi', async () => {
+  renderWithProviders(<AdminOverviewPage />, {
+    route: '/admin',
+    api: {
+      ...statsApi,
+      'GET /api/admin/stats/age-groups': {
+        body: ['OVER_60', '45_60', '30_45', '18_30', 'UNDER_18'].map((group) => ({
+          group,
+          count: 2,
+          percent: 20,
+          change: null,
+        })),
+      },
+    },
+  });
+
+  const ages = await screen.findByRole('region', { name: 'Bệnh nhân theo nhóm tuổi' });
+  await within(ages).findByText('Trên 60');
+  expect(ages).not.toHaveTextContent('+0,0%');
+  expect(ages.querySelector('.adm-ov-age-legend b')).toBeNull();
+});
+
+it('thẻ Lượt khám theo chuyên khoa mở trang lịch đặt khám', () => {
+  renderWithProviders(<AdminOverviewPage />, { route: '/admin', api: statsApi });
+
+  expect(screen.getByRole('link', { name: 'Lượt khám theo chuyên khoa' })).toHaveAttribute(
+    'href',
+    '/admin/lich-dat-kham',
+  );
+});

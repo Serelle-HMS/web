@@ -102,7 +102,9 @@ export function AdminPatientsPage() {
       <div className="adm-metric-bar" aria-label="Thống kê tài khoản bệnh nhân">
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Tổng tài khoản bệnh nhân</span>
-          <strong className="adm-metric-cell__value">{s?.total ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(s?.total ?? 0).toLocaleString('vi-VN')}
+          </strong>
           {s && (
             <div className="adm-metric-cell__sub">
               <TrendChip value={s.totalChange} />
@@ -113,17 +115,23 @@ export function AdminPatientsPage() {
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Đang hoạt động</span>
-          <strong className="adm-metric-cell__value">{s?.active ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(s?.active ?? 0).toLocaleString('vi-VN')}
+          </strong>
         </div>
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Đã khóa</span>
-          <strong className="adm-metric-cell__value">{s?.locked ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(s?.locked ?? 0).toLocaleString('vi-VN')}
+          </strong>
         </div>
 
         <div className="adm-metric-cell">
           <span className="adm-metric-cell__label">Chưa khai hồ sơ</span>
-          <strong className="adm-metric-cell__value">{s?.undeclared ?? 0}</strong>
+          <strong className="adm-metric-cell__value">
+            {(s?.undeclared ?? 0).toLocaleString('vi-VN')}
+          </strong>
           <div className="adm-metric-cell__sub">
             Chiếm {String(undeclaredRate).replace('.', ',')}%
           </div>
@@ -488,7 +496,7 @@ export function AdminSpecialtiesPage() {
               aria-pressed={tab === 'SPECIALTIES'}
               onClick={() => setTab('SPECIALTIES')}
             >
-              Khám chuyên khoa ({s?.totalSpecialties ?? 6})
+              Khám chuyên khoa{s ? ` (${s.totalSpecialties})` : ''}
             </button>
             <button
               type="button"
@@ -497,7 +505,7 @@ export function AdminSpecialtiesPage() {
               aria-pressed={tab === 'PACKAGES'}
               onClick={() => setTab('PACKAGES')}
             >
-              Bảng giá gói khám ({ps?.total ?? 8})
+              Bảng giá gói khám{ps ? ` (${ps.total})` : ''}
             </button>
           </div>
         )}
@@ -518,7 +526,7 @@ export function AdminSpecialtiesPage() {
               <strong className="adm-metric-cell__value">
                 {s ? `${s.acceptingDoctors}/${s.totalDoctors}` : '—'}
               </strong>
-              <div className="adm-metric-cell__sub">Trên tổng {s?.totalDoctors ?? 30} bác sĩ</div>
+              {s && <div className="adm-metric-cell__sub">Trên tổng {s.totalDoctors} bác sĩ</div>}
             </div>
 
             <div className="adm-metric-cell">
@@ -526,7 +534,7 @@ export function AdminSpecialtiesPage() {
               <strong className="adm-metric-cell__value adm-metric-cell__value--range">
                 {s ? `${formatVND(s.minPrice)} – ${formatVND(s.maxPrice)}` : '—'}
               </strong>
-              <div className="adm-metric-cell__sub">{s?.totalSpecialties ?? 6} chuyên khoa</div>
+              {s && <div className="adm-metric-cell__sub">{s.totalSpecialties} chuyên khoa</div>}
             </div>
           </div>
 
@@ -1178,6 +1186,13 @@ export function AdminDoctorsPage() {
           : 'Tài khoản đã mở khóa (mục Nhận khám vẫn giữ tạm ngưng cho đến khi bật lại thủ công).',
       });
     },
+    onError: (err) => {
+      showToast({
+        tone: 'danger',
+        title: 'Không thể cập nhật trạng thái tài khoản',
+        description: err instanceof Error ? err.message : 'Vui lòng thử lại.',
+      });
+    },
   });
 
   const acceptingMutation = useMutation({
@@ -1301,7 +1316,7 @@ export function AdminDoctorsPage() {
           <div className="adm-metric-cell">
             <span className="adm-metric-cell__label">Tổng bác sĩ</span>
             <strong className="adm-metric-cell__value">{s?.total ?? 0}</strong>
-            <div className="adm-metric-cell__sub">Thuộc {s?.specialtyCount ?? 6} chuyên khoa</div>
+            {s && <div className="adm-metric-cell__sub">Thuộc {s.specialtyCount} chuyên khoa</div>}
           </div>
           <div className="adm-metric-cell">
             <span className="adm-metric-cell__label">Đang hoạt động</span>
@@ -1426,10 +1441,18 @@ export function AdminDoctorsPage() {
       ) : activeData.items.length === 0 ? (
         <div className="doc-card">
           <div className="doc-card__body grid justify-items-center gap-2.5 py-12 text-center">
-            <h2 className="m-0 text-[16px] font-semibold text-ink">Không tìm thấy tài khoản</h2>
-            <p className="m-0 text-[13.5px] text-ink-secondary">
-              Thử tìm bằng họ tên hoặc email bác sĩ.
-            </p>
+            {q ? (
+              <>
+                <h2 className="m-0 text-[16px] font-semibold text-ink">Không tìm thấy tài khoản</h2>
+                <p className="m-0 text-[13.5px] text-ink-secondary">
+                  Thử tìm bằng họ tên hoặc email bác sĩ.
+                </p>
+              </>
+            ) : (
+              <p className="m-0 text-[14px] text-ink-secondary">
+                Không có bác sĩ nào khớp bộ lọc hiện tại.
+              </p>
+            )}
             <button
               type="button"
               className="doc-btn doc-btn--soft mt-1"
@@ -1441,7 +1464,7 @@ export function AdminDoctorsPage() {
                 setSpecFilter('');
               }}
             >
-              Xóa tìm kiếm
+              {q ? 'Xóa tìm kiếm' : 'Đặt lại bộ lọc'}
             </button>
           </div>
         </div>

@@ -111,3 +111,21 @@ it('không tra lịch khi mở khóa', async () => {
   expect(confirm()).toBeEnabled();
   expect(appointmentCalls(fetchMock)).toEqual([]);
 });
+
+it('máy chủ lỗi khi khóa thì báo cho quản trị viên', async () => {
+  const view = renderWithProviders(<AdminDoctorsPage />, {
+    api: {
+      'GET /api/admin/specialties': { body: { summary: {}, items: [] } },
+      'GET /api/admin/doctors': {
+        body: { summary: {}, items: [doctor], page: 1, pageSize: 8, total: 1 },
+      },
+      'GET /api/admin/appointments': appointments(0),
+      'PATCH /api/admin/users/41/lock': apiError(500, 'INTERNAL_ERROR'),
+    },
+  });
+  await view.user.click(await screen.findByRole('button', { name: 'Khóa' }));
+  await screen.findByText('Không còn lịch đã thanh toán nào chưa khám.');
+  await view.user.click(screen.getByRole('button', { name: 'Xác nhận khóa', hidden: true }));
+
+  expect(await screen.findByText('Không thể cập nhật trạng thái tài khoản')).toBeInTheDocument();
+});

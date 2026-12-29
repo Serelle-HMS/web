@@ -16,10 +16,10 @@ async function main() {
     return;
   }
 
-  const { accounts, patients, appointments, auditLogs } = result.counts;
+  const { accounts, patients, appointments, results, auditLogs } = result.counts;
   console.log(
     `Đã nạp ${accounts} tài khoản bệnh nhân (${patients} có hồ sơ), ${appointments} phiếu khám, ` +
-      `${auditLogs} dòng nhật ký trong ${Math.round((Date.now() - startedAt) / 1000)} giây.`,
+      `${results} kết quả khám, ${auditLogs} dòng nhật ký trong ${Math.round((Date.now() - startedAt) / 1000)} giây.`,
   );
 }
 

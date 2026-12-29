@@ -526,7 +526,11 @@ export function AgeGroupsBar({ groups }: { groups: AdminAgeGroupStat[] }) {
                     {AGE_META[key].label}
                   </span>
                   <span className="adm-ov-age-legend__value tabular-nums">
-                    <b data-dir={g.change >= 0 ? 'up' : 'down'}>{formatSignedPercent(g.change)}</b>
+                    {g.change !== null && (
+                      <b data-dir={g.change >= 0 ? 'up' : 'down'}>
+                        {formatSignedPercent(g.change)}
+                      </b>
+                    )}
                     <span>· {g.count.toLocaleString('vi-VN')}</span>
                   </span>
                 </li>
