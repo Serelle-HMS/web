@@ -128,6 +128,8 @@ const RETURN_RATE = 1 / 3;
 // Trong khoảng 9% vắng hoặc hủy của lượt đã qua: một nửa hủy, một nửa vắng.
 const CANCEL_RATE = 0.045;
 const MISSED_RATE = 0.09;
+// Phần lớn đặt trước ngày khám 1 đến 14 ngày, số còn lại sớm hơn (tối đa BOOKING_WINDOW_DAYS).
+const EARLY_BOOKING_RATE = 0.2;
 const FUTURE_CANCEL_RATE = 0.05;
 
 const startOfDay = (date: string) => dayjs.tz(date, VN_TIMEZONE).valueOf();
@@ -294,13 +296,19 @@ function generateVisits(
       }
 
       const registeredAt = accounts[account]!.patient!.createdAt.getTime();
-      const planned = dayStart - random.int(1, 14) * DAY + random.int(7 * 60, 22 * 60) * MINUTE;
-      const createdAt = Math.max(
-        Math.min(planned, now - random.int(15, 600) * MINUTE),
-        registeredAt + random.int(5, 45) * MINUTE,
-      );
+      const leadDays = random.chance(EARLY_BOOKING_RATE)
+        ? random.int(15, BOOKING_WINDOW_DAYS)
+        : random.int(1, 14);
+      const planned = dayStart - leadDays * DAY + random.int(7 * 60, 22 * 60) * MINUTE;
+      const createdAt = Math.max(planned, registeredAt + random.int(5, 45) * MINUTE);
       const paidAt = createdAt + random.int(1, 4) * MINUTE;
       const cancelRatio = random.next();
+      // Chưa tới lúc đặt thì chưa có phiếu, nên ngày khám càng xa càng thưa. Không dồn các phiếu
+      // này về ngày chạy lệnh vì sẽ làm doanh thu và số đặt trong ngày tăng vọt.
+      if (paidAt > now - 2 * MINUTE) {
+        if (!returning) fresh.get(specialty)!.push(account);
+        continue;
+      }
       const cancelledAt =
         status === 'CANCELLED'
           ? paidAt +

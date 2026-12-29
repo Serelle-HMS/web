@@ -157,6 +157,17 @@ describe('dữ liệu demo lớn: lượt khám', () => {
     }
   });
 
+  it('phiếu đặt trước không bị dồn vào ngày chạy', () => {
+    const perDay = new Map<string, number>();
+    for (const a of data().appointments) {
+      const day = todayVN(a.payment.paidAt);
+      perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    }
+    const before = Array.from({ length: 14 }, (_, i) => perDay.get(addDays(TODAY, -(i + 1))) ?? 0);
+    const average = before.reduce((sum, n) => sum + n, 0) / before.length;
+    expect(perDay.get(TODAY) ?? 0).toBeLessThan(average * 1.5);
+  });
+
   it('không khung nào quá 15 phiếu mỗi bác sĩ, tính cả phiếu đã có sẵn', () => {
     // Một bác sĩ nhận 400 phiếu mỗi tuần: nhiều hơn 300 chỗ.
     const full = slotKey(1, '2025-01-02', '07:00');

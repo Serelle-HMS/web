@@ -40,8 +40,9 @@ export function AdminPagination({
   return (
     <div className="adm-pager">
       <span className="tabular-nums">
-        Hiển thị <strong>{fromIdx}</strong>–<strong>{toIdx}</strong> trên tổng{' '}
-        <strong>{total}</strong> dòng
+        Hiển thị <strong>{fromIdx.toLocaleString('vi-VN')}</strong>–
+        <strong>{toIdx.toLocaleString('vi-VN')}</strong> trên tổng{' '}
+        <strong>{total.toLocaleString('vi-VN')}</strong> dòng
       </span>
       {totalPages > 1 && (
         <div className="adm-pager__btns" role="navigation" aria-label="Phân trang">

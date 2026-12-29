@@ -81,7 +81,7 @@ describe('nạp dữ liệu demo lớn', () => {
     if (!result.created) return;
     expect(result.counts.accounts).toBe(60);
     expect(result.counts.patients).toBe(58);
-    expect(result.counts.appointments).toBeGreaterThan(250);
+    expect(result.counts.appointments).toBeGreaterThan(200);
     expect(await tableCounts()).toEqual({
       users: before.users + 60,
       patients: before.patients + 58,
