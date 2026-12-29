@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { ArrowDownRight, ArrowUpRight, Info } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type {
@@ -36,10 +36,14 @@ const RECENT_OPTIONS: BookingSelectOption[] = [
   { value: 'LAST_30_DAYS', label: '30 ngày qua' },
 ];
 
-function greetingFor(hour: number): string {
-  if (hour < 12) return 'Chào buổi sáng';
-  if (hour < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
+/** Giờ và ngày hiện tại ở Việt Nam, cập nhật mỗi 30 giây. */
+function useClockVN() {
+  const [now, setNow] = useState(() => nowVN());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(nowVN()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
 }
 
 function formatCount(value: number): string {
@@ -144,7 +148,7 @@ function QueryBody<T>({
 
 export function AdminOverviewPage() {
   const today = todayVN();
-  const now = nowVN();
+  const now = useClockVN();
   const currentYear = dayjs(today).year();
   const currentMonth = dayjs(today).month() + 1;
 
@@ -220,10 +224,14 @@ export function AdminOverviewPage() {
 
   return (
     <div className="adm-ov">
-      <div className="adm-ov-greeting">
-        <h1 className="adm-ov-greeting__title">{greetingFor(now.hour())}, Quản trị viên!</h1>
-        <p className="adm-ov-greeting__date">{formatDateVN(today)}</p>
-      </div>
+      <h1 className="sr-only">Tổng quan</h1>
+      <p className="adm-ov-now">
+        <time dateTime={now.format('YYYY-MM-DDTHH:mm')}>
+          <strong className="tabular-nums">{now.format('HH:mm')}</strong>
+          <span aria-hidden="true"> · </span>
+          {formatDateVN(now.format('YYYY-MM-DD'))}
+        </time>
+      </p>
 
       <div className="adm-ov-grid">
         {/* Cột 1 */}

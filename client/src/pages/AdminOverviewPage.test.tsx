@@ -82,13 +82,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it('hiện lời chào theo buổi và đủ 8 ô như khung Figma A1', async () => {
+it('hiện giờ, ngày (không có lời chào) và đủ 8 ô như khung Figma A1', async () => {
   renderWithProviders(<AdminOverviewPage />, { route: '/admin', api: statsApi });
 
-  expect(
-    screen.getByRole('heading', { level: 1, name: 'Chào buổi sáng, Quản trị viên!' }),
-  ).toBeInTheDocument();
-  expect(screen.getByText('Thứ Hai, 21/12/2026')).toBeInTheDocument();
+  expect(screen.queryByText(/Chào buổi/)).not.toBeInTheDocument();
+  expect(document.querySelector('time')).toHaveTextContent('08:45 · Thứ Hai, 21/12/2026');
 
   const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
   expect(titles).toEqual([

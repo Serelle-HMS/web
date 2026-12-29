@@ -26,7 +26,7 @@
 
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   color: var(--admin-text);
   font-variation-settings:
     'GRAD' 0,
@@ -40,41 +40,37 @@
   font-family: 'Google Sans Flex', var(--font-sans);
 }
 
-/* Lời chào */
-.adm-ov-greeting {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.adm-ov-greeting__title {
+/* Giờ và ngày (thay lời chào để trang vừa một màn hình, không phải cuộn) */
+.adm-ov-now {
   margin: 0;
-  font-size: 20px;
-  line-height: 26px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--admin-text);
-}
-
-.adm-ov-greeting__date {
-  margin: 0;
-  font-size: 15px;
-  line-height: 21px;
   color: var(--admin-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.adm-ov-now strong {
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+/* Bớt lề trên, dưới của khung chung riêng cho trang này. */
+.doctor-workspace main:has(> .adm-ov) {
+  padding-top: 18px;
+  padding-bottom: 18px;
 }
 
 /* Lưới 3 cột 326 / 426 / 368 */
 .adm-ov-grid {
   display: grid;
   grid-template-columns: minmax(0, 326fr) minmax(0, 426fr) minmax(0, 368fr);
-  gap: 14px;
+  gap: 12px;
   align-items: stretch;
 }
 
 .adm-ov-col {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -83,9 +79,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 14px 18px;
   border: 1px solid var(--admin-border);
   border-radius: 16px;
   background: var(--admin-surface);
@@ -96,7 +92,7 @@
 }
 
 .adm-ov-card--profiles {
-  padding-bottom: 22px;
+  padding-bottom: 18px;
 }
 
 .adm-ov-card--link {
@@ -591,7 +587,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 10px;
   margin: 0;
   padding: 4px 14px 0 0;
   list-style: none;
@@ -692,7 +688,7 @@
 }
 
 .adm-ov-table tbody td {
-  height: 46px;
+  height: 40px;
   border-bottom: 0.75px solid var(--admin-border-soft);
   color: var(--admin-text-secondary);
 }

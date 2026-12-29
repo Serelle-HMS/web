@@ -211,9 +211,9 @@ export function VisitsWaveChart({
 }) {
   const ids = useId();
   const [ref, width] = useElementWidth<HTMLDivElement>(390);
-  const h = 168;
-  const top = 32;
-  const base = 136;
+  const h = 148;
+  const top = 26;
+  const base = 120;
   const left = 16;
   const right = width - 17;
   const n = months.length;
@@ -271,9 +271,9 @@ export function VisitsWaveChart({
             <rect
               key={`col-${m.month}`}
               x={x(i) - colW / 2}
-              y={48}
+              y={42}
               width={colW}
-              height={base - 48}
+              height={base - 42}
               rx="4"
               fill={`url(#${ids}-col)`}
             />
@@ -332,7 +332,7 @@ export function VisitsWaveChart({
             {showLabel(i) && (
               <text
                 x={x(i)}
-                y={158}
+                y={140}
                 textAnchor="middle"
                 fontSize={i === hlIdx ? 10 : 12}
                 fontWeight={i === hlIdx ? 600 : 400}
@@ -354,7 +354,7 @@ export function VisitsWaveChart({
 export function SpecialtyVisitBars({ items }: { items: AdminSpecialtyVisitStat[] }) {
   const axis = niceAxis(Math.max(...items.map((i) => Math.max(i.booked, i.completed)), 1));
   const pct = (v: number) => `${Math.min(100, (v / axis.max) * 100)}%`;
-  const gridH = items.length * 31;
+  const gridH = items.length * 28;
 
   return (
     <div className="adm-ov-spec" style={{ height: gridH + 26 }}>
@@ -408,9 +408,9 @@ export interface WeeklyPoint {
 export function WeeklyPatientsChart({ points }: { points: WeeklyPoint[] }) {
   const ids = useId();
   const [ref, width] = useElementWidth<HTMLDivElement>(332);
-  const h = 148;
+  const h = 136;
   const top = 8;
-  const base = 116;
+  const base = 106;
   const gridLeft = 39;
   const gridRight = width - 8;
   const left = 54;
@@ -465,7 +465,7 @@ export function WeeklyPatientsChart({ points }: { points: WeeklyPoint[] }) {
             <circle cx={fresh[i].x} cy={fresh[i].y} r="2.5" fill={COLOR.accent} />
             <circle cx={back[i].x} cy={back[i].y} r="2.5" fill={COLOR.crimson} />
             {(!everyOther || i % 2 === 0) && (
-              <text x={x(i)} y={136} textAnchor="middle" fontSize="12" fill={COLOR.textSecondary}>
+              <text x={x(i)} y={126} textAnchor="middle" fontSize="12" fill={COLOR.textSecondary}>
                 {p.label}
               </text>
             )}
