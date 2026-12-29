@@ -225,6 +225,23 @@ describe('sendEmail', () => {
     expect(errRes).toEqual({ sent: false, skipped: false });
     consoleSpy.mockRestore();
   });
+
+  it('thư bị bỏ qua vì địa chỉ mẫu thì không báo đã gửi và không ghi EmailLog', async () => {
+    prisma.emailLog.findFirst.mockResolvedValue(null);
+    sendMailMock.mockResolvedValue(null);
+
+    const res = await sendEmail({
+      kind: 'APPOINTMENT_REMINDER',
+      to: 'bn@serelle.test',
+      appointmentId: 10,
+      refDate: '2026-12-16',
+      subject: 'Test',
+      html: '<p>Test</p>',
+    });
+
+    expect(res).toEqual({ sent: false, skipped: true });
+    expect(prisma.emailLog.create).not.toHaveBeenCalled();
+  });
 });
 
 describe('sendAppointmentReminderDemo', () => {

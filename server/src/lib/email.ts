@@ -476,12 +476,13 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       }
     }
 
-    await sendMail({
+    const info = await sendMail({
       to: input.to,
       subject: input.subject,
       text: htmlToPlainText(input.html),
       html: input.html,
     });
+    if (info === null) return { sent: false, skipped: true };
 
     try {
       await prisma.emailLog.create({
