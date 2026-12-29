@@ -33,7 +33,16 @@ const DOCTORS = Array.from({ length: 30 }, (_, index) => ({
   fullName: `Bác sĩ ${index + 1}`,
   email: `bs${index + 1}@serelle.test`,
   price: 100_000 * (Math.floor(index / 5) + 2),
+  specialtyName: ['Tiêu hóa', 'Nội tiết', 'Da liễu', 'Tai mũi họng', 'Mắt', 'Thần kinh'][
+    Math.floor(index / 5)
+  ]!,
 }));
+
+/** Hai bệnh nhân mẫu; người đầu đã có lịch đúng ngày thử nhất của phần lịch sử. */
+const SAMPLE_PATIENTS = [
+  { id: 901, takenDates: new Set(['2026-12-02']) },
+  { id: 902, takenDates: new Set<string>() },
+];
 
 function context(overrides: Partial<DemoContext> = {}): DemoContext {
   return {
@@ -44,6 +53,7 @@ function context(overrides: Partial<DemoContext> = {}): DemoContext {
     takenSlots: new Map(),
     ticketMax: new Map(),
     usedInvoiceNumbers: new Set(),
+    samplePatients: SAMPLE_PATIENTS,
     ...overrides,
   };
 }
@@ -336,5 +346,63 @@ describe('dữ liệu demo lớn: nhật ký và email nhắc', () => {
     );
     expect(future.length).toBeGreaterThan(0);
     expect(emailLogs).toEqual(future);
+  });
+});
+
+describe('dữ liệu demo lớn: kết quả khám và đơn thuốc', () => {
+  const since = addDays(TODAY, -90);
+
+  it('lượt đã khám trong 90 ngày gần nhất có kết quả và đơn thuốc, lượt khác không có', () => {
+    for (const a of data().appointments) {
+      const expected = a.visitStatus === 'COMPLETED' && a.date >= since;
+      expect(a.result !== null).toBe(expected);
+      if (!a.result) continue;
+      expect(a.result.resultText.length).toBeGreaterThan(20);
+      expect(a.result.prescription.length).toBeGreaterThan(0);
+      expect(a.result.createdAt <= NOW).toBe(true);
+    }
+    expect(data().appointments.filter((a) => a.result).length).toBeGreaterThan(1000);
+  });
+
+  it('có hẹn tái khám sắp tới, là ngày làm việc và được đánh dấu đã nhắc', () => {
+    const upcoming = data().appointments.flatMap((a, index) =>
+      a.result?.followUpDate && a.result.followUpDate >= TODAY
+        ? [{ appointment: index, refDate: a.result.followUpDate }]
+        : [],
+    );
+    expect(upcoming.length).toBeGreaterThan(0);
+    expect(upcoming.every((item) => isWeekday(item.refDate))).toBe(true);
+    expect(data().followUpLogs).toEqual(upcoming);
+  });
+
+  it('mỗi bệnh nhân mẫu có bốn lượt đã khám trước đây kèm kết quả, không trùng ngày', () => {
+    const { history } = data();
+    for (const patient of SAMPLE_PATIENTS) {
+      const visits = history.filter((a) => a.patientId === patient.id);
+      expect(visits).toHaveLength(4);
+      expect(new Set(visits.map((a) => a.date)).size).toBe(4);
+      for (const a of visits) {
+        expect(a.date < TODAY && isWeekday(a.date)).toBe(true);
+        expect(patient.takenDates.has(a.date)).toBe(false);
+        expect(a.visitStatus).toBe('COMPLETED');
+        expect(a.status).toBe('PAID');
+        expect(a.result!.prescription.length).toBeGreaterThan(0);
+        expect(a.result!.followUpDate === null || a.result!.followUpDate < TODAY).toBe(true);
+      }
+      // Bác sĩ demo đầu tiên thấy bệnh nhân mẫu trong danh sách của mình.
+      expect(visits.some((a) => a.doctorId === DOCTORS[0]!.id)).toBe(true);
+    }
+    const tickets = new Set<string>();
+    const seats = new Map<string, number>();
+    for (const a of [...data().appointments, ...history]) {
+      const ticket = `${dayKey(a.doctorId, a.date)}|${a.ticketNumber}`;
+      expect(tickets.has(ticket)).toBe(false);
+      tickets.add(ticket);
+      const slot = slotKey(a.doctorId, a.date, a.timeSlot);
+      seats.set(slot, (seats.get(slot) ?? 0) + 1);
+    }
+    expect(Math.max(...seats.values())).toBeLessThanOrEqual(SLOT_CAPACITY);
+    const invoices = [...data().appointments, ...history].map((a) => a.payment.invoiceNumber);
+    expect(new Set(invoices).size).toBe(invoices.length);
   });
 });

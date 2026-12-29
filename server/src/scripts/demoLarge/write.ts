@@ -28,6 +28,7 @@ export type SeedDemoResult =
         appointments: number;
         auditLogs: number;
         emailLogs: number;
+        results: number;
       };
     };
 
@@ -52,6 +53,12 @@ async function readContext(prisma: PrismaClient): Promise<DemoContext> {
     select: { doctorId: true, date: true, timeSlot: true, ticketNumber: true },
   });
   const payments = await prisma.payment.findMany({ select: { invoiceNumber: true } });
+  // Chỉ tài khoản mẫu (@serelle.test), không đụng người dùng tự đăng ký.
+  const samplePatients = await prisma.patient.findMany({
+    where: { user: { email: { endsWith: '@serelle.test' } } },
+    select: { id: true, appointments: { select: { date: true } } },
+    orderBy: { id: 'asc' },
+  });
 
   const takenSlots = new Map<string, number>();
   const ticketMax = new Map<string, number>();
@@ -72,11 +79,16 @@ async function readContext(prisma: PrismaClient): Promise<DemoContext> {
       fullName: doctor.fullName,
       email: doctor.user.email,
       price: doctor.specialty.price,
+      specialtyName: doctor.specialty.name,
     })),
     usedPatientCodes: new Set(patients.map((patient) => patient.patientCode)),
     takenSlots,
     ticketMax,
     usedInvoiceNumbers: new Set(payments.map((payment) => payment.invoiceNumber)),
+    samplePatients: samplePatients.map(({ id, appointments }) => ({
+      id,
+      takenDates: new Set(appointments.map((appointment) => fromDbDate(appointment.date))),
+    })),
   };
 }
 
@@ -128,13 +140,22 @@ export async function seedDemoData(
       const idBySeat = new Map<string, number>();
       const seat = (doctorId: number, date: string, timeSlot: string, ticket: number | null) =>
         `${slotKey(doctorId, date, timeSlot)}|${ticket}`;
-      for (const batch of batches(data.appointments)) {
+      // Lịch sử của bệnh nhân mẫu nằm cuối, nên vị trí của phiếu demo không đổi.
+      const allAppointments = [
+        ...data.appointments.map((item) => ({
+          ...item,
+          patientId: patientIdByUser.get(userIds[item.account]!)!,
+        })),
+        ...data.history,
+      ];
+      for (const batch of batches(allAppointments)) {
         const rows = await tx.appointment.createManyAndReturn({
-          data: batch.map(({ account, date, payment: _payment, ...appointment }) => ({
-            ...appointment,
-            date: toDbDate(date),
-            patientId: patientIdByUser.get(userIds[account]!)!,
-          })),
+          data: batch.map(
+            ({ account: _account, date, payment: _payment, result: _result, ...appointment }) => ({
+              ...appointment,
+              date: toDbDate(date),
+            }),
+          ),
           select: { id: true, doctorId: true, date: true, timeSlot: true, ticketNumber: true },
         });
         for (const row of rows) {
@@ -144,15 +165,38 @@ export async function seedDemoData(
           );
         }
       }
-      const appointmentIds = data.appointments.map((item) =>
+      const appointmentIds = allAppointments.map((item) =>
         idBySeat.get(seat(item.doctorId, item.date, item.timeSlot, item.ticketNumber))!,
       );
 
-      const payments = data.appointments.map((item, index) => ({
+      const payments = allAppointments.map((item, index) => ({
         ...item.payment,
         appointmentId: appointmentIds[index]!,
       }));
       for (const batch of batches(payments)) await tx.payment.createMany({ data: batch });
+
+      const results = allAppointments.flatMap((item, index) =>
+        item.result ? [{ ...item.result, appointmentId: appointmentIds[index]! }] : [],
+      );
+      for (const batch of batches(results)) {
+        const rows = await tx.examResult.createManyAndReturn({
+          data: batch.map(({ prescription: _prescription, followUpDate, ...result }) => ({
+            ...result,
+            followUpDate: followUpDate === null ? null : toDbDate(followUpDate),
+            updatedAt: result.createdAt,
+          })),
+          select: { id: true, appointmentId: true },
+        });
+        const idByAppointment = new Map(rows.map((row) => [row.appointmentId, row.id]));
+        const items = batch.flatMap(({ appointmentId, prescription }) =>
+          prescription.map((medicine, sortOrder) => ({
+            ...medicine,
+            sortOrder,
+            examResultId: idByAppointment.get(appointmentId)!,
+          })),
+        );
+        for (const part of batches(items)) await tx.prescriptionItem.createMany({ data: part });
+      }
 
       const emailLogs = data.emailLogs.map(({ appointment, refDate }) => ({
         kind: 'APPOINTMENT_REMINDER' as const,
@@ -160,6 +204,13 @@ export async function seedDemoData(
         refDate: toDbDate(refDate),
       }));
       for (const batch of batches(emailLogs)) await tx.emailLog.createMany({ data: batch });
+
+      const followUpLogs = data.followUpLogs.map(({ appointment, refDate }) => ({
+        kind: 'FOLLOW_UP_REMINDER' as const,
+        appointmentId: appointmentIds[appointment]!,
+        refDate: toDbDate(refDate),
+      }));
+      for (const batch of batches(followUpLogs)) await tx.emailLog.createMany({ data: batch });
 
       const auditLogs = data.auditLogs.map(({ actor, action, target, createdAt }) => {
         let targetLabel: string;
@@ -190,9 +241,10 @@ export async function seedDemoData(
     counts: {
       accounts: data.accounts.length,
       patients: data.accounts.filter((account) => account.patient).length,
-      appointments: data.appointments.length,
+      appointments: data.appointments.length + data.history.length,
       auditLogs: data.auditLogs.length,
-      emailLogs: data.emailLogs.length,
+      emailLogs: data.emailLogs.length + data.followUpLogs.length,
+      results: data.appointments.filter((item) => item.result).length + data.history.length,
     },
   };
 }

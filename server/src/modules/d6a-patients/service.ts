@@ -97,7 +97,9 @@ export async function listDoctorPatients(
 
   const rows = patients.map((patient) => {
     const paidAppointments = patient.appointments.filter((a) => a.status === 'PAID');
-    const latestVisit = paidAppointments[0] ?? patient.appointments[0] ?? null;
+    // "Khám gần nhất" chỉ tính lượt đã đến ngày: lịch đặt trước chưa phải lượt khám.
+    const arrived = patient.appointments.filter((a) => fromDbDate(a.date) <= today);
+    const latestVisit = arrived.find((a) => a.status === 'PAID') ?? arrived[0] ?? null;
     const latestWithResult = patient.appointments.find((a) => a.examResult !== null) ?? null;
 
     const lastVisitDate = latestVisit ? fromDbDate(latestVisit.date) : null;

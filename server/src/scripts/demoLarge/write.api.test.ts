@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SLOT_CAPACITY } from '../../config/rules.js';
-import { sendTomorrowAppointmentReminders } from '../../jobs/reminderJob.js';
+import {
+  sendTomorrowAppointmentReminders,
+  sendTomorrowFollowUpReminders,
+} from '../../jobs/reminderJob.js';
 import { appointmentCode } from '../../lib/codes.js';
 import { prisma } from '../../lib/prisma.js';
 import { fromDbDate, isWeekday } from '../../lib/time.js';
@@ -97,6 +100,21 @@ describe('nạp dữ liệu demo lớn', () => {
     expect(await prisma.user.count({ where: { ...demoUsers, isActive: false } })).toBe(1);
   });
 
+  it('ghi kết quả khám và đơn thuốc, gồm lịch sử của bệnh nhân mẫu', async () => {
+    const { patient } = await sampleData();
+
+    const result = await seedDemoData(prisma, CONFIG);
+
+    expect(result.created).toBe(true);
+    if (!result.created) return;
+    expect(result.counts.results).toBeGreaterThan(100);
+    expect(await prisma.examResult.count()).toBe(result.counts.results);
+    expect(await prisma.prescriptionItem.count()).toBeGreaterThanOrEqual(result.counts.results);
+    expect(
+      await prisma.examResult.count({ where: { appointment: { patientId: patient.id } } }),
+    ).toBe(4);
+  });
+
   it('không có ngày cuối tuần, không quá 15 phiếu một khung, số thứ tự không trùng', async () => {
     await sampleData();
     await seedDemoData(prisma, CONFIG);
@@ -166,6 +184,7 @@ describe('nạp dữ liệu demo lớn', () => {
     ).toBeGreaterThan(0);
 
     await sendTomorrowAppointmentReminders();
+    await sendTomorrowFollowUpReminders();
 
     // Chỉ còn thư của phiếu mẫu có sẵn.
     expect(outbox).toHaveLength(1);
