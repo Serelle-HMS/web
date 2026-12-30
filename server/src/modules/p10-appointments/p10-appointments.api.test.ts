@@ -12,7 +12,7 @@ import { prisma } from '../../lib/prisma.js';
 import { freezeTime } from '../../test/time.js';
 
 const URL = '/api/appointments';
-const EMPTY_COUNTS = { ALL: 0, PENDING_PAYMENT: 0, PAID: 0, CANCELLED: 0 };
+const EMPTY_COUNTS = { ALL: 0, PENDING_PAYMENT: 0, PAID: 0, CANCELLED: 0, EXPIRED: 0 };
 
 // Thứ Hai 07/12/2026, 10:00 giờ Việt Nam: khung 07:00 đã kết thúc, khung 09:00 đang diễn ra.
 const NOW = '2026-12-07T10:00:00+07:00';
@@ -208,7 +208,7 @@ describe('GET /api/appointments · chia nhóm và sắp xếp', () => {
 });
 
 describe('GET /api/appointments · lọc theo status', () => {
-  const COUNTS = { ALL: 4, PENDING_PAYMENT: 1, PAID: 2, CANCELLED: 1 };
+  const COUNTS = { ALL: 4, PENDING_PAYMENT: 1, PAID: 2, CANCELLED: 1, EXPIRED: 0 };
   let seeded: Record<'PENDING_PAYMENT' | 'PAID' | 'CANCELLED', number[]>;
 
   beforeEach(async () => {

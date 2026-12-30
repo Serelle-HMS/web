@@ -216,7 +216,7 @@ describe('d5-exam-result — nhập kết quả khám và ảnh đính kèm', ()
     it('lưu kết quả (kể cả ngày cũ -> COMPLETED), tạo thông báo không nhân đôi (5.36), gửi email tái khám theo 5.28 và giữ nguyên MedicationReminder', async () => {
       const specialty = await createSpecialty({ name: 'Tim mạch', price: 150_000 });
       const { user: doctorUser, doctor } = await createDoctor({ specialty });
-      const { patient } = await createPatient({ email: 'bn.d5@serelle.test' });
+      const { user: patientUser, patient } = await createPatient({ email: 'bn.d5@serelle.test' });
       const appt = await createAppointment({
         patient,
         doctor,
@@ -259,6 +259,21 @@ describe('d5-exam-result — nhập kết quả khám và ảnh đính kèm', ()
         updatedAt: expect.any(String),
       });
       expect(firstPut.body.prescription).toHaveLength(2);
+
+      const patientResultPath = `/api/me/exam-results/${appt.id}`;
+      const patientResult = await apiAs(patientUser).get(patientResultPath);
+      expect(patientResult.status).toBe(200);
+      expect(patientResult.body).toMatchObject({
+        appointmentId: appt.id,
+        resultText: secretDiagnosis,
+        followUpDate: '2026-12-22',
+        prescription: [
+          { name: 'Aspirin 81mg', dosage: '1 viên/ngày' },
+          { name: 'Atorvastatin 10mg', dosage: '1 viên/tối' },
+        ],
+      });
+      const { user: anotherPatient } = await createPatient();
+      expectApiError(await apiAs(anotherPatient).get(patientResultPath), 403, 'FORBIDDEN');
 
       const updatedAppt = await prisma.appointment.findUnique({ where: { id: appt.id } });
       expect(updatedAppt?.visitStatus).toBe('COMPLETED');

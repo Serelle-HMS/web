@@ -19,6 +19,8 @@ import { sendAppointmentReminderDemo } from './service.js';
 
 const { prisma, sendMailMock } = vi.hoisted(() => ({
   prisma: {
+    $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
     appointment: {
       findUnique: vi.fn(),
       findMany: vi.fn(),
@@ -43,6 +45,8 @@ vi.mock('../../lib/mailer.js', () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   stopCronJobs();
+  prisma.$transaction.mockImplementation((work) => work(prisma));
+  prisma.$queryRaw.mockResolvedValue([{ acquired: true }]);
   sendMailMock.mockResolvedValue({ messageId: 'mock-msg-1' });
   prisma.emailLog.create.mockResolvedValue({ id: 1 });
 });
@@ -298,16 +302,16 @@ describe('sendAppointmentReminderDemo', () => {
     });
   });
 
-  it('gửi ngay email nhắc với skipDedupe=true khi phiếu PAID thuộc bệnh nhân', async () => {
+  it('gửi email nhắc cho chủ phiếu đã thanh toán và ghi nhận kết quả', async () => {
     prisma.appointment.findUnique.mockResolvedValue(paidRow);
 
     const res = await sendAppointmentReminderDemo(3, 12);
     expect(res).toEqual({
       sent: true,
-      to: 'a@serelle.test',
+      status: 'sent',
       appointmentId: 12,
     });
-    expect(prisma.emailLog.findFirst).not.toHaveBeenCalled();
+    expect(prisma.emailLog.findFirst).toHaveBeenCalled();
     expect(sendMailMock).toHaveBeenCalledTimes(1);
     expect(sendMailMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -315,6 +319,20 @@ describe('sendAppointmentReminderDemo', () => {
         subject: 'SERELLE · Nhắc lịch khám ngày 16/12/2026',
       }),
     );
+  });
+  it('lỗi SMTP không ghi log gửi thành công, lần thử lại có thể gửi', async () => {
+    prisma.appointment.findUnique.mockResolvedValue(paidRow);
+    sendMailMock.mockRejectedValueOnce(new Error('SMTP error'));
+    await expect(sendAppointmentReminderDemo(3, 12)).resolves.toMatchObject({
+      status: 'failed',
+      sent: false,
+    });
+    expect(prisma.emailLog.create).not.toHaveBeenCalled();
+    await expect(sendAppointmentReminderDemo(3, 12)).resolves.toMatchObject({
+      status: 'sent',
+      sent: true,
+    });
+    expect(prisma.emailLog.create).toHaveBeenCalledTimes(1);
   });
 });
 

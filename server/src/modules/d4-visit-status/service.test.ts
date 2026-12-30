@@ -4,6 +4,8 @@ import { setVisitStatus, updateDoctorAppointmentVisitStatus } from './service.js
 
 const { prisma } = vi.hoisted(() => ({
   prisma: {
+    $transaction: vi.fn(),
+    $executeRaw: vi.fn(),
     appointment: {
       findUnique: vi.fn(),
       update: vi.fn(),
@@ -16,6 +18,7 @@ vi.mock('../../lib/prisma.js', () => ({ prisma }));
 describe('d4-visit-status — unit tests', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    prisma.$transaction.mockImplementation((work) => work(prisma));
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-07T10:00:00+07:00'));
   });

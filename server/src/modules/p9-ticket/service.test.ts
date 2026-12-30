@@ -33,6 +33,7 @@ const baseRow: AppointmentWithRelations = {
   ticketNumber: 4,
   createdAt: new Date('2026-12-07T01:00:00.000Z'),
   cancelledAt: null,
+  holdExpiresAt: new Date(8_640_000_000_000_000),
   patient: {
     fullName: 'Nguyễn Thị Hoa',
     patientCode: 'BN000001',

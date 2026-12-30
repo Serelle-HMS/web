@@ -37,7 +37,9 @@ vi.mock('../../lib/prisma.js', () => ({ prisma }));
 const today = '2026-12-07';
 const date = '2026-12-08';
 const dbDate = new Date(`${date}T00:00:00.000Z`);
-const activeStatusFilter = { in: ['PENDING_PAYMENT', 'PAID'] };
+const activeStatusFilter = () => ({
+  OR: [{ status: 'PAID' }, { status: 'PENDING_PAYMENT', holdExpiresAt: { gt: new Date() } }],
+});
 // Mục 5.39: bác sĩ đang nhận khám và tài khoản còn hoạt động.
 const accepting = { isAcceptingBookings: true, user: { isActive: true } };
 const body = { doctorId: 1, date, timeSlot: '07:00' } as const;
@@ -244,7 +246,7 @@ describe('listSpecialtyDoctors', () => {
         doctorId: { in: [1, 2] },
         date: dbDate,
         timeSlot: { in: ['07:00', '09:00', '13:00', '15:00'] },
-        status: activeStatusFilter,
+        ...activeStatusFilter(),
       },
       _count: { _all: true },
     });
@@ -269,7 +271,7 @@ describe('listSpecialtyDoctors', () => {
         doctorId: { in: [1] },
         date: new Date(`${today}T00:00:00.000Z`),
         timeSlot: { in: ['09:00', '13:00', '15:00'] },
-        status: activeStatusFilter,
+        ...activeStatusFilter(),
       },
       _count: { _all: true },
     });
@@ -313,7 +315,7 @@ describe('listDoctorSlots', () => {
     ]);
     expect(prisma.appointment.groupBy).toHaveBeenCalledWith({
       by: ['timeSlot'],
-      where: { doctorId: 1, date: new Date(`${today}T00:00:00.000Z`), status: activeStatusFilter },
+      where: { doctorId: 1, date: new Date(`${today}T00:00:00.000Z`), ...activeStatusFilter() },
       _count: { _all: true },
     });
   });
@@ -413,6 +415,7 @@ describe('createAppointment', () => {
       id: 42,
       createdAt: new Date(),
       cancelledAt: null,
+      holdExpiresAt: new Date(8_640_000_000_000_000),
       doctor: { ...summary, floor: 'Tầng 1', specialty: { id: 1, name: 'Tiêu hóa' } },
       patient: {
         fullName: 'Bệnh nhân thử nghiệm',
@@ -446,9 +449,9 @@ describe('createAppointment', () => {
       tx.doctor.findUnique.mock.invocationCallOrder[0],
     );
     expect(tx.appointment.count).toHaveBeenNthCalledWith(1, {
-      where: { patientId, status: 'PENDING_PAYMENT' },
+      where: { patientId, status: 'PENDING_PAYMENT', holdExpiresAt: { gt: new Date() } },
     });
-    const activeSlot = { date: dbDate, timeSlot: '07:00', status: activeStatusFilter };
+    const activeSlot = { date: dbDate, timeSlot: '07:00', ...activeStatusFilter() };
     expect(tx.appointment.findFirst).toHaveBeenCalledWith({
       where: { patientId, ...activeSlot },
       select: { id: true },
@@ -456,7 +459,10 @@ describe('createAppointment', () => {
     expect(tx.appointment.count).toHaveBeenNthCalledWith(2, {
       where: { doctorId: 1, ...activeSlot },
     });
-    expect(tx.appointment.create).toHaveBeenCalledWith({ data, include: appointmentInclude });
+    expect(tx.appointment.create).toHaveBeenCalledWith({
+      data: { ...data, holdExpiresAt: new Date(Date.now() + 900_000) },
+      include: appointmentInclude,
+    });
   });
 
   it('locks specialty price (300000 for Thần kinh) from database [SE-41]', async () => {
@@ -481,6 +487,7 @@ describe('createAppointment', () => {
       id: 99,
       createdAt: new Date(),
       cancelledAt: null,
+      holdExpiresAt: new Date(8_640_000_000_000_000),
       doctor: {
         id: 11,
         fullName: 'Trịnh Minh Khôi',
@@ -506,6 +513,9 @@ describe('createAppointment', () => {
       price: 300000,
       specialty: { id: 6, name: 'Thần kinh' },
     });
-    expect(tx.appointment.create).toHaveBeenCalledWith({ data, include: appointmentInclude });
+    expect(tx.appointment.create).toHaveBeenCalledWith({
+      data: { ...data, holdExpiresAt: new Date(Date.now() + 900_000) },
+      include: appointmentInclude,
+    });
   });
 });

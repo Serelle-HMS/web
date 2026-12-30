@@ -14,6 +14,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   EMAIL_TAKEN: 'Email này đã được đăng ký.',
   SLOT_FULL: 'Khung giờ này đã hết chỗ. Hãy chọn giờ khác.',
   DUPLICATE_BOOKING: 'Bạn đã có lịch hẹn vào giờ này. Kiểm tra mục Lịch hẹn hoặc chọn giờ khác.',
+  HOLD_EXPIRED: 'Phiếu đã hết thời gian giữ chỗ. Vui lòng đặt lịch lại.',
   NOT_PENDING_PAYMENT: 'Phiếu khám không còn ở trạng thái chờ thanh toán.',
   TOO_MANY_PENDING: 'Bạn còn một phiếu chờ thanh toán. Hãy thanh toán hoặc hủy phiếu đó trước.',
   NOT_CANCELLABLE: 'Bạn không thể hủy phiếu khám này.',

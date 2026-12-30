@@ -292,6 +292,7 @@ export function listDemoAppointments(status: AppointmentStatusFilter): Appointme
     ALL: all.length,
     PENDING_PAYMENT: all.filter((item) => item.status === 'PENDING_PAYMENT').length,
     PAID: all.filter((item) => item.status === 'PAID').length,
+    EXPIRED: all.filter((item) => item.status === 'EXPIRED').length,
     CANCELLED: all.filter((item) => item.status === 'CANCELLED').length,
   };
   const selected = status === 'ALL' ? all : all.filter((item) => item.status === status);

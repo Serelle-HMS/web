@@ -19,6 +19,7 @@ export type ErrorCode =
   | 'EMAIL_TAKEN'
   | 'SLOT_FULL'
   | 'DUPLICATE_BOOKING'
+  | 'HOLD_EXPIRED'
   | 'NOT_PENDING_PAYMENT'
   | 'TOO_MANY_PENDING'
   | 'NOT_CANCELLABLE'
@@ -29,7 +30,7 @@ export type ErrorCode =
 export type Role = 'PATIENT' | 'DOCTOR' | 'ADMIN';
 export type Gender = 'MALE' | 'FEMALE';
 export type AllergyStatus = 'NONE' | 'HAS' | 'UNDECLARED';
-export type AppointmentStatus = 'PENDING_PAYMENT' | 'PAID' | 'CANCELLED';
+export type AppointmentStatus = 'PENDING_PAYMENT' | 'PAID' | 'CANCELLED' | 'EXPIRED';
 export type VisitStatus = 'WAITING' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'NO_SHOW';
 export type PaymentMethod = 'QR' | 'EWALLET';
 export type PaymentStatus = 'PAID' | 'REFUNDED';

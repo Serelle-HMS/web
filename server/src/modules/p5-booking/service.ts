@@ -1,4 +1,4 @@
-import type { AppointmentStatus, Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import {
   ALMOST_FULL_THRESHOLD,
   MAX_PENDING_PER_PATIENT,
@@ -12,7 +12,13 @@ import { isSlotEnded, toDbDate } from '../../lib/time.js';
 import { assertBookingDateAllowed, filterAvailableDoctorsByDate } from '../p4-dates/service.js';
 import type { CreateAppointmentBody } from './schema.js';
 
-const activeStatuses: AppointmentStatus[] = ['PENDING_PAYMENT', 'PAID'];
+import {
+  activeBooking,
+  HOLD_DURATION_MS,
+  lockBookingSlot,
+  lockPatientBookings,
+  pendingHold,
+} from '../../lib/appointment-state.js';
 
 // Mục 5.39: bác sĩ tạm ngưng hoặc bị khóa tài khoản không nhận thêm lịch.
 const acceptingDoctorWhere = {
@@ -105,7 +111,7 @@ export async function listDoctorSlots(doctorId: number, date: string) {
 
   const counts = await prisma.appointment.groupBy({
     by: ['timeSlot'],
-    where: { doctorId, date: toDbDate(date), status: { in: activeStatuses } },
+    where: { doctorId, date: toDbDate(date), ...activeBooking(new Date()) },
     _count: { _all: true },
   });
   const bookedBySlot = new Map(counts.map(({ timeSlot, _count }) => [timeSlot, _count._all]));
@@ -132,8 +138,8 @@ export async function createAppointment(patientId: number | null, input: CreateA
   const dbDate = toDbDate(date);
   const created = await prisma.$transaction(
     async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`p5:slot:${doctorId}:${date}:${timeSlot}`}))`;
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`p5:patient:${patientId}`}))`;
+      await lockBookingSlot(tx, doctorId, date, timeSlot);
+      await lockPatientBookings(tx, patientId);
 
       const doctor = await tx.doctor.findUnique({
         where: { id: doctorId },
@@ -145,12 +151,13 @@ export async function createAppointment(patientId: number | null, input: CreateA
       if (!doctor) throw new AppError('NOT_FOUND');
       assertAcceptingBookings(doctor);
 
+      const now = new Date();
       const pending = await tx.appointment.count({
-        where: { patientId, status: 'PENDING_PAYMENT' },
+        where: { patientId, ...pendingHold(now) },
       });
       if (pending >= MAX_PENDING_PER_PATIENT) throw new AppError('TOO_MANY_PENDING');
 
-      const activeSlot = { date: dbDate, timeSlot, status: { in: activeStatuses } };
+      const activeSlot = { date: dbDate, timeSlot, ...activeBooking(now) };
       const duplicate = await tx.appointment.findFirst({
         where: { patientId, ...activeSlot },
         select: { id: true },
@@ -167,6 +174,7 @@ export async function createAppointment(patientId: number | null, input: CreateA
           date: dbDate,
           timeSlot,
           status: 'PENDING_PAYMENT',
+          holdExpiresAt: new Date(now.getTime() + HOLD_DURATION_MS),
           visitStatus: null,
           ticketNumber: null,
           hasInsurance,

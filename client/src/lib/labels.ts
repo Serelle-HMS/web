@@ -56,6 +56,7 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   PENDING_PAYMENT: 'Chờ thanh toán',
   PAID: 'Đã thanh toán',
   CANCELLED: 'Đã hủy',
+  EXPIRED: 'Hết hạn giữ chỗ',
 };
 
 export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
@@ -149,6 +150,7 @@ export function statusChipTone(code: StatusChipCode): StatusChipTone {
       return 'danger';
     case 'FULL':
     case 'PASSED':
+    case 'EXPIRED':
       return 'muted';
   }
 }

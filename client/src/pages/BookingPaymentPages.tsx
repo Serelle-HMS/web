@@ -11,12 +11,13 @@ import type {
   PaymentInfo,
   PaymentMethod,
 } from '../api/types';
-import { BookingSummary, Modal, useToast } from '../components';
+import { BookingSummary, Modal } from '../components';
 import { PrintableInvoiceSheet, PrintableTicketSheet } from '../components/ClinicalPrintDocuments';
 import { FEATURES } from '../lib/features';
 import { PAYMENT_METHOD_LABELS as paymentLabels } from '../lib/labels';
 import { canPay, endpoint, paymentPath, statusLabels, ticketPath } from '../lib/bookingJourney';
 import { formatDateVN, formatTimeSlot, formatVND } from '../lib/time';
+import { useAppointmentReminder } from '../lib/useAppointmentReminder';
 import { BookingBack, BookingFrame, BookingMessage } from './BookingFrame';
 
 function useAppointment() {
@@ -186,6 +187,11 @@ export function BookingPaymentPage() {
       navigate(ticketPath(updated.id), { replace: true });
     },
   });
+  const holdExpired =
+    item?.status === 'EXPIRED' ||
+    [payment.error, pay.error].some(
+      (error) => error instanceof ApiError && error.code === 'HOLD_EXPIRED',
+    );
   const ticketCode = item ? `SL-${String(item.id).padStart(5, '0')}` : undefined;
 
   return (
@@ -200,6 +206,11 @@ export function BookingPaymentPage() {
     >
       {!item ? (
         <MissingAppointment query={appointment} />
+      ) : holdExpired ? (
+        <div className="booking-panel">
+          <p role="status">Phiếu đã hết 15 phút giữ chỗ. Vui lòng đặt lịch lại.</p>
+          <BookingBack to="/dat-lich">Đặt lịch lại</BookingBack>
+        </div>
       ) : item.status !== 'PENDING_PAYMENT' ? (
         <div className="booking-panel">
           <p>{statusLabels[item.status]}</p>
@@ -468,26 +479,8 @@ export function BookingTicketPage() {
   const ticket = useAppointment();
   const item = ticket.data;
   const navigate = useNavigate();
-  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
-  const sendReminder = useMutation({
-    mutationFn: (appointmentId: number) =>
-      api.post(`/api/appointments/${appointmentId}/send-reminder`),
-    onSuccess: () => {
-      showToast({
-        tone: 'success',
-        title: 'Đã gửi thử email nhắc lịch',
-        description: 'Email nhắc lịch khám đã được gửi đến hộp thư đăng ký của bạn.',
-      });
-    },
-    onError: (err) => {
-      showToast({
-        tone: 'error',
-        title: 'Chưa gửi được email nhắc',
-        description: err instanceof ApiError ? err.message : 'Vui lòng thử lại sau.',
-      });
-    },
-  });
+  const sendReminder = useAppointmentReminder();
   const isDetailView = searchParams.get('view') === 'detail';
   const location =
     item &&
@@ -531,7 +524,9 @@ export function BookingTicketPage() {
                 ? 'Thông tin phiếu hẹn khám của bạn.'
                 : isPaid
                   ? 'Lịch khám của bạn đã được xác nhận.'
-                  : 'Kiểm tra thông tin lịch hẹn và hoàn tất thanh toán để giữ chỗ.'}
+                  : item.status === 'EXPIRED'
+                    ? 'Phiếu đã hết thời gian giữ chỗ. Bạn có thể đặt lịch lại.'
+                    : 'Kiểm tra thông tin lịch hẹn và hoàn tất thanh toán để giữ chỗ.'}
             </p>
           </div>
 

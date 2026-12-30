@@ -1,3 +1,4 @@
+import { lockAppointment } from '../../lib/appointment-state.js';
 import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -220,17 +221,29 @@ export async function saveDoctorExamResult(
     }
   }
 
-  const existing = await prisma.examResult.findUnique({
-    where: { appointmentId },
-    select: { id: true, followUpDate: true },
-  });
-
-  const isFirstSave = !existing;
-  const previousFollowUpYmd = existing?.followUpDate ? fromDbDate(existing.followUpDate) : null;
-  const followUpChanged = input.followUpDate !== null && input.followUpDate !== previousFollowUpYmd;
   const dbFollowUpDate = input.followUpDate ? toDbDate(input.followUpDate) : null;
 
-  await prisma.$transaction(async (tx) => {
+  const { isFirstSave, followUpChanged, completedNow } = await prisma.$transaction(async (tx) => {
+    await lockAppointment(tx, appointmentId);
+    const current = await tx.appointment.findUnique({
+      where: { id: appointmentId },
+      select: { status: true, visitStatus: true },
+    });
+    if (
+      current?.status !== 'PAID' ||
+      (current.visitStatus !== 'IN_PROGRESS' && current.visitStatus !== 'COMPLETED')
+    ) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        'Chỉ lưu kết quả cho lượt đang khám hoặc đã hoàn tất.',
+      );
+    }
+    const existing = await tx.examResult.findUnique({
+      where: { appointmentId },
+      select: { id: true, followUpDate: true },
+    });
+    const isFirstSave = !existing;
+    const previousFollowUpYmd = existing?.followUpDate ? fromDbDate(existing.followUpDate) : null;
     const saved = await tx.examResult.upsert({
       where: { appointmentId },
       create: {
@@ -263,7 +276,7 @@ export async function saveDoctorExamResult(
       });
     }
 
-    // Mục 5.27: Lưu kết quả ở D5 chuyển lượt khám sang COMPLETED với mọi ngày.
+    // Mục 5.27: Lưu kết quả ở D5 chuyển lượt đang khám sang COMPLETED.
     await tx.appointment.update({
       where: { id: appointmentId },
       data: { visitStatus: 'COMPLETED' },
@@ -284,6 +297,8 @@ export async function saveDoctorExamResult(
       );
     }
 
+    const followUpChanged =
+      input.followUpDate !== null && input.followUpDate !== previousFollowUpYmd;
     // Mục 5.28: Đặt hoặc đổi sang ngày tái khám mới -> tạo thông báo FOLLOW_UP.
     if (followUpChanged && input.followUpDate) {
       await createNotification(
@@ -298,13 +313,14 @@ export async function saveDoctorExamResult(
         tx,
       );
     }
+    return { isFirstSave, followUpChanged, completedNow: current.visitStatus === 'IN_PROGRESS' };
   });
 
   // Mục 5.45: ghi sau khi lưu xong; nhật ký không chứa nội dung lâm sàng.
   const actorUserId = appointment.doctor.userId;
   const target = auditTarget.visit(appointment, appointment.patient.patientCode);
   await writeAudit(actorUserId, isFirstSave ? 'CREATE_RECORD' : 'UPDATE_RECORD', target);
-  if (appointment.visitStatus !== 'COMPLETED') {
+  if (completedNow) {
     await writeAudit(actorUserId, 'COMPLETE_RECORD', target);
   }
 

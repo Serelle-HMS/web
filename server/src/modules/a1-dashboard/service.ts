@@ -32,7 +32,9 @@ export async function getCapacity(period: CapacityPeriod) {
   const range = currentRange(period);
   const previous = previousRange(range);
   const [acceptingDoctors, booked, bookedBefore] = await Promise.all([
-    prisma.doctor.count({ where: { isAcceptingBookings: true, user: { isActive: true } } }),
+    prisma.doctor.count({
+      where: { isAcceptingBookings: true, user: { isActive: true }, specialty: { isActive: true } },
+    }),
     prisma.appointment.count({ where: visitsIn(range) }),
     prisma.appointment.count({ where: visitsIn(previous) }),
   ]);

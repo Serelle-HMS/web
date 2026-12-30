@@ -408,6 +408,7 @@ function DoctorExamResultForm({
   });
 
   const detail = detailQuery.data;
+  const canSaveExam = detail?.visitStatus === 'IN_PROGRESS' || detail?.visitStatus === 'COMPLETED';
 
   // Cảnh báo nhẹ nếu tên thuốc vừa kê trùng từ khóa trong ghi chú dị ứng của bệnh nhân
   const allergyConflict = useMemo(() => {
@@ -430,6 +431,7 @@ function DoctorExamResultForm({
 
   const handlePublish = (e: FormEvent) => {
     e.preventDefault();
+    if (!canSaveExam) return;
     if (!resultText.trim()) {
       showToast({
         tone: 'warning',
@@ -984,7 +986,11 @@ function DoctorExamResultForm({
             </div>
 
             <div className="doc-publish-bar">
-              {FEATURES.recordVersions ? (
+              {!canSaveExam ? (
+                <p className="doc-publish-hint">
+                  Chỉ lưu kết quả cho lượt đang khám hoặc đã hoàn tất.
+                </p>
+              ) : FEATURES.recordVersions ? (
                 <>
                   <p className="doc-publish-hint">
                     <strong>Lưu nháp</strong> chỉ lưu nội bộ (người bệnh chưa nhìn thấy).{' '}

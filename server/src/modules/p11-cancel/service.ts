@@ -5,6 +5,7 @@ import {
   type Appointment,
 } from '../../lib/dto/appointment.js';
 import { buildCancelledEmail, sendEmail } from '../../lib/email.js';
+import { lockAppointment } from '../../lib/appointment-state.js';
 import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 
@@ -31,7 +32,7 @@ export async function cancelAppointment(
 ): Promise<CancelAppointmentResponseDto> {
   const { updated, refundAmount } = await prisma.$transaction(
     async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`p11:cancel:${appointmentId}`}))`;
+      await lockAppointment(tx, appointmentId);
 
       const appointment = await tx.appointment.findUnique({
         where: { id: appointmentId },
@@ -40,6 +41,7 @@ export async function cancelAppointment(
           patientId: true,
           status: true,
           visitStatus: true,
+          holdExpiresAt: true,
           payment: {
             select: {
               id: true,
@@ -63,6 +65,9 @@ export async function cancelAppointment(
       }
 
       const now = new Date();
+      if (appointment.status === 'PENDING_PAYMENT' && appointment.holdExpiresAt <= now) {
+        throw new AppError('HOLD_EXPIRED');
+      }
       let calculatedRefund = 0;
 
       // Mục 5.14: Hoàn đủ 100% số tiền đã trả khi hủy phiếu đã thanh toán.
@@ -78,13 +83,17 @@ export async function cancelAppointment(
       }
 
       // Mục 5.33: visitStatus về null, giữ nguyên ticketNumber (không cấp lại số cũ).
-      const cancelledAppointment = await tx.appointment.update({
-        where: { id: appointment.id },
+      const cancelled = await tx.appointment.updateMany({
+        where: { id: appointment.id, status: appointment.status },
         data: {
           status: 'CANCELLED',
           visitStatus: null,
           cancelledAt: now,
         },
+      });
+      if (cancelled.count === 0) throw new AppError('NOT_CANCELLABLE');
+      const cancelledAppointment = await tx.appointment.findUniqueOrThrow({
+        where: { id: appointment.id },
         include: appointmentInclude,
       });
 

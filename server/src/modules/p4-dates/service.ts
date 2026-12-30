@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '@prisma/client';
+import { activeBooking } from '../../lib/appointment-state.js';
 import {
   BOOKING_WINDOW_DAYS,
   SLOT_CAPACITY,
@@ -17,7 +17,6 @@ import {
   VN_TIMEZONE,
 } from '../../lib/time.js';
 
-const ACTIVE_BOOKING_STATUSES: AppointmentStatus[] = ['PENDING_PAYMENT', 'PAID'];
 const YMD_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export type BookingDateDisallowedReason =
@@ -118,7 +117,7 @@ export async function filterAvailableDoctorsByDate<T extends { id: number }>(
       doctorId: { in: doctors.map((doctor) => doctor.id) },
       date: toDbDate(date),
       timeSlot: { in: selectableSlots },
-      status: { in: ACTIVE_BOOKING_STATUSES },
+      ...activeBooking(new Date(now ?? Date.now())),
     },
     _count: { _all: true },
   });

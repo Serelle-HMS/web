@@ -8,6 +8,12 @@ import {
   type Appointment,
 } from '../../lib/dto/appointment.js';
 import { EMAIL_TEMPLATES, sendEmail } from '../../lib/email.js';
+import {
+  lockAppointment,
+  lockBookingSlot,
+  lockPatientBookings,
+  pendingHold,
+} from '../../lib/appointment-state.js';
 import { AppError } from '../../lib/errors.js';
 import { createNotification, NOTIFICATION_TEMPLATES } from '../../lib/notify.js';
 import { prisma } from '../../lib/prisma.js';
@@ -87,6 +93,7 @@ export async function getPaymentInfo(
       id: true,
       patientId: true,
       status: true,
+      holdExpiresAt: true,
       date: true,
       timeSlot: true,
       price: true,
@@ -104,12 +111,14 @@ export async function getPaymentInfo(
   if (patientId === null || appointment.patientId !== patientId) {
     throw new AppError('FORBIDDEN');
   }
+  if (appointment.status === 'EXPIRED') throw new AppError('HOLD_EXPIRED');
   if (appointment.status !== 'PENDING_PAYMENT') {
     throw new AppError('NOT_PENDING_PAYMENT');
   }
 
   const dateYmd = fromDbDate(appointment.date);
   assertPayableSchedule(dateYmd, appointment.timeSlot as TimeSlot);
+  if (appointment.holdExpiresAt <= new Date()) throw new AppError('HOLD_EXPIRED');
 
   return {
     amount: appointment.price,
@@ -125,9 +134,9 @@ export async function payAppointment(
   appointmentId: number,
   input: PayAppointmentBody,
 ): Promise<Appointment> {
-  const updated = await prisma.$transaction(
+  const dto = await prisma.$transaction(
     async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`p8:pay:${appointmentId}`}))`;
+      await lockAppointment(tx, appointmentId);
 
       const appointment = await tx.appointment.findUnique({
         where: { id: appointmentId },
@@ -136,6 +145,7 @@ export async function payAppointment(
           patientId: true,
           doctorId: true,
           status: true,
+          holdExpiresAt: true,
           date: true,
           timeSlot: true,
           price: true,
@@ -148,13 +158,17 @@ export async function payAppointment(
       if (patientId === null || appointment.patientId !== patientId) {
         throw new AppError('FORBIDDEN');
       }
+      if (appointment.status === 'EXPIRED') throw new AppError('HOLD_EXPIRED');
       if (appointment.status !== 'PENDING_PAYMENT') {
         throw new AppError('NOT_PENDING_PAYMENT');
       }
 
       const dateYmd = fromDbDate(appointment.date);
       const timeSlot = appointment.timeSlot as TimeSlot;
+      await lockBookingSlot(tx, appointment.doctorId, dateYmd, timeSlot);
+      await lockPatientBookings(tx, appointment.patientId);
       assertPayableSchedule(dateYmd, timeSlot);
+      if (appointment.holdExpiresAt <= new Date()) throw new AppError('HOLD_EXPIRED');
 
       const ticketNumber = await assignTicketNumber(
         tx,
@@ -163,6 +177,13 @@ export async function payAppointment(
         timeSlot,
       );
       const invoiceNumber = await generateNextInvoiceNumber(tx, todayVN().slice(0, 4));
+
+      assertPayableSchedule(dateYmd, timeSlot);
+      const claimed = await tx.appointment.updateMany({
+        where: { id: appointment.id, ...pendingHold(new Date()) },
+        data: { status: 'PAID', visitStatus: 'WAITING', ticketNumber },
+      });
+      if (claimed.count === 0) throw new AppError('HOLD_EXPIRED');
 
       await tx.payment.create({
         data: {
@@ -175,36 +196,32 @@ export async function payAppointment(
         },
       });
 
-      return tx.appointment.update({
+      const updated = await tx.appointment.findUniqueOrThrow({
         where: { id: appointment.id },
-        data: {
-          status: 'PAID',
-          visitStatus: 'WAITING',
-          ticketNumber,
-        },
         include: appointmentInclude,
       });
+      const dto = toAppointmentDto(updated);
+      const template = NOTIFICATION_TEMPLATES.PAYMENT_SUCCESS;
+      await createNotification(
+        {
+          patientId: updated.patientId,
+          type: 'PAYMENT_SUCCESS',
+          title: template.title,
+          body: `Phiếu khám ${dto.specialty.name} ngày ${dto.date} (${dto.timeSlot}) đã được thanh toán. Số thứ tự: ${dto.ticketNumber}.`,
+          targetType: template.targetType,
+          targetId: updated.id,
+        },
+        tx,
+      );
+      return dto;
     },
     { isolationLevel: 'ReadCommitted' },
   );
 
-  const dto = toAppointmentDto(updated);
-
-  // Sau khi giao dịch thành công: tạo thông báo "Thanh toán thành công" và gửi email xác nhận.
-  const notificationTemplate = NOTIFICATION_TEMPLATES.PAYMENT_SUCCESS;
-  await createNotification({
-    patientId: updated.patientId,
-    type: 'PAYMENT_SUCCESS',
-    title: notificationTemplate.title,
-    body: `Phiếu khám ${dto.specialty.name} ngày ${dto.date} (${dto.timeSlot}) đã được thanh toán. Số thứ tự: ${dto.ticketNumber}.`,
-    targetType: notificationTemplate.targetType,
-    targetId: updated.id,
-  });
-
   await sendEmail({
     kind: 'BOOKING_CONFIRMED',
     to: dto.patient.email,
-    appointmentId: updated.id,
+    appointmentId: dto.id,
     refDate: dto.date,
     subject: EMAIL_TEMPLATES.BOOKING_CONFIRMED.subject,
     html: [
