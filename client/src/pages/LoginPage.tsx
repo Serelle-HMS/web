@@ -127,7 +127,7 @@ export function LoginPage() {
         </Link>
       </p>
       {USE_MOCKS && (
-        <div className="mt-4 rounded-xl border border-[#dce7ea] bg-[#f7fbfc] p-3 text-[12.5px] text-ink-secondary">
+        <div className="mt-4 rounded-xl border border-[#e5e3ef] bg-[#fafafe] p-3 text-[12.5px] text-ink-secondary">
           <p className="m-0 mb-2 font-semibold text-ink">
             Điền nhanh tài khoản minh họa (mật khẩu: serelle123)
           </p>
@@ -142,7 +142,7 @@ export function LoginPage() {
               <button
                 key={demoEmail}
                 type="button"
-                className="cursor-pointer rounded-lg border border-[#cfe0e4] bg-white px-2.5 py-1 text-[12px] font-medium text-brand-ink hover:border-brand hover:bg-brand-wash"
+                className="cursor-pointer rounded-lg border border-[#dcdaeb] bg-white px-2.5 py-1 text-[12px] font-medium text-brand-ink hover:border-brand hover:bg-brand-wash"
                 onClick={() => {
                   setEmail(demoEmail);
                   setPassword('serelle123');

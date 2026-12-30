@@ -50,20 +50,8 @@
   height: 100%;
   object-fit: cover;
   object-position: center 40%;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 6%,
-    black 34%,
-    black 94%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 6%,
-    black 34%,
-    black 94%,
-    transparent
-  );
+  -webkit-mask-image: linear-gradient(to right, transparent 6%, black 34%, black 94%, transparent);
+  mask-image: linear-gradient(to right, transparent 6%, black 34%, black 94%, transparent);
 }
 
 @media (min-width: 1500px) {
@@ -127,7 +115,7 @@
 }
 
 .about-split__panel--tinted {
-  background: #f5f9fa;
+  background: #f8f8fc;
 }
 
 .about-split__content {
@@ -173,7 +161,7 @@
 .section-about-care {
   padding: clamp(64px, 7vw, 108px) 0 clamp(56px, 6.5vw, 92px);
   background: #ffffff;
-  border-top: 1px solid #eef2f5;
+  border-top: 1px solid #f1f1f6;
 }
 
 .section-about-care .care-layout {
@@ -331,14 +319,14 @@
 
 .section-about-care .care-layout .care-block .care-letter-content .care-title {
   margin: 0 0 12px;
-  color: rgb(0, 105, 145);
+  color: rgb(98, 84, 152);
   font-size: clamp(20px, 1.8vw, 26px);
   font-weight: 650;
   line-height: 1.32;
 }
 
 .section-about-care .care-layout .care-block .care-letter-content .care-title .teal-txt {
-  color: #007889;
+  color: #2f265f;
   font-size: clamp(18px, 1.5vw, 22px);
   font-weight: 500;
 }
@@ -384,7 +372,7 @@
 /* Teal Stats Band */
 .about-stats {
   padding-block: clamp(50px, 6vw, 78px);
-  background: linear-gradient(125deg, #07556b 0%, #007889 56%, #138e9f 100%);
+  background: linear-gradient(125deg, #2f265f 0%, #2f265f 56%, #8072b7 100%);
   color: #ffffff;
 }
 
@@ -442,7 +430,7 @@
 /* Clinic Spaces Band */
 .about-spaces {
   padding-block: clamp(52px, 6vw, 84px);
-  background: #f8fafb;
+  background: #faf9fc;
 }
 
 .about-spaces__head {
@@ -477,10 +465,12 @@
 
 .about-space-card {
   border-radius: 16px;
-  border: 1px solid #e4ebef;
+  border: 1px solid #eae9f1;
   background: #ffffff;
   overflow: hidden;
-  transition: transform 200ms ease, box-shadow 200ms ease;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .about-space-card:hover {

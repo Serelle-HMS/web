@@ -92,10 +92,6 @@ export function AdminPatientsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý tài khoản bệnh nhân</h1>
-          <p className="doc-head__sub">
-            Tìm kiếm tài khoản, theo dõi tình trạng khai hồ sơ và khóa hoặc mở khóa khi cần (không
-            xóa hồ sơ đã lưu).
-          </p>
         </div>
       </div>
 
@@ -481,11 +477,6 @@ export function AdminSpecialtiesPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý chuyên khoa &amp; bảng giá</h1>
-          <p className="doc-head__sub">
-            {FEATURES.healthPackages
-              ? 'Điều chỉnh giá khám chuyên khoa, bảng giá gói khám sức khỏe và trạng thái áp dụng đặt lịch mới.'
-              : 'Điều chỉnh giá khám chuyên khoa và trạng thái áp dụng đặt lịch mới.'}
-          </p>
         </div>
         {FEATURES.healthPackages && (
           <div className="doc-tabs" role="tablist" aria-label="Phân loại bảng giá dịch vụ">
@@ -888,7 +879,7 @@ export function AdminSpecialtiesPage() {
               </p>
             </div>
 
-            <div className="flex items-center justify-between rounded-[10px] border border-[#dce7ea] bg-[#f8fbfc] px-3.5 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-[#e5e3ef] bg-[#fafafd] px-3.5 py-2.5">
               <div>
                 <strong className="block text-[13px] text-ink">Đang nhận khám</strong>
                 <span className="text-[12px] text-ink-secondary">
@@ -1034,7 +1025,7 @@ export function AdminSpecialtiesPage() {
               </p>
             </div>
 
-            <div className="flex items-center justify-between rounded-[10px] border border-[#dce7ea] bg-[#f8fbfc] px-3.5 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-[#e5e3ef] bg-[#fafafd] px-3.5 py-2.5">
               <div>
                 <strong className="block text-[13px] text-ink">Đang áp dụng gói</strong>
                 <span className="text-[12px] text-ink-secondary">
@@ -1272,9 +1263,6 @@ export function AdminDoctorsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý đội ngũ bác sĩ</h1>
-          <p className="doc-head__sub">
-            Cấp tài khoản bác sĩ mới, khóa hoặc mở khóa tài khoản và điều phối trạng thái nhận khám.
-          </p>
         </div>
         <button
           type="button"
@@ -1960,9 +1948,6 @@ export function AdminArticlesPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý bài viết Góc sức khỏe</h1>
-          <p className="doc-head__sub">
-            Tạo mới, chỉnh sửa, lưu nháp, xuất bản hoặc ẩn bài viết đồng bộ với mục Góc sức khỏe.
-          </p>
         </div>
         <button type="button" className="doc-btn doc-btn--primary" onClick={openNew}>
           <FilePlus2 size={16} aria-hidden="true" />
@@ -2312,7 +2297,7 @@ export function AdminArticlesPage() {
               <span>· {previewArticle.readingMinutes} phút đọc</span>
             </div>
             <p className="m-0 font-medium text-ink-secondary">{previewArticle.excerpt}</p>
-            <div className="grid gap-2.5 border-t border-[#ebf2f4] pt-3">
+            <div className="grid gap-2.5 border-t border-[#f0eff7] pt-3">
               {previewArticle.content.split('\n\n').map((block, i) =>
                 block.startsWith('## ') ? (
                   <h3 key={i} className="m-0 mt-1 text-[16px] font-bold text-brand-ink">
@@ -2325,7 +2310,7 @@ export function AdminArticlesPage() {
                 ),
               )}
             </div>
-            <p className="mt-2 rounded-lg bg-[#f6fafb] px-3 py-2 text-[12px] text-ink-secondary">
+            <p className="mt-2 rounded-lg bg-[#f9f9fd] px-3 py-2 text-[12px] text-ink-secondary">
               Đội ngũ SERELLE · Nội dung chỉ để tham khảo, không thay thế chẩn đoán của bác sĩ.
             </p>
           </div>

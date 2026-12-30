@@ -25,13 +25,18 @@
   min-height: 52px;
   padding: 0 clamp(18px, 3vw, 36px);
   background: var(--color-surface);
-  border-bottom: 1px solid #dce7ea;
+  border-bottom: 1px solid #e5e3ef;
 }
 
-.doctor-topbar__title {
+.doctor-topbar__clock {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--color-ink-secondary);
+}
+
+.doctor-topbar__clock strong {
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 .doctor-topbar__right {
@@ -63,7 +68,7 @@
   width: 1px;
   height: 14px;
   transform: translateY(-50%);
-  background: #d5e2e5;
+  background: #dfddeb;
 }
 
 .doctor-workspace main {

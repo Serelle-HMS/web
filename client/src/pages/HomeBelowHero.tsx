@@ -1,12 +1,5 @@
 import { useLayoutEffect } from 'react';
-import {
-  ArrowUpRight,
-  Clock3,
-  MapPin,
-  Mail,
-  Plus,
-  ArrowRight,
-} from 'lucide-react';
+import { ArrowUpRight, Clock3, MapPin, Mail, Plus, ArrowRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { SpecialtyList } from '../components/SpecialtyList';
@@ -82,7 +75,8 @@ function Record() {
             ngay hôm nay
           </h2>
           <p>
-            Sức khỏe của bạn luôn là ưu tiên hàng đầu — đặt lịch khám ngay hôm nay để chủ động chọn chuyên khoa, bác sĩ và theo dõi kết quả trực tuyến.
+            Sức khỏe của bạn luôn là ưu tiên hàng đầu — đặt lịch khám ngay hôm nay để chủ động chọn
+            chuyên khoa, bác sĩ và theo dõi kết quả trực tuyến.
           </p>
           <div className="sr-home-cta__buttons">
             <Link className="sr-cta-pill sr-cta-pill--solid" to="/dat-lich/chuyen-khoa">
@@ -100,11 +94,11 @@ function Record() {
           <svg className="sr-home-cta__cross" viewBox="0 0 320 320" fill="none">
             <path
               d="M112 24C112 10.7452 122.745 0 136 0H184C197.255 0 208 10.7452 208 24V112H24C10.7452 112 0 122.745 0 136V184C0 197.255 10.7452 208 24 208H112V296C112 309.255 122.745 320 136 320H184V112H112V24Z"
-              fill="#9dd9e5"
+              fill="#cdc6f6"
             />
             <path
               d="M184 112H296C309.255 112 320 122.745 320 136V184C320 197.255 309.255 208 296 208H208V296C208 309.255 197.255 320 184 320V112Z"
-              fill="#008ca1"
+              fill="#7e70b7"
             />
           </svg>
           <img

@@ -1,5 +1,5 @@
 .clinic-profile__banner {
-  background: linear-gradient(95deg, #eef8f9 0%, #d8f0f3 100%);
+  background: linear-gradient(95deg, #f4f0fe 0%, #ebe7ff 100%);
   padding-block: clamp(20px, 2.8vw, 34px);
   margin-top: calc(-1 * var(--site-space));
   margin-inline: calc(50% - 50vw);
@@ -55,9 +55,9 @@
   width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 14px;
-  background: #e9f3f6;
+  background: #f1effa;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(7, 85, 107, 0.08);
+  box-shadow: 0 6px 20px rgba(47, 38, 95, 0.08);
 }
 
 .clinic-portrait-frame .doctor-portrait {
@@ -65,7 +65,7 @@
   height: 100%;
   border-radius: inherit;
   aspect-ratio: auto;
-  background: #e9f3f6;
+  background: #f1effa;
 }
 
 .clinic-sidebar__name {
@@ -98,7 +98,9 @@
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.18s ease, transform 0.18s ease;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
 }
 
 .clinic-sidebar__cta:hover {
@@ -204,7 +206,9 @@
   color: var(--color-ink);
   font-size: 13px;
   text-decoration: none;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
 }
 
 .clinic-days a:hover {

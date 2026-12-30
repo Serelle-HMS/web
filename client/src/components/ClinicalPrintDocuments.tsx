@@ -45,7 +45,7 @@ export function ClinicalBarcode({ code, height = 34 }: { code: string; height?: 
       aria-label={`Mã vạch ${code}`}
     >
       {bars.map((bar, idx) => (
-        <rect key={idx} x={bar.x} y={0} width={bar.w} height={height} fill="#11181c" />
+        <rect key={idx} x={bar.x} y={0} width={bar.w} height={height} fill="#17161d" />
       ))}
     </svg>
   );
@@ -90,10 +90,10 @@ export function ClinicalQrCode({ value, size = 76 }: { value: string; size?: num
       viewBox={`0 0 ${grid} ${grid}`}
       role="img"
       aria-label={`Mã QR tra cứu ${value}`}
-      className="shrink-0 rounded border border-[#bfd0d6] bg-white p-1"
+      className="shrink-0 rounded border border-[#cccada] bg-white p-1"
     >
       {cells.map((cell, idx) => (
-        <rect key={idx} x={cell.c} y={cell.r} width={0.92} height={0.92} fill="#11181c" />
+        <rect key={idx} x={cell.c} y={cell.r} width={0.92} height={0.92} fill="#17161d" />
       ))}
     </svg>
   );
@@ -142,7 +142,10 @@ export function parseStructuredLabResults(raw: string | null): {
   return { markers, notes };
 }
 
-export function parseDosingSchedule(dosage: string, instructions: string): {
+export function parseDosingSchedule(
+  dosage: string,
+  instructions: string,
+): {
   morning: string;
   noon: string;
   evening: string;
@@ -200,10 +203,7 @@ export function PrintableInvoiceSheet({
   const paymentLabel = PAYMENT_METHOD_LABELS[invoice.paymentMethod];
 
   const sheet = (
-    <article
-      className="clinical-doc"
-      aria-label="Hóa đơn giá trị gia tăng điện tử"
-    >
+    <article className="clinical-doc" aria-label="Hóa đơn giá trị gia tăng điện tử">
       <span className="clinical-doc__watermark" aria-hidden="true">
         SERELLE CLINIC
       </span>
@@ -340,7 +340,8 @@ export function PrintableInvoiceSheet({
       </div>
 
       <p className="clinical-doc__provider-note">
-        Hóa đơn điện tử khởi tạo từ hệ thống quản lý phòng khám SERELLE HIS · Dùng cho mục đích đối chiếu viện phí.
+        Hóa đơn điện tử khởi tạo từ hệ thống quản lý phòng khám SERELLE HIS · Dùng cho mục đích đối
+        chiếu viện phí.
       </p>
     </article>
   );
@@ -441,7 +442,9 @@ export function PrintableTicketSheet({
             <span>Chi phí &amp; Thanh toán</span>
             <strong>
               {formatVND(item.price)}
-              {item.payment ? ` · ${PAYMENT_METHOD_LABELS[item.payment.method]}` : ' · Chưa thanh toán'}
+              {item.payment
+                ? ` · ${PAYMENT_METHOD_LABELS[item.payment.method]}`
+                : ' · Chưa thanh toán'}
             </strong>
           </div>
         </div>
@@ -450,7 +453,8 @@ export function PrintableTicketSheet({
           <div className="clinical-doc__allergy-box !mb-0 flex items-center gap-2 rounded-lg">
             <ShieldAlert size={17} aria-hidden="true" className="shrink-0" />
             <span>
-              Cảnh báo dị ứng (người bệnh tự khai): {item.patient.allergyNote || 'Có tiền sử dị ứng'}
+              Cảnh báo dị ứng (người bệnh tự khai):{' '}
+              {item.patient.allergyNote || 'Có tiền sử dị ứng'}
             </span>
           </div>
         )}
@@ -463,9 +467,12 @@ export function PrintableTicketSheet({
               <ol>
                 <li>Có mặt trước giờ hẹn 15 phút, mang CCCD/VNeID và thẻ BHYT (nếu có).</li>
                 <li>
-                  Di chuyển tới <strong>{roomFloor}</strong>, quét mã QR bên cạnh tại cửa phòng khám.
+                  Di chuyển tới <strong>{roomFloor}</strong>, quét mã QR bên cạnh tại cửa phòng
+                  khám.
                 </li>
-                <li>Kết quả khám và đơn thuốc sẽ được gửi về mục Kết quả khám ngay sau buổi khám.</li>
+                <li>
+                  Kết quả khám và đơn thuốc sẽ được gửi về mục Kết quả khám ngay sau buổi khám.
+                </li>
               </ol>
             </div>
           </div>
@@ -510,7 +517,8 @@ export function PrintableExamResultSheet({
   const { markers, notes } = parseStructuredLabResults(detail.labResults);
   const hasLabs = markers.length > 0 || notes.length > 0 || detail.images.length > 0;
   const rxSectionNum = hasLabs ? 'IV' : 'III';
-  const adviceSectionNum = detail.prescription.length > 0 ? (hasLabs ? 'V' : 'IV') : hasLabs ? 'IV' : 'III';
+  const adviceSectionNum =
+    detail.prescription.length > 0 ? (hasLabs ? 'V' : 'IV') : hasLabs ? 'IV' : 'III';
 
   const sheet = (
     <article
@@ -594,19 +602,13 @@ export function PrintableExamResultSheet({
           <span className="clinical-doc__cell-val">{formatFullAddress(profile)}</span>
         </div>
 
-        <div
-          className="clinical-doc__cell clinical-doc__cell--span2"
-          style={{ borderBottom: 0 }}
-        >
+        <div className="clinical-doc__cell clinical-doc__cell--span2" style={{ borderBottom: 0 }}>
           <span className="clinical-doc__cell-label">Bác sĩ khám bệnh</span>
           <span className="clinical-doc__cell-val">
             {detail.doctor.title} {detail.doctor.fullName}
           </span>
         </div>
-        <div
-          className="clinical-doc__cell"
-          style={{ borderRight: 0, borderBottom: 0 }}
-        >
+        <div className="clinical-doc__cell" style={{ borderRight: 0, borderBottom: 0 }}>
           <span className="clinical-doc__cell-label">Thời gian khám</span>
           <span className="clinical-doc__cell-val">
             {formatShortDateVN(detail.date)} ({formatTimeSlot(detail.timeSlot)})
@@ -647,7 +649,11 @@ export function PrintableExamResultSheet({
                     <td className="ctr">{m.unit}</td>
                     <td className="ctr">{m.reference}</td>
                     <td className="ctr">
-                      {m.flag === 'HIGH' ? 'Cao (H)' : m.flag === 'LOW' ? 'Thấp (L)' : 'Bình thường'}
+                      {m.flag === 'HIGH'
+                        ? 'Cao (H)'
+                        : m.flag === 'LOW'
+                          ? 'Thấp (L)'
+                          : 'Bình thường'}
                     </td>
                   </tr>
                 ))}
@@ -733,7 +739,7 @@ export function PrintableExamResultSheet({
           <br />
           <strong>BÁC SĨ KHÁM BỆNH</strong>
           <br />
-          <span className="text-[11px] text-[#485f65]">(Ký số xác nhận hồ sơ)</span>
+          <span className="text-[11px] text-[#5d5680]">(Ký số xác nhận hồ sơ)</span>
           <div className="clinical-doc__esign-seal">
             <span className="inline-flex items-center gap-1 font-semibold">
               <CheckCircle2 size={13} aria-hidden="true" />

@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { Info, TrendingDown, TrendingUp } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type {
@@ -23,11 +23,11 @@ import {
   WeeklyPatientsChart,
 } from '../components/AdminOverviewCharts';
 import { BookingSelect, type BookingSelectOption } from '../components/BookingSelect';
-import { dayjs, formatDateVN, nowVN, todayVN } from '../lib/time';
+import { dayjs, nowVN, todayVN } from '../lib/time';
 import './AdminOverview.css';
 
 /* Trang Tổng quan Admin, bám khung Figma "A1 · Tổng quan" (814:577):
-   lời chào + lưới 3 cột, 8 thẻ số liệu. */
+   lưới 3 cột, 8 thẻ số liệu. */
 
 type RecentPeriod = 'LAST_7_DAYS' | 'LAST_30_DAYS';
 
@@ -35,16 +35,6 @@ const RECENT_OPTIONS: BookingSelectOption[] = [
   { value: 'LAST_7_DAYS', label: '7 ngày qua' },
   { value: 'LAST_30_DAYS', label: '30 ngày qua' },
 ];
-
-/** Giờ và ngày hiện tại ở Việt Nam, cập nhật mỗi 30 giây. */
-function useClockVN() {
-  const [now, setNow] = useState(() => nowVN());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(nowVN()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
 
 function formatCount(value: number): string {
   return value.toLocaleString('vi-VN');
@@ -148,7 +138,6 @@ function QueryBody<T>({
 
 export function AdminOverviewPage() {
   const today = todayVN();
-  const now = useClockVN();
   const currentYear = dayjs(today).year();
   const currentMonth = dayjs(today).month() + 1;
 
@@ -225,14 +214,6 @@ export function AdminOverviewPage() {
   return (
     <div className="adm-ov">
       <h1 className="sr-only">Tổng quan</h1>
-      <p className="adm-ov-now">
-        <time dateTime={now.format('YYYY-MM-DDTHH:mm')}>
-          <strong className="tabular-nums">{now.format('HH:mm')}</strong>
-          <span aria-hidden="true"> · </span>
-          {formatDateVN(now.format('YYYY-MM-DD'))}
-        </time>
-      </p>
-
       <div className="adm-ov-grid">
         {/* Cột 1 */}
         <div className="adm-ov-col">

@@ -133,7 +133,7 @@ function LabMarkersReadonly({ raw, compact = false }: { raw: string | null; comp
   return (
     <div className="grid gap-3">
       {markers.length > 0 && (
-        <div className="doc-table-wrap rounded-[10px] border border-[#dce7ea]">
+        <div className="doc-table-wrap rounded-[10px] border border-[#e5e3ef]">
           <table className={compact ? 'doc-table doc-table--compact' : 'doc-table'}>
             <thead>
               <tr>
@@ -166,7 +166,7 @@ function LabMarkersReadonly({ raw, compact = false }: { raw: string | null; comp
         </div>
       )}
       {notes.length > 0 && (
-        <div className="rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] px-3.5 py-2.5 text-[13.5px] text-ink-secondary">
+        <div className="rounded-[10px] border border-[#eceaf6] bg-[#fafafd] px-3.5 py-2.5 text-[13.5px] text-ink-secondary">
           {notes.map((line, i) => (
             <p key={i} className="m-0 leading-relaxed">
               {line}
@@ -493,7 +493,7 @@ function DoctorExamResultForm({
       </div>
 
       {linkedRequestCode && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#cde4e8] bg-[#f4fbfc] px-4 py-3 text-[13.5px] text-brand-ink">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dfdcf3] bg-[#f9f8ff] px-4 py-3 text-[13.5px] text-brand-ink">
           <span>
             Đang hiệu chỉnh theo yêu cầu <strong>{linkedRequestCode}</strong> — khi công bố, phiên
             bản <strong>v{nextPublishedVersion}</strong> sẽ cập nhật tự động trạng thái xử lý yêu
@@ -567,7 +567,7 @@ function DoctorExamResultForm({
         </dl>
 
         {detail.reason && (
-          <p className="m-0 border-t border-[#ebf2f4] px-[22px] py-3 text-[13.5px] break-words whitespace-pre-line text-ink-secondary">
+          <p className="m-0 border-t border-[#f0eff7] px-[22px] py-3 text-[13.5px] break-words whitespace-pre-line text-ink-secondary">
             Lý do thăm khám: <strong className="font-semibold text-ink">{detail.reason}</strong>
           </p>
         )}
@@ -756,7 +756,7 @@ function DoctorExamResultForm({
                     'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-4 text-center transition-colors',
                     isDraggingImage
                       ? 'border-brand bg-brand-wash text-brand-ink'
-                      : 'border-[#c6dae0] bg-[#f8fbfc] text-ink-secondary hover:border-brand hover:bg-[#f2fafb]',
+                      : 'border-[#d6d3e8] bg-[#fafafd] text-ink-secondary hover:border-brand hover:bg-[#f8f7ff]',
                   ].join(' ')}
                 >
                   <Upload size={18} className="text-brand-ink" aria-hidden="true" />
@@ -1145,9 +1145,6 @@ export function DoctorPatientsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Danh sách bệnh nhân</h1>
-          <p className="doc-head__sub">
-            Tra cứu người bệnh đã từng thăm khám, lọc trường hợp hẹn tái khám hoặc có dị ứng thuốc.
-          </p>
         </div>
       </div>
 
@@ -1349,7 +1346,7 @@ export function DoctorPatientsPage() {
           </div>
 
           {data.total > data.pageSize && (
-            <div className="flex items-center justify-between border-t border-[#ebf2f4] px-5 py-3 text-[13px] text-ink-secondary">
+            <div className="flex items-center justify-between border-t border-[#f0eff7] px-5 py-3 text-[13px] text-ink-secondary">
               <span className="tabular-nums">
                 Trang {data.page} · Tổng {data.total} người bệnh
               </span>
@@ -1613,7 +1610,7 @@ export function DoctorPatientRecordPage() {
                   Xem tất cả
                 </button>
               </div>
-              <div className="divide-y divide-[#ebf2f4]">
+              <div className="divide-y divide-[#f0eff7]">
                 {record.history.slice(0, 3).map((item) => (
                   <div key={item.appointmentId} className="px-5 py-3.5 text-[13.5px]">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1708,13 +1705,13 @@ export function DoctorPatientRecordPage() {
                     return (
                       <div className="grid gap-3">
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                          <div className="rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] p-3 text-[13px]">
+                          <div className="rounded-[10px] border border-[#eceaf6] bg-[#fafafd] p-3 text-[13px]">
                             <span className="block text-[11.5px] font-semibold text-ink-muted">
                               {formatDateVN(vA.date)} · {vA.specialty.name}
                             </span>
                             <p className="mt-1 mb-0 text-ink">{vA.resultText}</p>
                           </div>
-                          <div className="rounded-[10px] border border-[#cfe5e9] bg-[#f2fafb] p-3 text-[13px]">
+                          <div className="rounded-[10px] border border-[#e0ddf3] bg-[#f8f7ff] p-3 text-[13px]">
                             <span className="block text-[11.5px] font-semibold text-brand-ink">
                               {formatDateVN(vB.date)} · {vB.specialty.name}
                             </span>
@@ -1723,7 +1720,7 @@ export function DoctorPatientRecordPage() {
                         </div>
 
                         {allNames.length > 0 && (
-                          <div className="doc-table-wrap rounded-[10px] border border-[#dce7ea]">
+                          <div className="doc-table-wrap rounded-[10px] border border-[#e5e3ef]">
                             <table className="doc-table">
                               <thead>
                                 <tr>
@@ -1941,9 +1938,6 @@ export function DoctorPrescriptionsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Đơn thuốc đã kê</h1>
-          <p className="doc-head__sub">
-            Tra cứu các đơn thuốc bạn đã phát hành kèm cảnh báo tiền sử dị ứng của người bệnh.
-          </p>
         </div>
       </div>
 
@@ -2167,9 +2161,6 @@ export function DoctorLabResultsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Kết quả cận lâm sàng</h1>
-          <p className="doc-head__sub">
-            Tổng hợp chỉ số xét nghiệm, hình ảnh siêu âm/nội soi đã nhập và lịch hẹn tái khám.
-          </p>
         </div>
       </div>
 
@@ -2311,7 +2302,7 @@ export function DoctorLabResultsPage() {
                   )}
 
                   {selected.followUpDate && (
-                    <div className="flex items-center gap-2 border-t border-[#ebf2f4] pt-3 text-[13px] font-medium text-brand-ink">
+                    <div className="flex items-center gap-2 border-t border-[#f0eff7] pt-3 text-[13px] font-medium text-brand-ink">
                       <ClipboardList size={15} aria-hidden="true" />
                       Hẹn tái khám ngày {formatDateVN(selected.followUpDate)}
                     </div>
@@ -2417,10 +2408,6 @@ export function DoctorAmendmentsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Yêu cầu hiệu chỉnh bệnh án</h1>
-          <p className="doc-head__sub">
-            Tiếp nhận phản hồi từ người bệnh, đối chiếu phiên bản đã công bố và phát hành bản hiệu
-            chỉnh mới khi cần.
-          </p>
         </div>
       </div>
 
@@ -2688,7 +2675,7 @@ export function DoctorAmendmentsPage() {
                     </div>
                   )}
 
-                  <div className="flex justify-end pt-1 border-t border-[#ebf2f4]">
+                  <div className="flex justify-end pt-1 border-t border-[#f0eff7]">
                     <Link
                       to={`/bac-si/benh-nhan/${selected.patientId}`}
                       className="doc-link text-[13px]"

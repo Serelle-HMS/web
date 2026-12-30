@@ -51,7 +51,7 @@
 .specialty-tile::before {
   content: '';
   z-index: -1;
-  background: linear-gradient(transparent 28%, rgb(6 41 54 / 84%));
+  background: linear-gradient(transparent 28%, rgb(37 32 58 / 84%));
 }
 .specialty-tile strong {
   font-weight: 650;

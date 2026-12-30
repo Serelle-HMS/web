@@ -9,8 +9,7 @@ type PreviewAttachment = DoctorPreVisitDeclaration['attachments'][number];
 
 function isPdfAttachment(att: PreviewAttachment): boolean {
   return (
-    att.url?.startsWith('data:application/pdf') === true ||
-    att.name.toLowerCase().endsWith('.pdf')
+    att.url?.startsWith('data:application/pdf') === true || att.name.toLowerCase().endsWith('.pdf')
   );
 }
 
@@ -160,7 +159,7 @@ export function DoctorPreVisitCard({
                   type="button"
                   onClick={() => setPreviewDoc(att)}
                   title="Bấm để xem tài liệu người bệnh đính kèm"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#b9d6dc] bg-white px-2.5 py-1 text-[12px] font-medium text-brand-ink transition-colors hover:border-brand hover:bg-brand-wash"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#d0cce9] bg-white px-2.5 py-1 text-[12px] font-medium text-brand-ink transition-colors hover:border-brand hover:bg-brand-wash"
                 >
                   <FileText size={13} aria-hidden="true" />
                   <span>{att.name}</span>
@@ -196,7 +195,7 @@ export function DoctorPreVisitCard({
                 <iframe
                   src={previewDoc.url}
                   title={previewDoc.name}
-                  className="h-[68vh] w-full rounded-lg border border-[#dce7ea]"
+                  className="h-[68vh] w-full rounded-lg border border-[#e5e3ef]"
                 />
                 <div className="flex justify-end">
                   <a
@@ -213,15 +212,15 @@ export function DoctorPreVisitCard({
                 <img
                   src={previewDoc.url}
                   alt={previewDoc.name}
-                  className="max-h-[72vh] w-full rounded-lg border border-[#dce7ea] object-contain"
+                  className="max-h-[72vh] w-full rounded-lg border border-[#e5e3ef] object-contain"
                 />
               </div>
             )
           ) : (
             <p className="m-0 text-[14px] leading-relaxed text-ink-secondary">
-              Tệp <strong>{previewDoc.name}</strong> ({previewDoc.type}) được lưu thông tin tham chiếu
-              từ thiết bị trước đó nên không có bản xem trước trực tiếp (với tệp mới tải từ bệnh nhân
-              ≤ 2 MB, hệ thống sẽ lưu kèm ảnh xem trước).
+              Tệp <strong>{previewDoc.name}</strong> ({previewDoc.type}) được lưu thông tin tham
+              chiếu từ thiết bị trước đó nên không có bản xem trước trực tiếp (với tệp mới tải từ
+              bệnh nhân ≤ 2 MB, hệ thống sẽ lưu kèm ảnh xem trước).
             </p>
           ))}
       </Modal>

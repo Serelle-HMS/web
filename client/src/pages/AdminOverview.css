@@ -4,17 +4,17 @@
    ========================================================================== */
 
 .adm-ov {
-  --admin-accent: #1e293b;
-  --admin-accent-soft: #f1f5f9;
+  --admin-accent: #2f265f;
+  --admin-accent-soft: #f4f0fe;
   --admin-bg: #f8f8f6;
   --admin-surface: #ffffff;
   --admin-border: #e2e2de;
   --admin-border-soft: #ecece8;
   --admin-text: #111111;
   --admin-text-secondary: #575752;
-  --admin-slate-mid: #334155;
-  --admin-slate-light: #64748b;
-  --admin-slate-track: #e2e8f0;
+  --admin-slate-mid: #473a86;
+  --admin-slate-light: #6e56cf;
+  --admin-slate-track: #ebe4ff;
   --admin-chart-2: #e11d48;
   --admin-chart-3: #fbbf24;
   --admin-trend-up-text: #15803d;
@@ -37,18 +37,6 @@
 }
 
 /* Giờ và ngày (thay lời chào để trang vừa một màn hình, không phải cuộn) */
-.adm-ov-now {
-  margin: 0;
-  color: var(--admin-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.adm-ov-now strong {
-  color: var(--admin-text);
-  font-weight: 600;
-}
-
 /* Bớt lề trên, dưới của khung chung riêng cho trang này. */
 .doctor-workspace main:has(> .adm-ov) {
   padding-top: 18px;
@@ -310,7 +298,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #1e293b, #64748b);
+  background: linear-gradient(90deg, #2f265f, #6e56cf);
 }
 
 /* Hai ô con Đã đặt / Sức chứa */
@@ -352,7 +340,7 @@
 }
 
 .adm-ov-tile__label i[data-tone='capacity'] {
-  background: #94a3b8;
+  background: #a99be8;
 }
 
 .adm-ov-tile__value {
@@ -642,7 +630,7 @@
 }
 
 .adm-ov-spec__bar--done {
-  background: linear-gradient(90deg, #1e293b, #64748b);
+  background: linear-gradient(90deg, #2f265f, #6e56cf);
 }
 
 /* Bảng lịch khám sắp tới */

@@ -5,9 +5,9 @@ import { formatDecimalVN } from './AdminCharts';
 /* Biểu đồ của trang Tổng quan Admin, vẽ theo khung Figma "A1 · Tổng quan" (814:577). */
 
 const COLOR = {
-  accent: '#1e293b',
-  slateLight: '#64748b',
-  track: '#e2e8f0',
+  accent: '#2f265f',
+  slateLight: '#6e56cf',
+  track: '#ebe4ff',
   border: '#ecece8',
   textSecondary: '#575752',
   crimson: '#e11d48',
@@ -483,11 +483,11 @@ export function WeeklyPatientsChart({ points }: { points: WeeklyPoint[] }) {
 /* Bệnh nhân theo nhóm tuổi: một thanh liền nhiều đoạn, chú thích hai cột */
 
 const AGE_META: Record<AdminAgeGroupKey, { label: string; color: string }> = {
-  OVER_60: { label: 'Trên 60', color: '#0f172a' },
-  '45_60': { label: '45–60', color: '#334155' },
-  '30_45': { label: '30–45', color: '#64748b' },
-  '18_30': { label: '18–30', color: '#94a3b8' },
-  UNDER_18: { label: 'Dưới 18', color: '#cbd5e1' },
+  OVER_60: { label: 'Trên 60', color: '#231c45' },
+  '45_60': { label: '45–60', color: '#473a86' },
+  '30_45': { label: '30–45', color: '#6e56cf' },
+  '18_30': { label: '18–30', color: '#a99be8' },
+  UNDER_18: { label: 'Dưới 18', color: '#d5ccfa' },
 };
 
 const AGE_ORDER: AdminAgeGroupKey[] = ['OVER_60', '45_60', '30_45', '18_30', 'UNDER_18'];

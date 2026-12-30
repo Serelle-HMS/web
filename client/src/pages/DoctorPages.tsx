@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ArrowRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -52,8 +51,8 @@ const VISIT_STATUS_ORDER: VisitStatus[] = [
 ];
 
 const LEGEND_COLORS: Record<VisitStatus, string> = {
-  WAITING: '#68848b',
-  ARRIVED: '#0284c7',
+  WAITING: '#7e7b92',
+  ARRIVED: '#8069cb',
   IN_PROGRESS: '#7e3af2',
   COMPLETED: '#2e6a4c',
   NO_SHOW: '#b45309',
@@ -266,7 +265,7 @@ function DayAppointmentDetailPanel({
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#ebf2f4]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#f0eff7]">
             <label
               htmlFor="doctor-status-override"
               className="text-[12.5px] font-medium text-ink-secondary"
@@ -414,21 +413,7 @@ export function DoctorDayPage() {
 
   return (
     <div className="doc-page">
-      <div className="doc-head">
-        <div>
-          <h1 className="doc-head__title">Lịch hẹn trong ngày</h1>
-          <p className="doc-head__sub">
-            Chọn một người bệnh ở bên trái để tiếp nhận, xem khai báo trước khám và mở phiếu nhập
-            kết quả.
-          </p>
-        </div>
-        <div className="doc-head__right">
-          <span className="doc-head__date">{formatDateVN(date)}</span>
-          <Link to="/bac-si/lich-lam-viec" className="doc-link mt-1 justify-end text-[13px]">
-            Mở lịch tuần dạng Calendar <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
+      <h1 className="sr-only">Lịch hẹn trong ngày</h1>
 
       <div className="doc-toolbar">
         <div className="doc-toolbar__group">
@@ -673,10 +658,6 @@ export function DoctorWeekPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Lịch làm việc theo tuần</h1>
-          <p className="doc-head__sub">
-            Lịch trực quan theo cột Thứ 2 – Thứ 6 và 4 ca khám trong ngày. Bấm trực tiếp vào một ca
-            hoặc ngày để mở danh sách bệnh nhân.
-          </p>
         </div>
         {weekStats.totalCap > 0 && (
           <div className="doc-head__right">
@@ -715,7 +696,7 @@ export function DoctorWeekPage() {
           <span className="doc-legend__item">
             <span
               className="doc-legend__dot"
-              style={{ background: '#007889' }}
+              style={{ background: '#2f265f' }}
               aria-hidden="true"
             />
             Còn chỗ
@@ -885,9 +866,6 @@ export function DoctorProfilePage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Hồ sơ bác sĩ</h1>
-          <p className="doc-head__sub">
-            Thông tin chuyên môn và lịch làm việc cố định tại phòng khám.
-          </p>
         </div>
         <span className="doc-pill" data-tone="MUTED">
           Thông tin do phòng khám quản lý
@@ -912,7 +890,7 @@ export function DoctorProfilePage() {
                   <img
                     src={me.avatarUrl}
                     alt={`${me.title} ${me.fullName}`}
-                    className="h-16 w-16 rounded-full border border-[#dce7ea] object-cover object-top"
+                    className="h-16 w-16 rounded-full border border-[#e5e3ef] object-cover object-top"
                   />
                 ) : (
                   <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-wash text-[20px] font-bold text-brand-ink">
@@ -932,18 +910,18 @@ export function DoctorProfilePage() {
                 </div>
               </div>
 
-              <dl className="grid grid-cols-1 gap-3 border-t border-[#ebf2f4] pt-4 text-[14px] sm:grid-cols-3">
-                <div className="rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] p-3">
+              <dl className="grid grid-cols-1 gap-3 border-t border-[#f0eff7] pt-4 text-[14px] sm:grid-cols-3">
+                <div className="rounded-[10px] border border-[#eceaf6] bg-[#fafafd] p-3">
                   <dt className="text-[12px] font-medium text-ink-muted">Chuyên khoa</dt>
                   <dd className="mt-1 font-semibold text-ink">{me.specialty.name}</dd>
                 </div>
-                <div className="rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] p-3">
+                <div className="rounded-[10px] border border-[#eceaf6] bg-[#fafafd] p-3">
                   <dt className="text-[12px] font-medium text-ink-muted">Giá khám</dt>
                   <dd className="mt-1 font-semibold text-brand-ink tabular-nums">
                     {formatVND(me.specialty.price)}
                   </dd>
                 </div>
-                <div className="rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] p-3">
+                <div className="rounded-[10px] border border-[#eceaf6] bg-[#fafafd] p-3">
                   <dt className="text-[12px] font-medium text-ink-muted">Lượt hôm nay</dt>
                   <dd className="mt-1 font-semibold text-ink tabular-nums">
                     {me.todayCount} người bệnh
@@ -958,17 +936,17 @@ export function DoctorProfilePage() {
               <h2 className="doc-card__title">Lịch làm việc &amp; định mức cố định</h2>
             </div>
             <div className="doc-card__body grid flex-1 content-start gap-3 text-[14px]">
-              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] px-4 py-3">
+              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#eceaf6] bg-[#fafafd] px-4 py-3">
                 <span className="text-[13px] font-medium text-ink-muted">Ngày làm việc</span>
                 <strong className="text-ink">Thứ Hai – Thứ Sáu</strong>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#eceaf6] bg-[#fafafd] px-4 py-3">
                 <span className="text-[13px] font-medium text-ink-muted">Khung giờ khám</span>
                 <strong className="text-ink tabular-nums">
                   07:00–09:00 · 09:00–11:00 · 13:00–15:00 · 15:00–17:00
                 </strong>
               </div>
-              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#e3eef1] bg-[#f8fbfc] px-4 py-3">
+              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#eceaf6] bg-[#fafafd] px-4 py-3">
                 <span className="text-[13px] font-medium text-ink-muted">Giới hạn tiếp nhận</span>
                 <strong className="text-brand-ink tabular-nums">
                   Tối đa {me.capacityPerSlot} người bệnh / khung giờ

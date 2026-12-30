@@ -1,6 +1,6 @@
 /* ==========================================================================
    Admin Portal Styles (Cổng quản trị SERELLE)
-   Shares crisp white cards, #dce7ea hairline borders, #006170 teal accents,
+   Shares crisp white cards, #e5e3ef hairline borders, #473a86 teal accents,
    and tabular numerals with DoctorPortal.
    ========================================================================== */
 
@@ -19,9 +19,9 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-radius: 14px;
-  border: 1px solid #dce7ea;
+  border: 1px solid #e5e3ef;
   background: var(--color-surface);
-  box-shadow: 0 1px 3px rgba(24, 47, 55, 0.03);
+  box-shadow: 0 1px 3px rgba(35, 28, 69, 0.03);
   overflow: hidden;
 }
 
@@ -35,7 +35,7 @@
   justify-content: flex-start;
   gap: 4px;
   padding: 15px 20px;
-  border-right: 1px solid #ebf2f4;
+  border-right: 1px solid #f0eff7;
   min-width: 0;
 }
 
@@ -87,7 +87,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .adm-metric-cell {
-    border-bottom: 1px solid #ebf2f4;
+    border-bottom: 1px solid #f0eff7;
   }
 }
 
@@ -143,7 +143,7 @@
   padding: 2px;
   border-radius: 999px;
   border: 0;
-  background: #cbd8dc;
+  background: #d5d3e1;
   cursor: pointer;
   transition: background-color 150ms ease;
 }
@@ -196,7 +196,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 18px;
-  border-top: 1px solid #ebf2f4;
+  border-top: 1px solid #f0eff7;
   font-size: 13px;
   color: var(--color-ink-secondary);
 }
@@ -212,7 +212,7 @@
   height: 32px;
   padding: 0 8px;
   border-radius: 8px;
-  border: 1px solid #cfdfe2;
+  border: 1px solid #dcd6f0;
   background: #ffffff;
   color: var(--color-ink);
   font-size: 13px;
@@ -226,7 +226,7 @@
   min-width: 24px;
   align-items: center;
   justify-content: center;
-  color: var(--color-ink-muted, #6b7f86);
+  color: var(--color-ink-muted, #7b798a);
   user-select: none;
 }
 

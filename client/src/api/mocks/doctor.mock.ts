@@ -276,19 +276,19 @@ const preVisitConfirmations = new Map<number, { confirmedAt: string; doctor: str
 
 const MOCK_OLD_PRESCRIPTION_SVG = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="520" viewBox="0 0 760 520">
-    <rect width="760" height="520" fill="#f7fafb"/>
-    <rect x="28" y="24" width="704" height="472" rx="14" fill="#ffffff" stroke="#cfe0e4" stroke-width="2"/>
-    <rect x="28" y="24" width="704" height="72" rx="14" fill="#eef7f8"/>
-    <text x="56" y="58" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#07556b">ĐƠN THUỐC NGOẠI TRÚ (BẢN CHỤP LƯU THÁNG 11/2026)</text>
-    <text x="56" y="82" font-family="Arial, sans-serif" font-size="13" fill="#4f6b73">Bệnh viện / Phòng khám tuyến trước · Khoa Nội Tiêu hóa</text>
-    <text x="56" y="132" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#182f37">Người bệnh: Nguyễn Thị Hoa (BN000001) · Chẩn đoán: Viêm dạ dày tá tràng</text>
-    <line x1="56" y1="152" x2="704" y2="152" stroke="#e4eef1"/>
-    <text x="56" y="188" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#07556b">1. Esomeprazole 20mg</text>
-    <text x="56" y="212" font-family="Arial, sans-serif" font-size="14" fill="#3a535c">Số lượng: 14 viên · Uống 1 viên buổi sáng trước ăn 30 phút</text>
-    <text x="56" y="254" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#07556b">2. Gaviscon Dual Action (gói 10ml)</text>
-    <text x="56" y="278" font-family="Arial, sans-serif" font-size="14" fill="#3a535c">Số lượng: 20 gói · Uống 1 gói sau ăn tối hoặc khi ợ nóng rát</text>
-    <text x="56" y="320" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#07556b">3. Rebamipide 100mg</text>
-    <text x="56" y="344" font-family="Arial, sans-serif" font-size="14" fill="#3a535c">Số lượng: 28 viên · Uống sáng 1 viên, tối 1 viên sau ăn</text>
+    <rect width="760" height="520" fill="#f9f9fc"/>
+    <rect x="28" y="24" width="704" height="472" rx="14" fill="#ffffff" stroke="#dcdaeb" stroke-width="2"/>
+    <rect x="28" y="24" width="704" height="72" rx="14" fill="#f5f4fd"/>
+    <text x="56" y="58" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#2f265f">ĐƠN THUỐC NGOẠI TRÚ (BẢN CHỤP LƯU THÁNG 11/2026)</text>
+    <text x="56" y="82" font-family="Arial, sans-serif" font-size="13" fill="#66627a">Bệnh viện / Phòng khám tuyến trước · Khoa Nội Tiêu hóa</text>
+    <text x="56" y="132" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#231c45">Người bệnh: Nguyễn Thị Hoa (BN000001) · Chẩn đoán: Viêm dạ dày tá tràng</text>
+    <line x1="56" y1="152" x2="704" y2="152" stroke="#eceaf5"/>
+    <text x="56" y="188" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#2f265f">1. Esomeprazole 20mg</text>
+    <text x="56" y="212" font-family="Arial, sans-serif" font-size="14" fill="#4f4b61">Số lượng: 14 viên · Uống 1 viên buổi sáng trước ăn 30 phút</text>
+    <text x="56" y="254" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#2f265f">2. Gaviscon Dual Action (gói 10ml)</text>
+    <text x="56" y="278" font-family="Arial, sans-serif" font-size="14" fill="#4f4b61">Số lượng: 20 gói · Uống 1 gói sau ăn tối hoặc khi ợ nóng rát</text>
+    <text x="56" y="320" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#2f265f">3. Rebamipide 100mg</text>
+    <text x="56" y="344" font-family="Arial, sans-serif" font-size="14" fill="#4f4b61">Số lượng: 28 viên · Uống sáng 1 viên, tối 1 viên sau ăn</text>
     <rect x="56" y="382" width="648" height="78" rx="10" fill="#fdf6ec" stroke="#ecd6ab"/>
     <text x="74" y="410" font-family="Arial, sans-serif" font-size="13.5" font-weight="700" fill="#7e5300">Lưu ý của người bệnh:</text>
     <text x="74" y="434" font-family="Arial, sans-serif" font-size="13.5" fill="#6b4b09">Tài liệu ảnh chụp đơn thuốc cũ tháng 11/2026 đính kèm trước khi khám.</text>
