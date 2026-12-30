@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ArrowRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -414,17 +413,7 @@ export function DoctorDayPage() {
 
   return (
     <div className="doc-page">
-      <div className="doc-head">
-        <div>
-          <h1 className="doc-head__title">Lịch hẹn trong ngày</h1>
-        </div>
-        <div className="doc-head__right">
-          <span className="doc-head__date">{formatDateVN(date)}</span>
-          <Link to="/bac-si/lich-lam-viec" className="doc-link mt-1 justify-end text-[13px]">
-            Mở lịch tuần dạng Calendar <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
+      <h1 className="sr-only">Lịch hẹn trong ngày</h1>
 
       <div className="doc-toolbar">
         <div className="doc-toolbar__group">
