@@ -37,18 +37,6 @@
 }
 
 /* Giờ và ngày (thay lời chào để trang vừa một màn hình, không phải cuộn) */
-.adm-ov-now {
-  margin: 0;
-  color: var(--admin-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.adm-ov-now strong {
-  color: var(--admin-text);
-  font-weight: 600;
-}
-
 /* Bớt lề trên, dưới của khung chung riêng cho trang này. */
 .doctor-workspace main:has(> .adm-ov) {
   padding-top: 18px;
