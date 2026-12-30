@@ -49,14 +49,8 @@
 .quick-care a + a {
   border-inline-start: 1px solid var(--color-line);
 }
-.quick-care a:first-child {
-  background: var(--color-brand-tint);
-}
 .quick-care a:hover {
-  background: var(--color-brand-wash);
-}
-.quick-care a:first-child:hover {
-  background: var(--color-mist);
+  background: var(--color-brand-tint);
 }
 .quick-care a:focus-visible {
   outline: 2px solid var(--color-ink);

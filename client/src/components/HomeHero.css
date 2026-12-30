@@ -3,12 +3,23 @@
   background: var(--color-canvas);
 }
 
+/* Cảnh luôn rộng bằng màn hình để hai cánh tay chạm rìa; màn rất rộng thì cắt bớt trên dưới. */
 .home-v46__stage {
   position: relative;
-  container-type: inline-size;
-  width: min(100%, 1440px);
+  width: 100%;
   aspect-ratio: 1440 / 900;
-  margin-inline: auto;
+  max-height: max(900px, 100vh);
+  overflow: hidden;
+}
+
+.home-v46__scene {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1440 / 900;
+  translate: 0 -50%;
 }
 
 .home-v46__poster,

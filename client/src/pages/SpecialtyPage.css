@@ -122,9 +122,6 @@
 .specialty-detail__inner > [role='alert'] {
   margin-inline: var(--detail-inset);
 }
-.specialty-detail .quick-care a:first-child {
-  background: rgb(0 0 0 / 7%);
-}
 @media (max-width: 960px) {
   .specialty-detail__hero {
     display: flex;

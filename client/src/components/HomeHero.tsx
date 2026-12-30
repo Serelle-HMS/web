@@ -8,16 +8,33 @@ import {
   useViewModelInstanceBoolean,
   useViewModelInstanceNumber,
   useViewModelInstanceTrigger,
+  type AssetLoadCallback,
 } from '@rive-app/react-webgl2';
 import riveWasm from '@rive-app/webgl2/rive.wasm?url';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { HeroBird } from './HeroBird';
 import './HomeHero.css';
 
 RuntimeLoader.setWasmUrl(riveWasm);
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const HERO_LAYOUT = new Layout({ fit: Fit.Contain });
+
+/* Ảnh PNG trong suốt 1 x 1. */
+const BLANK_PNG = Uint8Array.from(
+  atob(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  ),
+  (char) => char.charCodeAt(0),
+);
+
+/** Con chim trong tệp Rive chỉ bay 0,3 giây nên trông giật; làm trong suốt, HeroBird vẽ thay. */
+const hideRiveBird: AssetLoadCallback = (asset) => {
+  if (!asset.isImage || !asset.name.startsWith('chim')) return false;
+  asset.decode(BLANK_PNG);
+  return true;
+};
 
 function supportsWebGL2() {
   if (typeof WebGL2RenderingContext === 'undefined') return false;
@@ -40,11 +57,13 @@ export function HomeHero() {
   const booking = useRef<HTMLButtonElement>(null);
   const tagline = useRef<HTMLDivElement>(null);
   const guide = useRef<HTMLAnchorElement>(null);
+  const bird = useRef<HTMLDivElement>(null);
   const clickTimer = useRef<number | undefined>(undefined);
   const [hasWebGL2] = useState(supportsWebGL2);
   const [loadError, setLoadError] = useState(false);
   const [ready, setReady] = useState(false);
   const [pressing, setPressing] = useState(false);
+  const [touching, setTouching] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => window.matchMedia(REDUCED_MOTION).matches,
   );
@@ -58,6 +77,7 @@ export function HomeHero() {
           autoplay: false,
           autoBind: false,
           layout: HERO_LAYOUT,
+          assetLoader: hideRiveBird,
           onLoadError: () => setLoadError(true),
         }
       : null,
@@ -65,7 +85,6 @@ export function HomeHero() {
   const viewModel = useViewModel(rive, { name: 'HeroVM' });
   const instance = useViewModelInstance(viewModel, { useDefault: true });
   const { setValue: setHover } = useViewModelInstanceBoolean('hover', instance);
-  const { setValue: setNear } = useViewModelInstanceBoolean('near', instance);
   const { setValue: setReducedMotion } = useViewModelInstanceBoolean('reduceMotion', instance);
   const { setValue: setScroll } = useViewModelInstanceNumber('scroll', instance);
   const { trigger: firePress } = useViewModelInstanceTrigger('press', instance);
@@ -130,6 +149,10 @@ export function HomeHero() {
       frame = 0;
       const progress = clamp(-hero.getBoundingClientRect().top / hero.offsetHeight);
       setScroll(preference.matches ? 0 : progress * 100);
+      // Chim mờ hẳn trước khi chạm thanh menu.
+      if (bird.current) {
+        bird.current.style.opacity = String(clamp((14 - progress * 100) / 9));
+      }
       for (const [element, control] of [
         [button, button],
         [intro, guideLink],
@@ -165,16 +188,10 @@ export function HomeHero() {
 
   useEffect(() => () => window.clearTimeout(clickTimer.current), []);
 
-  function updateProximity(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'touch' || !booking.current || !ready) return;
-    const area = booking.current.getBoundingClientRect();
-    const margin = 160 * (event.currentTarget.clientWidth / 1440);
-    setNear(
-      event.clientX >= area.left - margin &&
-        event.clientX <= area.right + margin &&
-        event.clientY >= area.top - margin &&
-        event.clientY <= area.bottom + margin,
-    );
+  /* Tay chỉ vào nút và chim bay đi chỉ khi chạm đúng nút. */
+  function touch(value: boolean) {
+    setHover(value);
+    setTouching(value);
   }
 
   function book() {
@@ -193,54 +210,52 @@ export function HomeHero() {
   return (
     <section aria-label="Giới thiệu SERELLE">
       <h1 className="sr-only">SERELLE – Chăm sóc sức khỏe, bắt đầu từ sự lắng nghe</h1>
-      <div
-        className="home-v46__stage"
-        ref={stage}
-        onPointerMove={updateProximity}
-        onPointerLeave={() => setNear(false)}
-      >
-        <picture className="home-v46__poster" hidden={showRive}>
-          <source srcSet="/images/hero-poster-artboard.webp" type="image/webp" />
-          <img
-            src="/images/hero-poster.png"
-            alt=""
-            width="2880"
-            height="1800"
-            fetchPriority="high"
-          />
-        </picture>
-        {canRender && (
-          <div className="home-v46__canvas" aria-hidden="true" data-ready={showRive}>
-            <RiveComponent />
+      <div className="home-v46__stage" ref={stage}>
+        <div className="home-v46__scene">
+          <picture className="home-v46__poster" hidden={showRive}>
+            <source srcSet="/images/hero-poster-artboard.webp" type="image/webp" />
+            <img
+              src="/images/hero-poster.png"
+              alt=""
+              width="2880"
+              height="1800"
+              fetchPriority="high"
+            />
+          </picture>
+          {canRender && (
+            <div className="home-v46__canvas" aria-hidden="true" data-ready={showRive}>
+              <RiveComponent />
+            </div>
+          )}
+          {showRive && <HeroBird ref={bird} away={touching} />}
+          <button
+            ref={booking}
+            className="home-v46__booking"
+            type="button"
+            aria-disabled={pressing}
+            onClick={book}
+            onPointerEnter={() => touch(true)}
+            onPointerLeave={(event) => touch(event.currentTarget === document.activeElement)}
+            onFocus={() => touch(true)}
+            onBlur={(event) => touch(event.currentTarget.matches(':hover'))}
+          >
+            <span className="home-v46__arrow">
+              <img src="/images/home/booking-arrow.svg" alt="" />
+            </span>
+            Đặt lịch khám
+          </button>
+          <div ref={tagline} className="home-v46__tagline">
+            <p>
+              Chăm sóc sức khỏe,
+              <br />
+              bắt đầu từ
+              <br />
+              sự lắng nghe.
+            </p>
+            <Link ref={guide} to="/huong-dan-dat-lich">
+              Xem cách đặt lịch <img src="/images/home/guide-arrow.svg" alt="" />
+            </Link>
           </div>
-        )}
-        <button
-          ref={booking}
-          className="home-v46__booking"
-          type="button"
-          aria-disabled={pressing}
-          onClick={book}
-          onPointerEnter={() => setHover(true)}
-          onPointerLeave={(event) => setHover(event.currentTarget === document.activeElement)}
-          onFocus={() => setHover(true)}
-          onBlur={(event) => setHover(event.currentTarget.matches(':hover'))}
-        >
-          <span className="home-v46__arrow">
-            <img src="/images/home/booking-arrow.svg" alt="" />
-          </span>
-          Đặt lịch khám
-        </button>
-        <div ref={tagline} className="home-v46__tagline">
-          <p>
-            Chăm sóc sức khỏe,
-            <br />
-            bắt đầu từ
-            <br />
-            sự lắng nghe.
-          </p>
-          <Link ref={guide} to="/huong-dan-dat-lich">
-            Xem cách đặt lịch <img src="/images/home/guide-arrow.svg" alt="" />
-          </Link>
         </div>
       </div>
     </section>

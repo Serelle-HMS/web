@@ -1,4 +1,3 @@
-import { ArrowRight, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { FEATURES } from '../lib/features';
 import './AboutUsPage.css';
@@ -95,11 +94,20 @@ const CLINIC_SPACES = [
     image: '/images/specialty-detail/gan-tuy-mat-banner.webp',
     to: '/doi-ngu-bac-si',
   },
+  {
+    title: 'Hồ sơ & kết quả khám trực tuyến',
+    caption: 'Xem lại lịch hẹn, kết quả khám, đơn thuốc và hóa đơn của bạn sau khi đăng nhập.',
+    image: '/images/care/hm-doi-chieu-ket-qua-theo-thoi-gian.webp',
+    to: '/ket-qua-kham',
+  },
 ] as const;
 
-const VISIBLE_CLINIC_SPACES = CLINIC_SPACES.filter(
-  (space) => space.to !== '/goi-kham' || FEATURES.healthPackages,
-);
+/* Luôn hiện 4 thẻ: khi gói khám đang tắt thì thẻ hồ sơ trực tuyến thế chỗ thẻ gói khám. */
+const VISIBLE_CLINIC_SPACES = CLINIC_SPACES.filter((space) => {
+  if (space.to === '/goi-kham') return FEATURES.healthPackages;
+  if (space.to === '/ket-qua-kham') return !FEATURES.healthPackages;
+  return true;
+});
 
 export function AboutUsPage() {
   return (
@@ -290,10 +298,12 @@ export function AboutUsPage() {
                 <dt>Bác sĩ chuyên khoa trực tiếp thăm khám</dt>
                 <dd>30</dd>
               </div>
-              <div>
-                <dt>Gói khám sức khỏe &amp; tầm soát bài bản</dt>
-                <dd>8</dd>
-              </div>
+              {FEATURES.healthPackages && (
+                <div>
+                  <dt>Gói khám sức khỏe &amp; tầm soát bài bản</dt>
+                  <dd>8</dd>
+                </div>
+              )}
               <div>
                 <dt>Hồ sơ, đơn thuốc &amp; lịch hẹn trực tuyến</dt>
                 <dd>100%</dd>
@@ -328,16 +338,6 @@ export function AboutUsPage() {
               </li>
             ))}
           </ul>
-
-          <div className="about-spaces__cta">
-            <Link className="booking-button" to="/dat-lich/chuyen-khoa">
-              <CalendarDays size={18} aria-hidden="true" />
-              Đặt lịch khám ngay
-            </Link>
-            <Link className="booking-button about-spaces__secondary" to="/doi-ngu-bac-si">
-              Xem đội ngũ bác sĩ <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
         </div>
       </section>
     </article>

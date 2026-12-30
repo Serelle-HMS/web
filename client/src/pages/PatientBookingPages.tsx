@@ -1626,15 +1626,6 @@ function ProfileEditor({
       {mutation.isError && <BookingMessage error={mutation.error} />}
       {mutation.isSuccess && <p role="status">Đã lưu hồ sơ bệnh nhân.</p>}
       <div className="booking-actions">
-        {returnTo && (profile || mutation.isSuccess) && (
-          <Link
-            className="booking-button booking-button--secondary"
-            to={returnTo}
-            state={{ hasInsurance: state?.hasInsurance }}
-          >
-            Tiếp tục đặt lịch
-          </Link>
-        )}
         {mutation.isSuccess && !returnTo && (
           <Link className="booking-button" to="/dat-lich/chuyen-khoa">
             Đặt lịch khám
