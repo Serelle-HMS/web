@@ -1,0 +1,123 @@
+/* Khung đặt theo phần trăm của cảnh 1440 x 900: mắt chim đậu tại (787, 145). */
+.hero-bird {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-bird__body {
+  position: absolute;
+  top: 11.96%;
+  left: 50.24%;
+  width: 6.5%;
+  aspect-ratio: 252 / 267;
+  /* Xoay và nhún quanh bàn chân lúc đậu để chim không trượt khỏi cành. */
+  transform-origin: 57% 89%;
+  will-change: translate, rotate;
+}
+
+.hero-bird__body[data-pose='gone'] {
+  visibility: hidden;
+}
+
+/* Mỗi lớp là một ô cửa nhìn vào dải 4 ảnh: đậu, cánh giơ, cánh ngang, cánh hạ. */
+.hero-bird__layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.06s linear;
+}
+
+/* Lúc hãm, thân chim đang bay hạ dần xuống đúng chỗ thân chim đậu để không nhảy hình khi đổi. */
+.hero-bird__wings {
+  transition:
+    opacity 0.06s linear,
+    translate 0.4s ease-in;
+}
+
+.hero-bird__body:is([data-pose='brake'], [data-pose='perched']) .hero-bird__wings {
+  translate: 6% 19%;
+}
+
+.hero-bird__strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 100%;
+  background: url('/images/home/kingfisher.webp') 0 0 / 100% 100% no-repeat;
+  will-change: transform;
+}
+
+.hero-bird__body[data-pose='perched'] .hero-bird__perch,
+.hero-bird__body:is([data-pose='cruise'], [data-pose='brake']) .hero-bird__wings {
+  opacity: 1;
+}
+
+.hero-bird__body[data-pose='perched'] .hero-bird__perch {
+  animation: hero-bird-settle 0.22s ease-out;
+}
+
+/* Nhịp cánh nhanh như chim thật (gần 8 lần mỗi giây), mỗi nhịp là giơ - ngang - hạ - ngang. */
+.hero-bird__body[data-pose='cruise'] .hero-bird__wings .hero-bird__strip {
+  animation: hero-bird-beat 0.13s steps(1) infinite;
+}
+
+/* Đập cánh xuống thì thân nhô lên một chút; thiếu cái này chim như bị kéo trượt. */
+.hero-bird__body:is([data-pose='cruise'], [data-pose='brake']) .hero-bird__wings {
+  animation: hero-bird-bob 0.13s ease-in-out infinite;
+}
+
+/* Lúc hãm, cánh giữ cao. */
+.hero-bird__body[data-pose='brake'] .hero-bird__wings .hero-bird__strip {
+  animation: hero-bird-brake 0.16s steps(1) infinite;
+}
+
+@keyframes hero-bird-bob {
+  0%,
+  100% {
+    transform: translateY(2.5%);
+  }
+  50% {
+    transform: translateY(-2.5%);
+  }
+}
+
+@keyframes hero-bird-beat {
+  0% {
+    transform: translate3d(-25%, 0, 0);
+  }
+  25% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-75%, 0, 0);
+  }
+  75% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes hero-bird-brake {
+  0% {
+    transform: translate3d(-25%, 0, 0);
+  }
+  75% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Chạm cành thì trĩu nhẹ rồi đứng lại. */
+@keyframes hero-bird-settle {
+  0% {
+    translate: 0 3%;
+  }
+  50% {
+    translate: 0 1.5%;
+  }
+  100% {
+    translate: 0;
+  }
+}
