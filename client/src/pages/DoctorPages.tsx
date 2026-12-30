@@ -92,6 +92,12 @@ function DayAppointmentDetailPanel({
     retry: false,
   });
 
+  const nextStatuses: VisitStatus[] =
+    visit.visitStatus === 'WAITING'
+      ? ['ARRIVED', 'IN_PROGRESS', 'NO_SHOW']
+      : visit.visitStatus === 'ARRIVED'
+        ? ['IN_PROGRESS']
+        : [];
   const statusMutation = useMutation({
     mutationFn: (nextStatus: VisitStatus) =>
       api.patch<UpdateVisitStatusResponse>(`/api/doctor/appointments/${visit.id}/visit-status`, {
@@ -244,7 +250,7 @@ function DayAppointmentDetailPanel({
               </button>
             )}
 
-            {(visit.visitStatus === 'IN_PROGRESS' || !isToday) && (
+            {visit.visitStatus === 'IN_PROGRESS' && (
               <Link
                 to={`/bac-si/nhap-ket-qua/${visit.id}`}
                 className="doc-btn doc-btn--primary w-full"
@@ -279,8 +285,8 @@ function DayAppointmentDetailPanel({
               className="min-w-[148px]"
               ariaLabel="Đổi trạng thái thủ công"
               value={visit.visitStatus}
-              disabled={!isToday || statusMutation.isPending}
-              options={VISIT_STATUS_ORDER.map((st) => ({
+              disabled={!isToday || nextStatuses.length === 0 || statusMutation.isPending}
+              options={[visit.visitStatus, ...nextStatuses].map((st) => ({
                 value: st,
                 label: VISIT_STATUS_LABELS[st],
               }))}

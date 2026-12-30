@@ -11,6 +11,9 @@ function createTransporter() {
     host,
     port,
     secure: port === 465,
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 12_000,
     auth: user && pass ? { user, pass } : undefined,
   });
 }

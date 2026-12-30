@@ -1,3 +1,4 @@
+import { useAppointmentReminder } from '../lib/useAppointmentReminder';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import {
   ArrowUpRight,
@@ -67,7 +68,13 @@ import { BookingFrame, BookingMessage } from './BookingFrame';
 import { BookingInvoice, CancelBooking } from './BookingPaymentPages';
 import { canCancel, canPay, paymentPath, statusLabels, visitLabels } from '../lib/bookingJourney';
 
-const filters: AppointmentStatusFilter[] = ['ALL', 'PENDING_PAYMENT', 'PAID', 'CANCELLED'];
+const filters: AppointmentStatusFilter[] = [
+  'ALL',
+  'PENDING_PAYMENT',
+  'PAID',
+  'CANCELLED',
+  'EXPIRED',
+];
 const groups = [
   ['today', 'Hôm nay'],
   ['upcoming', 'Sắp tới'],
@@ -910,24 +917,7 @@ export function PatientNotificationsPage() {
     if (query.data && query.data.unreadCount > 0) markRead();
   }, [query.data, markRead]);
 
-  const sendAppointmentReminder = useMutation({
-    mutationFn: (appointmentId: number) =>
-      api.post(`/api/appointments/${appointmentId}/send-reminder`),
-    onSuccess: () => {
-      showToast({
-        tone: 'success',
-        title: 'Đã gửi thử email nhắc lịch',
-        description: 'Email nhắc lịch khám đã được gửi đến hộp thư đăng ký của bạn.',
-      });
-    },
-    onError: (err) => {
-      showToast({
-        tone: 'error',
-        title: 'Chưa gửi được email nhắc',
-        description: err instanceof ApiError ? err.message : 'Vui lòng thử lại sau.',
-      });
-    },
-  });
+  const sendAppointmentReminder = useAppointmentReminder();
 
   const createReminder = useMutation({
     mutationFn: (payload: {

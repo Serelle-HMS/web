@@ -1,11 +1,15 @@
-import { buildAppointmentReminderEmail, sendEmail } from '../../lib/email.js';
+import { buildAppointmentReminderEmail } from '../../lib/email.js';
+import {
+  dispatchAppointmentReminder,
+  type ReminderDeliveryStatus,
+} from '../../lib/appointment-reminder.js';
 import { AppError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import { fromDbDate } from '../../lib/time.js';
 
 export interface SendReminderResult {
   sent: boolean;
-  to: string;
+  status: ReminderDeliveryStatus;
   appointmentId: number;
 }
 
@@ -56,19 +60,12 @@ export async function sendAppointmentReminderDemo(
     floor: appointment.doctor.floor,
   });
 
-  const result = await sendEmail({
-    kind: 'APPOINTMENT_REMINDER',
+  const status = await dispatchAppointmentReminder({
     to,
     appointmentId: appointment.id,
     refDate: appointment.date,
-    subject: emailContent.subject,
-    html: emailContent.html,
-    skipDedupe: true,
+    ...emailContent,
   });
 
-  return {
-    sent: result.sent,
-    to,
-    appointmentId: appointment.id,
-  };
+  return { sent: status === 'sent', status, appointmentId: appointment.id };
 }

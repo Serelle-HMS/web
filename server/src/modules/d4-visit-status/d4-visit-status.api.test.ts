@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { api, apiAs, expectApiError } from '../../test/api.js';
 import { createAppointment, createDoctor, createPatient } from '../../test/factories.js';
+import { prisma } from '../../lib/prisma.js';
 import { freezeTime } from '../../test/time.js';
 
 describe('d4-visit-status — PATCH /api/doctor/appointments/:id/visit-status', () => {
-  it('cho phép bác sĩ đổi tự do giữa cả 5 trạng thái cho phiếu PAID hôm nay', async () => {
+  it('chỉ cho phép tiếp nhận rồi bắt đầu khám và không cho hoàn tất qua D4', async () => {
     freezeTime('2026-12-07T09:30:00+07:00');
     const { user: doctorUser, doctor } = await createDoctor();
     const { patient } = await createPatient();
@@ -17,7 +18,7 @@ describe('d4-visit-status — PATCH /api/doctor/appointments/:id/visit-status', 
       visitStatus: 'WAITING',
     });
 
-    for (const nextStatus of ['ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'NO_SHOW', 'WAITING']) {
+    for (const nextStatus of ['ARRIVED', 'IN_PROGRESS']) {
       const res = await apiAs(doctorUser)
         .patch(`/api/doctor/appointments/${appointment.id}/visit-status`)
         .send({ visitStatus: nextStatus });
@@ -28,6 +29,34 @@ describe('d4-visit-status — PATCH /api/doctor/appointments/:id/visit-status', 
         visitStatus: nextStatus,
       });
     }
+    for (const invalid of ['COMPLETED', 'WAITING', 'NO_SHOW']) {
+      expectApiError(
+        await apiAs(doctorUser)
+          .patch(`/api/doctor/appointments/${appointment.id}/visit-status`)
+          .send({ visitStatus: invalid }),
+        400,
+        'VALIDATION_ERROR',
+      );
+    }
+    expect(await prisma.appointment.findUnique({ where: { id: appointment.id } })).toMatchObject({
+      visitStatus: 'IN_PROGRESS',
+    });
+  });
+
+  it('chỉ áp dụng một trong hai thao tác tiếp nhận và vắng mặt đồng thời', async () => {
+    freezeTime('2026-12-07T09:30:00+07:00');
+    const { user, doctor } = await createDoctor();
+    const { patient } = await createPatient();
+    const item = await createAppointment({ patient, doctor, date: '2026-12-07', status: 'PAID' });
+    const route = `/api/doctor/appointments/${item.id}/visit-status`;
+    const responses = await Promise.all([
+      apiAs(user).patch(route).send({ visitStatus: 'ARRIVED' }),
+      apiAs(user).patch(route).send({ visitStatus: 'NO_SHOW' }),
+    ]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 400]);
+    expect(await prisma.appointment.findUnique({ where: { id: item.id } })).toMatchObject({
+      visitStatus: responses.find((response) => response.status === 200)!.body.visitStatus,
+    });
   });
 
   it('kiểm tra phân quyền 401/403, 404 và lỗi 400 cho giá trị sai, phiếu chưa thanh toán, đã hủy, hoặc khác ngày hôm nay', async () => {

@@ -555,7 +555,7 @@ export async function resolveMockResponse<T>(
   const sendApptReminderMatch = pathname.match(/^\/api\/appointments\/(\d+)\/send-reminder$/);
   if (normalizedMethod === 'POST' && sendApptReminderMatch) {
     await delay(MOCK_DELAY_MS);
-    return { ok: true } as T;
+    return { sent: false, status: 'failed', appointmentId: Number(sendApptReminderMatch[1]) } as T;
   }
   if (normalizedMethod === 'POST' && pathname === '/api/appointments') {
     await delay(MOCK_DELAY_MS);

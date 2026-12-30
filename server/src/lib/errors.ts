@@ -13,6 +13,7 @@ export type ErrorCode =
   | 'EMAIL_TAKEN'
   | 'SLOT_FULL'
   | 'DUPLICATE_BOOKING'
+  | 'HOLD_EXPIRED'
   | 'NOT_PENDING_PAYMENT'
   | 'TOO_MANY_PENDING'
   | 'NOT_CANCELLABLE'
@@ -33,6 +34,7 @@ export const ERROR_HTTP_STATUS: Record<ErrorCode, number> = {
   EMAIL_TAKEN: 409,
   SLOT_FULL: 409,
   DUPLICATE_BOOKING: 409,
+  HOLD_EXPIRED: 409,
   NOT_PENDING_PAYMENT: 409,
   TOO_MANY_PENDING: 409,
   NOT_CANCELLABLE: 409,
@@ -54,6 +56,7 @@ export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   EMAIL_TAKEN: 'Email này đã được đăng ký.',
   SLOT_FULL: 'Khung giờ đã đủ 15 người.',
   DUPLICATE_BOOKING: 'Bạn đã có phiếu còn hiệu lực trùng ngày và khung giờ này.',
+  HOLD_EXPIRED: 'Phiếu đã hết thời gian giữ chỗ. Vui lòng đặt lịch lại.',
   NOT_PENDING_PAYMENT: 'Phiếu khám không còn ở trạng thái chờ thanh toán.',
   TOO_MANY_PENDING: 'Bạn còn một phiếu chờ thanh toán. Hãy thanh toán hoặc hủy phiếu đó trước.',
   NOT_CANCELLABLE: 'Phiếu khám không thuộc trường hợp được hủy.',

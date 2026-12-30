@@ -1,3 +1,4 @@
+import { dispatchAppointmentReminder } from '../lib/appointment-reminder.js';
 import { schedule, type ScheduledTask } from 'node-cron';
 import { REMINDER_SEND_HOUR } from '../config/rules.js';
 import {
@@ -73,18 +74,17 @@ export async function sendTomorrowAppointmentReminders(
       floor: appt.doctor.floor,
     });
 
-    const result = await sendEmail({
-      kind: 'APPOINTMENT_REMINDER',
+    const status = await dispatchAppointmentReminder({
       to: appt.patient.user.email,
       appointmentId: appt.id,
-      refDate: tomorrow,
+      refDate: toDbDate(tomorrow),
       subject: emailContent.subject,
       html: emailContent.html,
     });
 
-    if (result.sent) {
+    if (status === 'sent') {
       sent += 1;
-    } else if (result.skipped) {
+    } else if (status === 'already_sent' || status === 'sending') {
       skipped += 1;
     }
   }

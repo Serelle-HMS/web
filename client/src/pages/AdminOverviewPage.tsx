@@ -262,7 +262,7 @@ export function AdminOverviewPage() {
                       aria-label="Tỷ lệ lịch đã đặt trên sức chứa"
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      aria-valuenow={Math.round(cap.rate)}
+                      aria-valuenow={Math.min(100, Math.round(cap.rate))}
                     >
                       <span style={{ width: `${Math.min(100, cap.rate)}%` }} />
                     </div>
@@ -270,7 +270,7 @@ export function AdminOverviewPage() {
                       <div className="adm-ov-tile">
                         <span className="adm-ov-tile__label">
                           <i data-tone="booked" aria-hidden="true" />
-                          ĐÃ ĐẶT
+                          ĐÃ TỪNG THANH TOÁN
                         </span>
                         <span className="adm-ov-tile__value">
                           <strong className="tabular-nums">{formatCount(cap.booked)}</strong>

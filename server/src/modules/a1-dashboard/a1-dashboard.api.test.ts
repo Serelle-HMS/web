@@ -146,6 +146,14 @@ describe('GET /api/admin/stats/capacity', () => {
     });
   });
 
+  it('loại phiếu hết hạn khỏi lượt đã đặt và bỏ sức chứa của chuyên khoa đã ngừng', async () => {
+    const { d1, d2, p1 } = await clinic();
+    await prisma.specialty.update({ where: { id: d2.specialtyId }, data: { isActive: false } });
+    await createAppointment({ patient: p1, doctor: d1, date: '2026-12-24', status: 'EXPIRED' });
+    await visit(p1, d2, '2026-12-25', cancelled);
+    expect(await get('capacity')).toMatchObject({ booked: 1, capacity: 300, acceptingDoctors: 1 });
+  });
+
   it('tháng này: đếm ngày làm việc và so với kỳ liền trước cùng độ dài', async () => {
     const { d1, p1 } = await clinic();
     await visit(p1, d1, '2026-12-14');

@@ -30,7 +30,9 @@ function groupByTime(appointments: Appointment[], now: Date = new Date()) {
 
   for (const item of [...appointments].sort(byDateAndSlot)) {
     // Mục 5.24: phiếu chờ thanh toán đã quá giờ không còn thanh toán được, xếp vào Đã qua.
-    const expired = item.status === 'PENDING_PAYMENT' && isSlotEnded(item.date, item.timeSlot, now);
+    const expired =
+      item.status === 'EXPIRED' ||
+      (item.status === 'PENDING_PAYMENT' && isSlotEnded(item.date, item.timeSlot, now));
 
     if (expired || item.date < today) groups.past.push(item);
     else if (item.date > today) groups.upcoming.push(item);
@@ -62,6 +64,7 @@ export async function listPatientAppointments(
     PENDING_PAYMENT: 0,
     PAID: 0,
     CANCELLED: 0,
+    EXPIRED: 0,
   };
   for (const item of appointments) counts[item.status] += 1;
 

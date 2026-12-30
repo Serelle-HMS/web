@@ -108,7 +108,8 @@ export type Appointment = AppointmentDto;
 export function toAppointmentDto(row: AppointmentWithRelations): Appointment {
   return {
     id: row.id,
-    status: row.status,
+    status:
+      row.status === 'PENDING_PAYMENT' && row.holdExpiresAt <= new Date() ? 'EXPIRED' : row.status,
     visitStatus: row.visitStatus,
     ticketNumber: row.ticketNumber,
     date: fromDbDate(row.date),

@@ -410,8 +410,7 @@ export interface SendEmailInput {
   html: string;
   /**
    * Bỏ qua bước kiểm tra trùng EmailLog (mặc định false).
-   * Dùng cho nút gửi thử ở P12 (POST /api/appointments/:id/send-reminder)
-   * và P15 (POST /api/me/medication-reminders/send-test).
+   * Dùng cho nút gửi thử ở P15 (POST /api/me/medication-reminders/send-test).
    */
   skipDedupe?: boolean;
 }
@@ -442,7 +441,10 @@ function htmlToPlainText(html: string): string {
     .trim();
 }
 
-export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+export async function sendEmail(
+  input: SendEmailInput,
+  db: Pick<Prisma.TransactionClient, 'emailLog'> = prisma,
+): Promise<SendEmailResult> {
   try {
     const dbRefDate = normalizeRefDate(input.refDate);
     const skipDedupe = input.skipDedupe ?? false;
@@ -450,7 +452,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     // Chặn gửi trùng theo (appointmentId | medicationReminderId, kind, refDate), trừ khi skipDedupe=true.
     if (!skipDedupe) {
       if (input.appointmentId !== undefined) {
-        const existing = await prisma.emailLog.findFirst({
+        const existing = await db.emailLog.findFirst({
           where: {
             kind: input.kind,
             appointmentId: input.appointmentId,
@@ -462,7 +464,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
           return { sent: false, skipped: true };
         }
       } else if (input.medicationReminderId !== undefined) {
-        const existing = await prisma.emailLog.findFirst({
+        const existing = await db.emailLog.findFirst({
           where: {
             kind: input.kind,
             medicationReminderId: input.medicationReminderId,
@@ -485,7 +487,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     if (info === null) return { sent: false, skipped: true };
 
     try {
-      await prisma.emailLog.create({
+      await db.emailLog.create({
         data: {
           kind: input.kind,
           appointmentId: input.appointmentId ?? null,
@@ -505,9 +507,8 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     }
 
     return { sent: true, skipped: false };
-  } catch (err) {
-    // Lỗi gửi email chỉ ghi log, không làm hỏng API gọi nó.
-    console.error(`[email] Gửi email thất bại (kind=${input.kind}, to=${input.to}):`, err);
+  } catch {
+    console.error(`[email] Không gửi hoặc ghi nhận được email (kind=${input.kind}).`);
     return { sent: false, skipped: false };
   }
 }

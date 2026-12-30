@@ -14,6 +14,6 @@ emailRouter.post(
   async (req, res) => {
     const { id } = sendReminderParamsSchema.parse(req.params);
     const result = await sendAppointmentReminderDemo(req.user!.patientId, id);
-    res.status(202).json(result);
+    res.status(result.status === 'sending' ? 202 : 200).json(result);
   },
 );

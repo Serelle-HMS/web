@@ -95,7 +95,7 @@ describe('p12-email — gửi thử email nhắc lịch và cron nhắc lịch h
       );
     });
 
-    it('trả 202, gửi ngay email tiếng Việt có dấu và bấm lại nhiều lần không bị chặn trùng (skipDedupe)', async () => {
+    it('trả đúng trạng thái gửi và không gửi lại khi phiếu đã có email nhắc', async () => {
       const specialty = await createSpecialty({ name: 'Thần kinh', price: 300_000 });
       const { doctor } = await createDoctor({
         specialty,
@@ -118,10 +118,10 @@ describe('p12-email — gửi thử email nhắc lịch và cron nhắc lịch h
       });
 
       const firstRes = await apiAs(patientUser).post(`/api/appointments/${appt.id}/send-reminder`);
-      expect(firstRes.status).toBe(202);
+      expect(firstRes.status).toBe(200);
       expect(firstRes.body).toEqual({
         sent: true,
-        to: 'hoathi@serelle.test',
+        status: 'sent',
         appointmentId: appt.id,
       });
       expect(outbox).toHaveLength(1);
@@ -140,15 +140,15 @@ describe('p12-email — gửi thử email nhắc lịch và cron nhắc lịch h
       });
       expect(logsAfterFirst).toHaveLength(1);
 
-      // Bấm nút demo lần thứ 2 -> vẫn trả 202 và gửi thêm email, không lỗi P2002
+      // Bấm lại chỉ nhận trạng thái đã gửi, không tạo email mới.
       const secondRes = await apiAs(patientUser).post(`/api/appointments/${appt.id}/send-reminder`);
-      expect(secondRes.status).toBe(202);
+      expect(secondRes.status).toBe(200);
       expect(secondRes.body).toEqual({
-        sent: true,
-        to: 'hoathi@serelle.test',
+        sent: false,
+        status: 'already_sent',
         appointmentId: appt.id,
       });
-      expect(outbox).toHaveLength(2);
+      expect(outbox).toHaveLength(1);
     });
   });
 

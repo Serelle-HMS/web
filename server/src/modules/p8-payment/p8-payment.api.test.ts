@@ -12,6 +12,58 @@ import { outbox } from '../../test/mail.js';
 import { freezeTime } from '../../test/time.js';
 
 describe('p8-payment — thông tin chuyển khoản và xác nhận thanh toán mô phỏng', () => {
+  it('giải phóng chỗ hết hạn và không tạo giao dịch cho phiếu cũ', async () => {
+    freezeTime('2026-12-07T08:00:00+07:00');
+    const { doctor } = await createDoctor();
+    const { user } = await createPatient();
+    const body = {
+      doctorId: doctor.id,
+      date: '2026-12-08',
+      timeSlot: '09:00',
+      hasInsurance: false,
+    };
+    const first = await apiAs(user).post('/api/appointments').send(body);
+    expect(first.status).toBe(201);
+    freezeTime('2026-12-07T08:15:00+07:00');
+    const slots = await apiAs(user).get(`/api/doctors/${doctor.id}/slots?date=${body.date}`);
+    expect(slots.body).toContainEqual(expect.objectContaining({ timeSlot: '09:00', booked: 0 }));
+    const requests = await Promise.all([
+      apiAs(user).post(`/api/appointments/${first.body.id}/pay`).send({ method: 'QR' }),
+      apiAs(user).post('/api/appointments').send(body),
+    ]);
+    expectApiError(requests[0]!, 409, 'HOLD_EXPIRED');
+    expect(requests[1]!.status).toBe(201);
+    expect(await prisma.payment.count({ where: { appointmentId: first.body.id } })).toBe(0);
+    const detail = await apiAs(user).get(`/api/appointments/${first.body.id}`);
+    expect(detail.body).toMatchObject({ status: 'EXPIRED', ticketNumber: null });
+  });
+
+  it('thanh toán và hủy đồng thời kết thúc ở trạng thái đồng nhất', async () => {
+    freezeTime('2026-12-07T08:00:00+07:00');
+    const { doctor } = await createDoctor();
+    const { user, patient } = await createPatient();
+    const item = await createAppointment({ patient, doctor, date: '2026-12-08' });
+    const route = `/api/appointments/${item.id}`;
+    const [pay, cancel] = await Promise.all([
+      apiAs(user)
+        .post(route + '/pay')
+        .send({ method: 'QR' }),
+      apiAs(user).post(route + '/cancel'),
+    ]);
+    expect(cancel.status).toBe(200);
+    expect([200, 409]).toContain(pay.status);
+    const result = await prisma.appointment.findUniqueOrThrow({
+      where: { id: item.id },
+      include: { payment: true },
+    });
+    expect(result).toMatchObject({ status: 'CANCELLED', visitStatus: null });
+    if (pay.status === 200) {
+      expect(result.payment).toMatchObject({ status: 'REFUNDED', amount: item.price });
+    } else {
+      expect(result.payment).toBeNull();
+    }
+  });
+
   describe('GET /api/appointments/:id/payment-info', () => {
     it('trả 200 đúng thông tin chuyển khoản và transferContent cho phiếu PENDING_PAYMENT của chính mình', async () => {
       freezeTime('2026-12-04T08:00:00+07:00');

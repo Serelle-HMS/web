@@ -40,6 +40,7 @@ enum AppointmentStatus {
   PENDING_PAYMENT
   PAID
   CANCELLED
+  EXPIRED
 }
 
 enum VisitStatus {
@@ -164,6 +165,7 @@ model Appointment {
   ticketNumber Int?
   createdAt    DateTime          @default(now())
   cancelledAt  DateTime?
+  holdExpiresAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP + '00:15:00'::interval)"))
 
   patient             Patient              @relation(fields: [patientId], references: [id], onDelete: Cascade)
   doctor              Doctor               @relation(fields: [doctorId], references: [id])
@@ -177,6 +179,7 @@ model Appointment {
   @@index([doctorId, date, timeSlot])
   @@index([patientId, date, timeSlot])
   @@index([patientId, status])
+  @@index([status, holdExpiresAt])
 }
 
 model Payment {
