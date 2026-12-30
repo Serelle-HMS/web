@@ -2,7 +2,7 @@
 
 ## Khách và bệnh nhân
 
-Dùng Lexend, có Plus Jakarta Sans làm fallback. Token trong `client/src/index.css` được đặt ở `.site-shell`. Nút chính dùng teal `#007889`, tiêu đề và liên kết dùng `#07556b`. Mực, nền, viền và màu trạng thái lấy từ token theo vai trò. Cổng bác sĩ và admin giữ layout, font và palette của main.
+Dùng Lexend, có Plus Jakarta Sans làm fallback. Token trong `client/src/index.css` được đặt ở `.site-shell`. Nút chính và tiêu đề dùng tím chàm `#2f265f` (chữ trên nút màu trắng), trạng thái hover dùng `#473a86`, điểm nhấn dùng tím `#6e56cf`, nền nhạt dùng `#ebe4ff` và `#f4f0fe`. Mực, nền, viền và màu trạng thái lấy từ token theo vai trò. Cổng bác sĩ và admin giữ layout, font và palette của main.
 
 Header và footer dùng chung cho khách và bệnh nhân. Năm mục điều hướng là Chuyên khoa, Đội ngũ bác sĩ, Hướng dẫn, Gói khám và Góc sức khỏe. Menu bệnh nhân gồm Tổng quan, Hồ sơ cá nhân, Lịch hẹn, Kết quả & đơn thuốc và Đăng xuất. Footer dẫn đến Về chúng tôi.
 

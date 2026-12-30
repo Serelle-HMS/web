@@ -703,7 +703,7 @@ export function PatientResultsPage() {
                         {amendmentsQuery.data.map((req) => (
                           <div
                             key={req.id}
-                            className="rounded-xl border border-line bg-[#fafcfd] p-3.5 text-[13.5px]"
+                            className="rounded-xl border border-line bg-[#fcfbfe] p-3.5 text-[13.5px]"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">
@@ -739,7 +739,7 @@ export function PatientResultsPage() {
                               Lý do: {req.reason}
                             </p>
                             {req.reviewerNote && (
-                              <p className="mt-2 mb-0 rounded-lg border border-[#e3eef1] bg-white px-3 py-2 text-[12.5px] text-ink-secondary">
+                              <p className="mt-2 mb-0 rounded-lg border border-[#eceaf6] bg-white px-3 py-2 text-[12.5px] text-ink-secondary">
                                 <strong className="text-ink">Phản hồi từ {req.reviewedBy}:</strong>{' '}
                                 {req.reviewerNote}
                               </p>
@@ -778,7 +778,7 @@ export function PatientResultsPage() {
             createAmendmentMutation.mutate();
           }}
         >
-          <p className="m-0 rounded-xl border border-[#d6e6ea] bg-[#f6fbfc] px-3.5 py-2.5 text-[13px] text-brand-ink">
+          <p className="m-0 rounded-xl border border-[#e2e0f1] bg-[#faf9fe] px-3.5 py-2.5 text-[13px] text-brand-ink">
             Bạn chỉ gửi phản hồi để bác sĩ phụ trách đối chiếu và phát hành phiên bản mới; nội dung
             bệnh án gốc luôn được bảo toàn theo quy định.
           </p>

@@ -37,7 +37,7 @@ function HLetterGraphic() {
       </defs>
       <path d="M18 199.062L0 210H108L88 199.062H18Z" fill="url(#h-shadow-l)" />
       <path d="M144 199.062L126 210H232L214 199.062H144Z" fill="url(#h-shadow-r)" />
-      <path d="M36 0H69.2V85H162.8V0H196V199.945H162.8V113H69.2V199.945H36V0Z" fill="#01A1BC" />
+      <path d="M36 0H69.2V85H162.8V0H196V199.945H162.8V113H69.2V199.945H36V0Z" fill="#6e56cf" />
     </svg>
   );
 }
@@ -64,7 +64,7 @@ function LLetterGraphic() {
         </linearGradient>
       </defs>
       <path d="M48 199.062L8 210H196L156 199.062H48Z" fill="url(#l-shadow)" />
-      <path d="M48 0H81.2V171.919H164V199.945H48V0Z" fill="#01A1BC" />
+      <path d="M48 0H81.2V171.919H164V199.945H48V0Z" fill="#6e56cf" />
     </svg>
   );
 }

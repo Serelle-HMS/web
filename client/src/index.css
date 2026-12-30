@@ -35,11 +35,11 @@
 }
 
 @theme {
-  --color-brand: #007889;
-  --color-brand-hover: #005e70;
-  --color-brand-ink: #07556b;
-  --color-brand-tint: #d6eef0;
-  --color-brand-wash: #eef8f9;
+  --color-brand: #2f265f;
+  --color-brand-hover: #473a86;
+  --color-brand-ink: #2f265f;
+  --color-brand-tint: #ebe4ff;
+  --color-brand-wash: #f4f0fe;
 
   --color-forest: var(--color-brand);
   --color-forest-hover: var(--color-brand-hover);
@@ -51,19 +51,19 @@
   --color-jade-text: var(--color-brand-ink);
 
   --color-canvas: #ffffff;
-  --color-paper: #f4f8f8;
+  --color-paper: #faf8ff;
   --color-header: #ffffff;
   --color-surface: #ffffff;
-  --color-mist: #e0eff0;
+  --color-mist: #ebe9f8;
 
-  --color-line: #cfdfe2;
-  --color-line-strong: #68848b;
+  --color-line: #dcd6f0;
+  --color-line-strong: #7e7b92;
 
-  --color-ink: #182f37;
-  --color-ink-secondary: #485f65;
-  --color-ink-muted: #4d646a;
+  --color-ink: #231c45;
+  --color-ink-secondary: #5d5680;
+  --color-ink-muted: #615a84;
   --color-ink-on-brand: #ffffff;
-  --color-ink-on-brand-muted: #e2f5f7;
+  --color-ink-on-brand-muted: #ebe4ff;
 
   --color-success-text: #2e6a4c;
   --color-success-bg: #e2eee4;
@@ -299,7 +299,14 @@ main :is(a, button, input, select, [tabindex], summary):not(.home-v46__stage *) 
   padding: var(--site-space) var(--site-gutter) calc(var(--site-space) * 1.5);
 }
 
-.site-main:has(.specialty-directory, .doctor-directory, .package-catalog, .health-library, .booking-template, .package-detail) {
+.site-main:has(
+  .specialty-directory,
+  .doctor-directory,
+  .package-catalog,
+  .health-library,
+  .booking-template,
+  .package-detail
+) {
   --site-content-max: var(--site-wide-max);
 }
 

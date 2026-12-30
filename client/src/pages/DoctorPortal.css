@@ -1,7 +1,7 @@
 /* ==========================================================================
    Doctor Dashboard Portal (Cổng Bác sĩ SERELLE)
    Visual language aligned with Admin Dashboard:
-   Crisp #ffffff cards on #f4f8f8 paper, #006170 teal shell, soft pastel pills,
+   Crisp #ffffff cards on #faf8ff paper, #473a86 teal shell, soft pastel pills,
    tabular numerals, zero permanent underlines.
    ========================================================================== */
 
@@ -65,9 +65,9 @@
   gap: 12px;
   padding: 16px 18px;
   border-radius: 14px;
-  border: 1px solid #dce7ea;
+  border: 1px solid #e5e3ef;
   background: var(--color-surface);
-  box-shadow: 0 1px 3px rgba(24, 47, 55, 0.03);
+  box-shadow: 0 1px 3px rgba(35, 28, 69, 0.03);
 }
 
 .doc-kpi-card__label {
@@ -102,9 +102,9 @@
 /* Standard Dashboard Card (no overflow: hidden so popovers/datepickers aren't clipped) */
 .doc-card {
   border-radius: 14px;
-  border: 1px solid #dce7ea;
+  border: 1px solid #e5e3ef;
   background: var(--color-surface);
-  box-shadow: 0 1px 4px rgba(24, 47, 55, 0.03);
+  box-shadow: 0 1px 4px rgba(35, 28, 69, 0.03);
 }
 
 .doc-card__head {
@@ -114,7 +114,7 @@
   justify-content: space-between;
   gap: 10px 16px;
   padding: 16px 20px;
-  border-bottom: 1px solid #ebf2f4;
+  border-bottom: 1px solid #f0eff7;
   border-radius: 14px 14px 0 0;
 }
 
@@ -146,7 +146,7 @@
   gap: 12px;
   padding: 14px 18px;
   border-radius: 14px;
-  border: 1px solid #dce7ea;
+  border: 1px solid #e5e3ef;
   background: var(--color-surface);
 }
 
@@ -160,7 +160,7 @@
 .doc-input,
 .doc-select,
 .doc-textarea {
-  border: 1px solid #cfdfe2;
+  border: 1px solid #dcd6f0;
   border-radius: 10px;
   background: #ffffff;
   color: var(--color-ink);
@@ -190,7 +190,7 @@
 .doc-textarea:focus {
   outline: none;
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(0, 120, 137, 0.12);
+  box-shadow: 0 0 0 3px rgba(47, 38, 95, 0.12);
 }
 
 .doc-search-wrap {
@@ -219,7 +219,7 @@
   min-height: 38px;
   padding: 6px 14px;
   border-radius: 10px;
-  border: 1px solid #cfdfe2;
+  border: 1px solid #dcd6f0;
   background: #ffffff;
   color: var(--color-ink);
   font-size: 13.5px;
@@ -291,8 +291,8 @@
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
-  background: #eff5f6;
-  border: 1px solid #dce7ea;
+  background: #f4f3f9;
+  border: 1px solid #e5e3ef;
 }
 
 .doc-tabs button {
@@ -310,7 +310,7 @@
   background: #ffffff;
   color: var(--color-brand-ink);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(24, 47, 55, 0.08);
+  box-shadow: 0 1px 2px rgba(35, 28, 69, 0.08);
 }
 
 /* Dot Legend matching Admin Overview */
@@ -357,13 +357,13 @@
 }
 
 .doc-pill[data-tone='WAITING'] {
-  background: #eef4f5;
-  color: #485f65;
+  background: #f3f2f8;
+  color: #5d5680;
 }
 
 .doc-pill[data-tone='ARRIVED'] {
-  background: #e1f0fa;
-  color: #07556b;
+  background: #edebfe;
+  color: #2f265f;
 }
 
 .doc-pill[data-tone='IN_PROGRESS'] {
@@ -392,8 +392,8 @@
 
 .doc-pill[data-tone='UNDECLARED'],
 .doc-pill[data-tone='MUTED'] {
-  background: #f1f5f6;
-  color: #556a70;
+  background: #f4f4f8;
+  color: #666375;
 }
 
 /* Split Master-Detail Grid */
@@ -427,8 +427,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 9px 18px;
-  background: #f6fafb;
-  border-block: 1px solid #e4eef1;
+  background: #f9f9fd;
+  border-block: 1px solid #eceaf5;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--color-brand-ink);
@@ -447,7 +447,7 @@
   width: 100%;
   padding: 13px 18px;
   border: 0;
-  border-bottom: 1px solid #edf3f5;
+  border-bottom: 1px solid #f2f1f7;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -460,11 +460,11 @@
 }
 
 .doc-queue-row:hover {
-  background: #f7fbfc;
+  background: #fafafe;
 }
 
 .doc-queue-row[data-selected='true'] {
-  background: #eaf5f7;
+  background: #f2f1fc;
 }
 
 .doc-queue-row__main {
@@ -534,8 +534,8 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--color-ink-secondary);
-  background: #f8fbfc;
-  border-bottom: 1px solid #e4eef1;
+  background: #fafafd;
+  border-bottom: 1px solid #eceaf5;
   white-space: nowrap;
 }
 
@@ -546,7 +546,7 @@
 
 .doc-table td {
   padding: 12px 16px;
-  border-bottom: 1px solid #edf3f5;
+  border-bottom: 1px solid #f2f1f7;
   font-weight: 400;
   color: var(--color-ink);
   vertical-align: middle;
@@ -562,11 +562,11 @@
 }
 
 .doc-row-btn:hover {
-  background: #f7fbfc;
+  background: #fafafe;
 }
 
 .doc-row-btn[data-selected='true'] {
-  background: #eaf5f7;
+  background: #f2f1fc;
 }
 
 .doc-row-btn[data-selected='true'] td:first-child {
@@ -594,8 +594,8 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 18px;
-  background: #f6fafb;
-  border-block: 1px solid #e4eef1;
+  background: #f9f9fd;
+  border-block: 1px solid #eceaf5;
   font-size: 13px;
   font-weight: 600;
   color: var(--color-brand-ink);
@@ -612,7 +612,7 @@
 .doc-status-btn {
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid #d4e2e6;
+  border: 1px solid #dfddec;
   background: #ffffff;
   color: var(--color-ink-secondary);
   font-size: 12.5px;
@@ -641,8 +641,8 @@
 /* MR03 Pre-visit Prep Panel */
 .doc-prep-card {
   border-radius: 12px;
-  border: 1px solid #cde4e8;
-  background: #f6fbfc;
+  border: 1px solid #dfdcf3;
+  background: #faf9fe;
   padding: 14px 16px;
   display: grid;
   gap: 10px;
@@ -688,10 +688,10 @@
 /* Google Calendar-style Week Grid (D2) — zero border-left stripe */
 .doc-gcal {
   border-radius: 14px;
-  border: 1px solid #dce7ea;
+  border: 1px solid #e5e3ef;
   background: var(--color-surface);
   overflow-x: auto;
-  box-shadow: 0 1px 3px rgba(24, 47, 55, 0.03);
+  box-shadow: 0 1px 3px rgba(35, 28, 69, 0.03);
 }
 
 .doc-gcal__topbar {
@@ -700,7 +700,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 18px;
-  border-bottom: 1px solid #dce7ea;
+  border-bottom: 1px solid #e5e3ef;
   background: #ffffff;
 }
 
@@ -772,9 +772,9 @@
 
 .doc-gcal__corner {
   padding: 14px 12px;
-  border-bottom: 1px solid #dce7ea;
-  border-right: 1px solid #e7eff2;
-  background: #f8fbfc;
+  border-bottom: 1px solid #e5e3ef;
+  border-right: 1px solid #edecf5;
+  background: #fafafd;
   font-size: 11.5px;
   font-weight: 600;
   color: var(--color-ink-muted);
@@ -784,9 +784,9 @@
 
 .doc-gcal__dayhead {
   padding: 12px 14px;
-  border-bottom: 1px solid #dce7ea;
-  border-right: 1px solid #e7eff2;
-  background: #f8fbfc;
+  border-bottom: 1px solid #e5e3ef;
+  border-right: 1px solid #edecf5;
+  background: #fafafd;
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -800,11 +800,11 @@
 }
 
 .doc-gcal__dayhead:hover {
-  background: #eff7f9;
+  background: #f5f4fc;
 }
 
 .doc-gcal__dayhead[data-today='true'] {
-  background: #f1f9fa;
+  background: #f7f6fe;
 }
 
 .doc-gcal__dow {
@@ -842,9 +842,9 @@
 
 .doc-gcal__time {
   padding: 14px 12px;
-  border-bottom: 1px solid #ebf2f4;
-  border-right: 1px solid #e7eff2;
-  background: #fafcfd;
+  border-bottom: 1px solid #f0eff7;
+  border-right: 1px solid #edecf5;
+  background: #fcfbfe;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--color-ink-secondary);
@@ -863,13 +863,13 @@
 
 .doc-gcal__cell {
   padding: 8px;
-  border-bottom: 1px solid #ebf2f4;
-  border-right: 1px solid #e7eff2;
+  border-bottom: 1px solid #f0eff7;
+  border-right: 1px solid #edecf5;
   background: #ffffff;
 }
 
 .doc-gcal__cell[data-today='true'] {
-  background: #fafdfe;
+  background: #fcfcff;
 }
 
 .doc-gcal__cell:nth-child(6n) {
@@ -883,8 +883,8 @@
   min-height: 84px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid #dce8ec;
-  background: #f5fbfc;
+  border: 1px solid #e5e4f1;
+  background: #faf9ff;
   text-decoration: none;
   color: var(--color-ink);
   transition:
@@ -896,9 +896,9 @@
 
 .doc-gcal__event:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(7, 85, 107, 0.08);
+  box-shadow: 0 4px 12px rgba(47, 38, 95, 0.08);
   border-color: var(--color-brand);
-  background: #edf8f9;
+  background: #f5f4ff;
 }
 
 .doc-gcal__event[data-state='ALMOST_FULL'] {
@@ -922,8 +922,8 @@
 }
 
 .doc-gcal__event[data-empty='true'] {
-  background: #f8fafb;
-  border-color: #e4ecef;
+  background: #faf9fc;
+  border-color: #eae9f2;
 }
 
 .doc-gcal__event-top {
@@ -960,7 +960,7 @@
 }
 
 .doc-gcal__event[data-empty='true'] .doc-gcal__dot {
-  background: #9cb2b8;
+  background: #adabbe;
 }
 
 .doc-gcal__state-text {
@@ -992,7 +992,7 @@
 .doc-cap-bar {
   height: 5px;
   border-radius: 999px;
-  background: rgba(24, 47, 55, 0.08);
+  background: rgba(35, 28, 69, 0.08);
   overflow: hidden;
 }
 
@@ -1016,8 +1016,8 @@
   gap: 10px;
   padding: 13px 14px;
   border-radius: 12px;
-  border: 1px solid #d5e5e9;
-  background: #f7fbfc;
+  border: 1px solid #e1dff0;
+  background: #fafafe;
 }
 
 .doc-workflow-steps {
@@ -1032,7 +1032,7 @@
   font-size: 11.5px;
   font-weight: 600;
   text-align: center;
-  background: #ebf2f4;
+  background: #f0eff7;
   color: var(--color-ink-muted);
 }
 
@@ -1059,8 +1059,8 @@
   gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid #cfe0e4;
-  background: #f7fbfc;
+  border: 1px solid #dcdaeb;
+  background: #fafafe;
   color: var(--color-brand-ink);
   font-size: 12px;
   font-weight: 500;
@@ -1081,8 +1081,8 @@
   gap: 8px;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid #e1ecef;
-  background: #fafcfd;
+  border: 1px solid #eae8f4;
+  background: #fcfbfe;
 }
 
 .doc-editor-row .doc-input,
@@ -1120,8 +1120,8 @@
 
 .doc-img-card {
   border-radius: 10px;
-  border: 1px solid #dce7ea;
-  background: #fafcfd;
+  border: 1px solid #e5e3ef;
+  background: #fcfbfe;
   overflow: hidden;
   display: grid;
 }
@@ -1203,7 +1203,7 @@
 
 .doc-detail-section {
   padding: 16px 20px;
-  border-bottom: 1px solid #ebf2f4;
+  border-bottom: 1px solid #f0eff7;
 }
 
 .doc-detail-section:last-child {
@@ -1211,7 +1211,7 @@
 }
 
 .doc-detail-section--foot {
-  background: #fafcfd;
+  background: #fcfbfe;
   border-radius: 0 0 14px 14px;
 }
 
@@ -1252,9 +1252,9 @@
 /* Unified Patient Clinical Identity Banner (Tier 1 Safety + Identity) */
 .doc-patient-banner {
   border-radius: 14px;
-  border: 1px solid #d5e4e8;
+  border: 1px solid #e1dfee;
   background: var(--color-surface);
-  box-shadow: 0 1px 4px rgba(24, 47, 55, 0.03);
+  box-shadow: 0 1px 4px rgba(35, 28, 69, 0.03);
 }
 
 .doc-patient-banner__top {
@@ -1264,7 +1264,7 @@
   justify-content: space-between;
   gap: 12px 20px;
   padding: 16px 22px;
-  border-bottom: 1px solid #ebf2f4;
+  border-bottom: 1px solid #f0eff7;
 }
 
 .doc-patient-banner__meta {
@@ -1273,7 +1273,7 @@
   gap: 12px 20px;
   padding: 14px 22px;
   margin: 0;
-  background: #fafcfd;
+  background: #fcfbfe;
 }
 
 .doc-patient-banner__meta dt {
@@ -1293,20 +1293,20 @@
 
 .doc-patient-banner__safety {
   padding: 12px 22px 16px;
-  border-top: 1px solid #ebf2f4;
+  border-top: 1px solid #f0eff7;
 }
 
 /* Unified Clinical Chart Sheet (single workspace card with clean horizontal section dividers) */
 .doc-sheet {
   border-radius: 14px;
-  border: 1px solid #dce7ea;
+  border: 1px solid #e5e3ef;
   background: var(--color-surface);
-  box-shadow: 0 1px 4px rgba(24, 47, 55, 0.03);
+  box-shadow: 0 1px 4px rgba(35, 28, 69, 0.03);
 }
 
 .doc-sheet__section {
   padding: 20px 22px;
-  border-bottom: 1px solid #e7f0f2;
+  border-bottom: 1px solid #eeedf6;
   display: grid;
   gap: 14px;
 }
@@ -1358,7 +1358,7 @@
   justify-content: space-between;
   gap: 14px;
   padding-top: 16px;
-  border-top: 1px solid #e7f0f2;
+  border-top: 1px solid #eeedf6;
 }
 
 .doc-publish-hint {
@@ -1374,7 +1374,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-radius: 14px;
-  border: 1px solid #dce7ea;
+  border: 1px solid #e5e3ef;
   background: var(--color-surface);
   overflow: hidden;
 }
@@ -1385,7 +1385,7 @@
   gap: 3px;
   padding: 14px 18px;
   border: 0;
-  border-right: 1px solid #ebf2f4;
+  border-right: 1px solid #f0eff7;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -1397,7 +1397,7 @@
 }
 
 .doc-summary-strip__item:hover {
-  background: #f7fbfc;
+  background: #fafafe;
 }
 
 .doc-summary-strip__item[data-active='true'] {
@@ -1452,7 +1452,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .doc-summary-strip__item {
-    border-bottom: 1px solid #ebf2f4;
+    border-bottom: 1px solid #f0eff7;
   }
   .doc-kv-grid--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

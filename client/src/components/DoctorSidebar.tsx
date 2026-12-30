@@ -73,18 +73,18 @@ export function DoctorSidebar({
   };
 
   return (
-    <aside className="doctor-nav flex w-[248px] shrink-0 flex-col justify-between bg-[#006170] px-3.5 py-5 text-white">
+    <aside className="doctor-nav flex w-[248px] shrink-0 flex-col justify-between bg-[#473a86] px-3.5 py-5 text-white">
       <div className="flex flex-col gap-6">
         <div className="px-2.5">
           <NavLink to="/bac-si/lich-hen" aria-label="Cổng bác sĩ SERELLE" className="block">
             <Logo tone="ivory" />
           </NavLink>
-          <p className="mt-1 text-[12px] font-medium text-[#b8e2e8]">Cổng bác sĩ</p>
+          <p className="mt-1 text-[12px] font-medium text-[#d5ccfa]">Cổng bác sĩ</p>
         </div>
 
         <nav aria-label="Điều hướng bác sĩ" className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#9dd5dd]">
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#c2b5f5]">
               Khám bệnh
             </p>
             {PRIMARY_ITEMS.map(({ to, label, icon: Icon, showBadge }) => (
@@ -95,8 +95,8 @@ export function DoctorSidebar({
                   [
                     'flex items-center justify-between rounded-[10px] px-3 py-2.5 text-[14px] transition-colors',
                     isActive
-                      ? 'bg-white font-semibold text-[#07556b] shadow-xs'
-                      : 'font-medium text-[#e0f4f6] hover:bg-white/12 hover:text-white',
+                      ? 'bg-white font-semibold text-[#2f265f] shadow-xs'
+                      : 'font-medium text-[#efedff] hover:bg-white/12 hover:text-white',
                   ].join(' ')
                 }
               >
@@ -110,7 +110,7 @@ export function DoctorSidebar({
                       <span
                         className={[
                           'inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
-                          isActive ? 'bg-[#d6eef0] text-[#07556b]' : 'bg-white/18 text-white',
+                          isActive ? 'bg-[#ebe4ff] text-[#2f265f]' : 'bg-white/18 text-white',
                         ].join(' ')}
                       >
                         {todayCount}
@@ -125,7 +125,7 @@ export function DoctorSidebar({
           <div className="h-px w-full bg-white/14" />
 
           <div className="flex flex-col gap-1">
-            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#9dd5dd]">
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#c2b5f5]">
               Tra cứu lâm sàng
             </p>
             {SECONDARY_ITEMS.map(({ to, label, icon: Icon, badgeKey }) => (
@@ -136,8 +136,8 @@ export function DoctorSidebar({
                   [
                     'flex items-center justify-between gap-2 rounded-[10px] px-3 py-2.5 text-[14px] transition-colors',
                     isActive
-                      ? 'bg-white font-semibold text-[#07556b] shadow-xs'
-                      : 'font-medium text-[#e0f4f6] hover:bg-white/12 hover:text-white',
+                      ? 'bg-white font-semibold text-[#2f265f] shadow-xs'
+                      : 'font-medium text-[#efedff] hover:bg-white/12 hover:text-white',
                   ].join(' ')
                 }
               >
@@ -154,8 +154,8 @@ export function DoctorSidebar({
                           className={[
                             'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
                             isActive
-                              ? 'bg-[#d6eef0] text-[#07556b]'
-                              : 'bg-[#f59e0b] text-[#182f37]',
+                              ? 'bg-[#ebe4ff] text-[#2f265f]'
+                              : 'bg-[#f59e0b] text-[#231c45]',
                           ].join(' ')}
                         >
                           {pendingAmendmentsCount}
@@ -188,13 +188,13 @@ export function DoctorSidebar({
               className="h-9 w-9 shrink-0 rounded-full bg-mist object-cover object-top"
             />
           ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/90 text-[13px] font-semibold text-[#07556b]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/90 text-[13px] font-semibold text-[#2f265f]">
               {getInitials(displayName, user?.email ?? 'BS')}
             </div>
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-semibold text-white">{displayName}</p>
-            <p className="truncate text-[11.5px] text-[#bfe6ec]">
+            <p className="truncate text-[11.5px] text-[#ded8fe]">
               {specialtyName ?? user?.email ?? 'Hồ sơ bác sĩ'}
             </p>
           </div>
@@ -204,7 +204,7 @@ export function DoctorSidebar({
           type="button"
           disabled={loggingOut}
           onClick={handleLogout}
-          className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[14px] font-medium text-[#d8f1f4] transition-colors hover:bg-white/12 hover:text-white cursor-pointer disabled:opacity-50"
+          className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[14px] font-medium text-[#ebe8ff] transition-colors hover:bg-white/12 hover:text-white cursor-pointer disabled:opacity-50"
         >
           <LogOut size={18} strokeWidth={1.85} className="shrink-0" />
           <span>Đăng xuất</span>

@@ -879,7 +879,7 @@ export function AdminSpecialtiesPage() {
               </p>
             </div>
 
-            <div className="flex items-center justify-between rounded-[10px] border border-[#dce7ea] bg-[#f8fbfc] px-3.5 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-[#e5e3ef] bg-[#fafafd] px-3.5 py-2.5">
               <div>
                 <strong className="block text-[13px] text-ink">Đang nhận khám</strong>
                 <span className="text-[12px] text-ink-secondary">
@@ -1025,7 +1025,7 @@ export function AdminSpecialtiesPage() {
               </p>
             </div>
 
-            <div className="flex items-center justify-between rounded-[10px] border border-[#dce7ea] bg-[#f8fbfc] px-3.5 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-[#e5e3ef] bg-[#fafafd] px-3.5 py-2.5">
               <div>
                 <strong className="block text-[13px] text-ink">Đang áp dụng gói</strong>
                 <span className="text-[12px] text-ink-secondary">
@@ -2297,7 +2297,7 @@ export function AdminArticlesPage() {
               <span>· {previewArticle.readingMinutes} phút đọc</span>
             </div>
             <p className="m-0 font-medium text-ink-secondary">{previewArticle.excerpt}</p>
-            <div className="grid gap-2.5 border-t border-[#ebf2f4] pt-3">
+            <div className="grid gap-2.5 border-t border-[#f0eff7] pt-3">
               {previewArticle.content.split('\n\n').map((block, i) =>
                 block.startsWith('## ') ? (
                   <h3 key={i} className="m-0 mt-1 text-[16px] font-bold text-brand-ink">
@@ -2310,7 +2310,7 @@ export function AdminArticlesPage() {
                 ),
               )}
             </div>
-            <p className="mt-2 rounded-lg bg-[#f6fafb] px-3 py-2 text-[12px] text-ink-secondary">
+            <p className="mt-2 rounded-lg bg-[#f9f9fd] px-3 py-2 text-[12px] text-ink-secondary">
               Đội ngũ SERELLE · Nội dung chỉ để tham khảo, không thay thế chẩn đoán của bác sĩ.
             </p>
           </div>

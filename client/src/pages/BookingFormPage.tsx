@@ -585,7 +585,7 @@ export function BookingFormPage() {
               <h2 id="booking-visit">Thông tin buổi khám</h2>
 
               {followUpFrom && !isPackageMode && specialty && doctor && (
-                <div className="mb-4 rounded-xl border border-[#bde0e6] bg-[#eef8f9] px-4 py-3 text-[13.5px] leading-relaxed text-brand-ink">
+                <div className="mb-4 rounded-xl border border-[#d9d4f6] bg-[#f4f0fe] px-4 py-3 text-[13.5px] leading-relaxed text-brand-ink">
                   <div>
                     <strong>
                       Đặt lịch tái khám theo lượt khám SL-

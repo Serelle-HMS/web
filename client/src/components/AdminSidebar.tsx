@@ -50,18 +50,18 @@ export function AdminSidebar() {
   };
 
   return (
-    <aside className="doctor-nav flex w-[248px] shrink-0 flex-col justify-between bg-[#006170] px-3.5 py-5 text-white">
+    <aside className="doctor-nav flex w-[248px] shrink-0 flex-col justify-between bg-[#473a86] px-3.5 py-5 text-white">
       <div className="flex flex-col gap-6">
         <div className="px-2.5">
           <NavLink to="/admin" aria-label="Cổng quản trị SERELLE" className="block">
             <Logo tone="ivory" />
           </NavLink>
-          <p className="mt-1 text-[12px] font-medium text-[#b8e2e8]">Cổng quản trị</p>
+          <p className="mt-1 text-[12px] font-medium text-[#d5ccfa]">Cổng quản trị</p>
         </div>
 
         <nav aria-label="Điều hướng quản trị" className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#9dd5dd]">
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#c2b5f5]">
               Quản lý
             </p>
             {PRIMARY_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -73,8 +73,8 @@ export function AdminSidebar() {
                   [
                     'flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[14px] transition-colors',
                     isActive
-                      ? 'bg-white font-semibold text-[#07556b] shadow-xs'
-                      : 'font-medium text-[#e0f4f6] hover:bg-white/12 hover:text-white',
+                      ? 'bg-white font-semibold text-[#2f265f] shadow-xs'
+                      : 'font-medium text-[#efedff] hover:bg-white/12 hover:text-white',
                   ].join(' ')
                 }
               >
@@ -87,7 +87,7 @@ export function AdminSidebar() {
           <div className="h-px w-full bg-white/14" />
 
           <div className="flex flex-col gap-1">
-            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#9dd5dd]">
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#c2b5f5]">
               Hệ thống
             </p>
             {SYSTEM_ITEMS.map(({ to, label, icon: Icon }) => (
@@ -98,8 +98,8 @@ export function AdminSidebar() {
                   [
                     'flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[14px] transition-colors',
                     isActive
-                      ? 'bg-white font-semibold text-[#07556b] shadow-xs'
-                      : 'font-medium text-[#e0f4f6] hover:bg-white/12 hover:text-white',
+                      ? 'bg-white font-semibold text-[#2f265f] shadow-xs'
+                      : 'font-medium text-[#efedff] hover:bg-white/12 hover:text-white',
                   ].join(' ')
                 }
               >
@@ -119,7 +119,7 @@ export function AdminSidebar() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-semibold text-white">Quản trị viên</p>
-            <p className="truncate text-[11.5px] text-[#b8e2e8]">
+            <p className="truncate text-[11.5px] text-[#d5ccfa]">
               {user?.email ?? 'admin@serelle.test'}
             </p>
           </div>
@@ -129,7 +129,7 @@ export function AdminSidebar() {
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[#d6eef0] transition-colors hover:bg-white/12 hover:text-white disabled:opacity-50"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[#ebe4ff] transition-colors hover:bg-white/12 hover:text-white disabled:opacity-50"
         >
           <LogOut size={16} strokeWidth={1.85} />
           <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>

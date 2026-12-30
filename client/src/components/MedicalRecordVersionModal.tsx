@@ -31,17 +31,15 @@ function compareMedications(
   left: MedicalRecordVersion['prescription'],
   right: MedicalRecordVersion['prescription'],
 ) {
-  const names = new Set([
-    ...left.map((m) => m.name.trim()),
-    ...right.map((m) => m.name.trim()),
-  ]);
+  const names = new Set([...left.map((m) => m.name.trim()), ...right.map((m) => m.name.trim())]);
   return [...names].map((name) => {
     const a = left.find((m) => m.name.trim() === name) ?? null;
     const b = right.find((m) => m.name.trim() === name) ?? null;
     let change: 'ADDED' | 'REMOVED' | 'CHANGED' | 'SAME' = 'SAME';
     if (!a && b) change = 'ADDED';
     else if (a && !b) change = 'REMOVED';
-    else if (a && b && (a.dosage !== b.dosage || a.instructions !== b.instructions)) change = 'CHANGED';
+    else if (a && b && (a.dosage !== b.dosage || a.instructions !== b.instructions))
+      change = 'CHANGED';
     return { name, a, b, change };
   });
 }
@@ -51,7 +49,7 @@ function VersionSnapshotPreview({ version }: { version: MedicalRecordVersion }) 
 
   return (
     <div className="grid gap-4">
-      <div className="rounded-xl border border-[#dce7ea] bg-[#f8fbfc] p-3.5 text-[13px]">
+      <div className="rounded-xl border border-[#e5e3ef] bg-[#fafafd] p-3.5 text-[13px]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <strong className="text-brand-ink">
             Phiên bản v{version.versionNumber} ·{' '}
@@ -83,7 +81,7 @@ function VersionSnapshotPreview({ version }: { version: MedicalRecordVersion }) 
           {parsedLab.markers.length > 0 && (
             <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full border-collapse text-left text-[12.5px]">
-                <thead className="bg-[#f8fbfc] text-ink-secondary">
+                <thead className="bg-[#fafafd] text-ink-secondary">
                   <tr>
                     <th className="border-b border-line px-3 py-2 font-semibold">Chỉ số</th>
                     <th className="border-b border-line px-3 py-2 font-semibold">Kết quả</th>
@@ -92,7 +90,7 @@ function VersionSnapshotPreview({ version }: { version: MedicalRecordVersion }) 
                 </thead>
                 <tbody>
                   {parsedLab.markers.map((m, i) => (
-                    <tr key={i} className="border-b border-[#edf3f5] last:border-b-0">
+                    <tr key={i} className="border-b border-[#f2f1f7] last:border-b-0">
                       <td className="px-3 py-2 font-medium text-ink">{m.name}</td>
                       <td className="px-3 py-2 font-semibold tabular-nums text-ink">
                         {m.value} {m.unit}
@@ -105,7 +103,7 @@ function VersionSnapshotPreview({ version }: { version: MedicalRecordVersion }) 
             </div>
           )}
           {parsedLab.notes.length > 0 && (
-            <p className="mt-2 mb-0 rounded-lg border border-line bg-[#f8fbfc] px-3 py-2 text-[12.5px] text-ink-secondary">
+            <p className="mt-2 mb-0 rounded-lg border border-line bg-[#fafafd] px-3 py-2 text-[12.5px] text-ink-secondary">
               {parsedLab.notes.join(' · ')}
             </p>
           )}
@@ -135,7 +133,7 @@ function VersionSnapshotPreview({ version }: { version: MedicalRecordVersion }) 
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-[#f8fbfc] px-3 py-2 text-[12.5px] text-ink-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-[#fafafd] px-3 py-2 text-[12.5px] text-ink-secondary">
         <span>
           Ảnh đính kèm: <strong className="text-ink">{version.images.length} ảnh</strong>
         </span>
@@ -214,9 +212,7 @@ export function MedicalRecordVersionModal({
       open={open}
       onClose={onClose}
       title={
-        query.data
-          ? `Lịch sử phiên bản · ${query.data.recordCode}`
-          : 'Lịch sử phiên bản bệnh án'
+        query.data ? `Lịch sử phiên bản · ${query.data.recordCode}` : 'Lịch sử phiên bản bệnh án'
       }
       maxWidthClass="max-w-[920px]"
       actions={
@@ -233,7 +229,11 @@ export function MedicalRecordVersionModal({
               Soạn phiên bản hiệu chỉnh mới
             </button>
           )}
-          <button type="button" className="booking-button booking-button--secondary" onClick={onClose}>
+          <button
+            type="button"
+            className="booking-button booking-button--secondary"
+            onClick={onClose}
+          >
             Đóng
           </button>
         </div>
@@ -247,7 +247,7 @@ export function MedicalRecordVersionModal({
         </p>
       ) : (
         <div className="grid gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d6e6ea] bg-[#f6fbfc] px-4 py-3 text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e2e0f1] bg-[#faf9fe] px-4 py-3 text-[13px]">
             <div className="flex items-center gap-2 text-brand-ink">
               <ShieldCheck size={16} aria-hidden="true" />
               <span>
@@ -296,7 +296,7 @@ export function MedicalRecordVersionModal({
                       className={`grid gap-1 rounded-xl border p-3 text-left transition-colors cursor-pointer ${
                         active
                           ? 'border-brand bg-brand-wash'
-                          : 'border-line bg-white hover:bg-[#f8fbfc]'
+                          : 'border-line bg-white hover:bg-[#fafafd]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -309,7 +309,7 @@ export function MedicalRecordVersionModal({
                               ? 'bg-warning-bg text-warning-text'
                               : isCurrentPub
                                 ? 'bg-success-bg text-success-text'
-                                : 'bg-[#eef4f5] text-ink-secondary'
+                                : 'bg-[#f3f2f8] text-ink-secondary'
                           }`}
                         >
                           {ver.status === 'DRAFT'
@@ -377,11 +377,13 @@ export function MedicalRecordVersionModal({
               {/* So sánh Chẩn đoán */}
               <div className="rounded-xl border border-line bg-white p-3.5">
                 <div className="mb-2 flex items-center justify-between">
-                  <strong className="text-[13.5px] text-ink">1. Chẩn đoán &amp; Kết luận lâm sàng</strong>
+                  <strong className="text-[13.5px] text-ink">
+                    1. Chẩn đoán &amp; Kết luận lâm sàng
+                  </strong>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${
                       versionA.resultText === versionB.resultText
-                        ? 'bg-[#eef4f5] text-ink-secondary'
+                        ? 'bg-[#f3f2f8] text-ink-secondary'
                         : 'bg-warning-bg text-warning-text'
                     }`}
                   >
@@ -389,13 +391,13 @@ export function MedicalRecordVersionModal({
                   </span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  <div className="rounded-lg border border-[#e3eef1] bg-[#f8fbfc] p-3 text-[13px] leading-relaxed text-ink-secondary">
+                  <div className="rounded-lg border border-[#eceaf6] bg-[#fafafd] p-3 text-[13px] leading-relaxed text-ink-secondary">
                     <span className="mb-1 block text-[11px] font-semibold uppercase text-ink-muted">
                       v{versionA.versionNumber}
                     </span>
                     {versionA.resultText || 'Trống'}
                   </div>
-                  <div className="rounded-lg border border-[#cfe5e9] bg-[#f2fafb] p-3 text-[13px] leading-relaxed text-ink">
+                  <div className="rounded-lg border border-[#e0ddf3] bg-[#f8f7ff] p-3 text-[13px] leading-relaxed text-ink">
                     <span className="mb-1 block text-[11px] font-semibold uppercase text-brand-ink">
                       v{versionB.versionNumber}
                     </span>
@@ -413,7 +415,7 @@ export function MedicalRecordVersionModal({
                   {rxDiff.map((item) => (
                     <div
                       key={item.name}
-                      className="grid grid-cols-1 gap-2 rounded-lg border border-[#e5eef1] px-3 py-2 text-[12.5px] md:grid-cols-[180px_1fr_1fr]"
+                      className="grid grid-cols-1 gap-2 rounded-lg border border-[#ecebf5] px-3 py-2 text-[12.5px] md:grid-cols-[180px_1fr_1fr]"
                     >
                       <div>
                         <strong className="block text-ink">{item.name}</strong>
@@ -425,7 +427,7 @@ export function MedicalRecordVersionModal({
                                 ? 'bg-danger-bg text-danger-text'
                                 : item.change === 'CHANGED'
                                   ? 'bg-warning-bg text-warning-text'
-                                  : 'bg-[#eef4f5] text-ink-secondary'
+                                  : 'bg-[#f3f2f8] text-ink-secondary'
                           }`}
                         >
                           {item.change === 'ADDED'
@@ -454,7 +456,7 @@ export function MedicalRecordVersionModal({
                   3. Cận lâm sàng, Ảnh &amp; Tái khám
                 </strong>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  <div className="rounded-lg border border-[#e3eef1] bg-[#f8fbfc] p-3">
+                  <div className="rounded-lg border border-[#eceaf6] bg-[#fafafd] p-3">
                     <span className="mb-1 block text-[11px] font-semibold uppercase text-ink-muted">
                       v{versionA.versionNumber}
                     </span>
@@ -466,7 +468,7 @@ export function MedicalRecordVersionModal({
                       {versionA.followUpDate ? formatDateVN(versionA.followUpDate) : 'Không'}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-[#cfe5e9] bg-[#f2fafb] p-3">
+                  <div className="rounded-lg border border-[#e0ddf3] bg-[#f8f7ff] p-3">
                     <span className="mb-1 block text-[11px] font-semibold uppercase text-brand-ink">
                       v{versionB.versionNumber}
                     </span>

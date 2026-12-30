@@ -70,7 +70,7 @@
   flex-direction: column;
   padding: clamp(20px, 2.4vw, 28px);
   border-radius: 16px;
-  border: 1px solid #e3ecef;
+  border: 1px solid #eae9f3;
   background: #ffffff;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
 }
@@ -104,7 +104,7 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #f5f9fa;
+  background: #f8f8fc;
   color: var(--color-brand);
 }
 
@@ -180,7 +180,10 @@
   font-size: 14.5px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .booking-guide__btn-outline {

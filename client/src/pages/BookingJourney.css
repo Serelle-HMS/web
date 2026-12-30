@@ -185,7 +185,9 @@
   text-decoration: none;
   cursor: pointer;
   font-size: 13px;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 .booking-copy:hover {
   background: var(--color-brand-wash);
@@ -424,7 +426,7 @@
   min-height: 42px;
   padding: 8px 18px;
   border-radius: 999px;
-  border: 1px solid #dbe4e8;
+  border: 1px solid #e2e1eb;
   background: #ffffff;
   color: var(--color-ink-secondary);
   font-size: 14px;
@@ -1055,7 +1057,9 @@
   border-block: 1px solid var(--booking-border);
   border-radius: 0;
 }
-.visit-review > .h-px { display: none; }
+.visit-review > .h-px {
+  display: none;
+}
 .booking-flow:has(.booking-confirm-layout) .booking-heading {
   max-width: 780px;
   margin-inline: auto;
@@ -1065,10 +1069,17 @@
   font-size: 14px;
   font-weight: 600;
 }
-.booking-flow:has(> .care-banner) { max-width: none; }
-.booking-flow .booking-heading { margin-bottom: clamp(24px, 4vw, 48px); }
-.booking-flow .booking-confirm-section { padding-block: 20px 4px; }
-.booking-flow .booking-confirm-section h2, .visit-review h2 {
+.booking-flow:has(> .care-banner) {
+  max-width: none;
+}
+.booking-flow .booking-heading {
+  margin-bottom: clamp(24px, 4vw, 48px);
+}
+.booking-flow .booking-confirm-section {
+  padding-block: 20px 4px;
+}
+.booking-flow .booking-confirm-section h2,
+.visit-review h2 {
   font-size: clamp(20px, 2.1vw, 28px);
   letter-spacing: -0.015em;
 }
@@ -1134,9 +1145,14 @@
 }
 .booking-availability--split .booking-day,
 .booking-availability--split .booking-time button {
-  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
 }
-.booking-availability--split .booking-provider .booking-time button:not(:disabled):not([aria-pressed='true']):hover {
+.booking-availability--split
+  .booking-provider
+  .booking-time
+  button:not(:disabled):not([aria-pressed='true']):hover {
   border-color: var(--color-line-strong);
   background: var(--color-mist);
 }
@@ -1154,9 +1170,15 @@
   }
 }
 @media (max-width: 680px) {
-  .booking-flow--steps > .care-banner { min-height: 0; }
-  .booking-flow--steps > .care-banner img { height: clamp(124px, 35vw, 176px); }
-  .booking-flow--steps .booking-methods { row-gap: 0; }
+  .booking-flow--steps > .care-banner {
+    min-height: 0;
+  }
+  .booking-flow--steps > .care-banner img {
+    height: clamp(124px, 35vw, 176px);
+  }
+  .booking-flow--steps .booking-methods {
+    row-gap: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .booking-availability--split :is(.booking-day, .booking-time button) {
@@ -1235,7 +1257,7 @@
 .booking-prep-progress__bar {
   height: 6px;
   border-radius: 999px;
-  background: #e7eef1;
+  background: #edecf3;
   overflow: hidden;
 }
 
@@ -1272,11 +1294,13 @@
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .booking-prep-nav button:hover {
-  background: #f5f9fa;
+  background: #f8f8fc;
   color: var(--color-brand-ink);
 }
 
@@ -1299,7 +1323,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #eef3f5;
+  background: #f2f1f7;
   color: var(--color-ink-secondary);
   font-size: 12px;
   font-weight: 700;
@@ -1339,7 +1363,7 @@
   gap: 14px;
   margin-top: 26px;
   padding-top: 20px;
-  border-top: 1px solid #eef2f5;
+  border-top: 1px solid #f1f1f6;
 }
 
 .booking-prep-fields {
@@ -1366,11 +1390,12 @@
   color: var(--color-ink);
 }
 
-.booking-prep-fields :is(input:not([type='checkbox']):not([type='radio']), textarea, .booking-ctrl__trigger) {
+.booking-prep-fields
+  :is(input:not([type='checkbox']):not([type='radio']), textarea, .booking-ctrl__trigger) {
   width: 100%;
   min-height: 48px;
   padding: 11px 14px;
-  border: 1px solid #d5dfe4;
+  border: 1px solid #dddbe7;
   border-radius: 10px;
   background: #ffffff;
   font-size: 14.5px;
@@ -1386,7 +1411,7 @@
 .booking-prep-fields :is(input, textarea):focus-visible {
   outline: none;
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(0, 120, 137, 0.12);
+  box-shadow: 0 0 0 3px rgba(47, 38, 95, 0.12);
 }
 
 .booking-prep-wide {
@@ -1400,8 +1425,8 @@
   gap: 10px !important;
   padding: 13px 16px;
   border-radius: 12px;
-  border: 1px solid #dde5ea;
-  background: #fafcfd;
+  border: 1px solid #e3e2ec;
+  background: #fcfbfe;
   font-size: 14px !important;
   font-weight: 500 !important;
   cursor: pointer;
@@ -1421,9 +1446,9 @@
 
 .booking-prep-subbox {
   padding: 18px;
-  border: 1px solid #e1e8ed;
+  border: 1px solid #e7e6ef;
   border-radius: 14px;
-  background: #fafcfd;
+  background: #fcfbfe;
 }
 
 .booking-prep-subbox--allergy {
@@ -1482,17 +1507,19 @@
   text-align: center;
   gap: 6px;
   padding: 20px 18px;
-  border: 1.5px dashed #bfd4db;
+  border: 1.5px dashed #d0cde3;
   border-radius: 12px;
-  background: #f8fbfc;
+  background: #fafafd;
   font-size: 13.5px;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 
 .booking-prep-upload:hover {
   border-color: var(--color-brand);
-  background: #f0f8f9;
+  background: #f6f5fd;
 }
 
 .booking-prep-upload__title {
@@ -1548,11 +1575,13 @@
   height: 22px;
   border-radius: 50%;
   border: 0;
-  background: rgba(7, 85, 107, 0.08);
+  background: rgba(47, 38, 95, 0.08);
   color: var(--color-brand-ink);
   cursor: pointer;
   flex: none;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .booking-prep-file-chip__remove:hover {
@@ -1563,14 +1592,16 @@
 .booking-prep-draft {
   min-height: 44px;
   padding: 8px 20px;
-  border: 1px solid #d5dfe4;
+  border: 1px solid #dddbe7;
   border-radius: 999px;
   background: #ffffff;
   color: var(--color-brand-ink);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .booking-prep-draft:hover {
@@ -1806,7 +1837,9 @@
   grid-column: 1 / -1;
 }
 
-.booking-flow .patient-editor :is(input:not([type='radio']):not([type='checkbox']), select, .booking-ctrl__trigger) {
+.booking-flow
+  .patient-editor
+  :is(input:not([type='radio']):not([type='checkbox']), select, .booking-ctrl__trigger) {
   min-height: 48px !important;
   height: 48px !important;
   border-radius: 10px !important;
@@ -1816,7 +1849,7 @@
 .booking-flow .patient-editor input:not([type='radio']):not([type='checkbox']):focus-visible {
   outline: none !important;
   border-color: var(--color-brand) !important;
-  box-shadow: 0 0 0 3px rgba(0, 120, 137, 0.14);
+  box-shadow: 0 0 0 3px rgba(47, 38, 95, 0.14);
 }
 
 .booking-flow .patient-editor input[type='radio'] {
@@ -1876,15 +1909,18 @@
   gap: 4px;
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1px solid #d7dfe4;
+  border: 1px solid #dddce6;
   background: #ffffff;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .profile-allergy-card:hover {
-  border-color: #9bb8bf;
-  background: #fafcfd;
+  border-color: #b2afc7;
+  background: #fcfbfe;
 }
 
 .profile-allergy-card[data-selected='true'] {
@@ -1945,13 +1981,16 @@
   min-height: 36px;
   padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid #d5dde2;
+  border: 1px solid #dbdae4;
   background: #ffffff;
   color: var(--color-ink);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .profile-allergy-chip:hover {
@@ -1979,11 +2018,13 @@
   gap: 2px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid #d5dde2;
+  border: 1px solid #dbdae4;
   background: #ffffff;
   text-align: left;
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .profile-allergy-severity button strong {
@@ -2103,11 +2144,14 @@
   gap: 3px;
   padding: 13px 16px;
   border-radius: 12px;
-  border: 1.5px solid #d7dfe4;
+  border: 1.5px solid #dddce6;
   background: #ffffff;
   text-align: left;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .booking-payment-method-btn strong {
@@ -2123,8 +2167,8 @@
 }
 
 .booking-payment-method-btn:hover:not(:disabled) {
-  border-color: #8cb7be;
-  background: #fafcfd;
+  border-color: #aea9cc;
+  background: #fcfbfe;
 }
 
 .booking-payment-method-btn[aria-pressed='true'] {
@@ -2156,8 +2200,8 @@
   gap: 10px;
   padding: 14px 12px;
   border-radius: 14px;
-  border: 1px solid #e2ecef;
-  background: #f8fbfc;
+  border: 1px solid #eae8f3;
+  background: #fafafd;
   text-align: center;
 }
 
@@ -2166,7 +2210,7 @@
   height: 156px;
   padding: 6px;
   border-radius: 10px;
-  border: 1px solid #e7edf0;
+  border: 1px solid #ecebf2;
   background: #ffffff;
 }
 
@@ -2240,8 +2284,8 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #f8fbfc;
-  border: 1px solid #e2ecef;
+  background: #fafafd;
+  border: 1px solid #eae8f3;
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--booking-quiet);
@@ -2254,14 +2298,17 @@
   min-height: 30px;
   padding: 4px 10px;
   border-radius: 8px;
-  border: 1px solid #d5e1e4;
+  border: 1px solid #dedde9;
   background: #ffffff;
   color: var(--color-brand-ink);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .booking-copy-btn:hover {

@@ -49,8 +49,8 @@
   margin: 20px 0 0;
   padding: 16px 20px;
   border-radius: 12px;
-  background: #f8fbfc;
-  border: 1px solid #e4edf0;
+  background: #fafafd;
+  border: 1px solid #ebeaf4;
 }
 
 .package-detail__meta-strip dt {
@@ -68,7 +68,7 @@
 
 .package-detail__table-wrap {
   overflow-x: auto;
-  border: 1px solid #e2e8ed;
+  border: 1px solid #e7e6ef;
   border-radius: 12px;
   background: #ffffff;
 }
@@ -93,7 +93,7 @@
 }
 
 .package-detail__scope tbody td {
-  border-top: 1px solid #edf1f4;
+  border-top: 1px solid #f0f0f5;
   color: var(--color-ink);
   font-weight: 400;
 }
@@ -107,8 +107,8 @@
 }
 
 .package-detail__scope tfoot td {
-  background: #fafcfd;
-  border-top: 1px solid #dfe7ec;
+  background: #fcfbfe;
+  border-top: 1px solid #e5e4ee;
 }
 
 .package-detail__table-total {
@@ -137,7 +137,7 @@
   gap: 12px;
   padding: 16px 18px;
   border-radius: 12px;
-  border: 1px solid #e6edf0;
+  border: 1px solid #ecebf2;
   background: #ffffff;
 }
 
@@ -192,7 +192,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(0, 120, 137, 0.14);
+  border-bottom: 1px solid rgba(47, 38, 95, 0.14);
   font-size: 14px;
 }
 
@@ -247,11 +247,11 @@
 
 .package-detail__band {
   padding-block: clamp(42px, 5vw, 68px);
-  border-top: 1px solid #edf1f4;
+  border-top: 1px solid #f0f0f5;
 }
 
 .package-detail__band--tinted {
-  background: #f8fafb;
+  background: #faf9fc;
 }
 
 .package-detail__band h2 {

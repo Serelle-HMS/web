@@ -247,7 +247,7 @@
   margin: -34px auto clamp(24px, 2.8vw, 36px);
   padding: 8px;
   border-radius: 14px;
-  border: 1px solid #d9e5ea;
+  border: 1px solid #e3e1ee;
   background: #ffffff;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
@@ -264,7 +264,9 @@
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .service-catalog__tabs a:hover {
