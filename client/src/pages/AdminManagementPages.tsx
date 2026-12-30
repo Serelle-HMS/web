@@ -92,10 +92,6 @@ export function AdminPatientsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý tài khoản bệnh nhân</h1>
-          <p className="doc-head__sub">
-            Tìm kiếm tài khoản, theo dõi tình trạng khai hồ sơ và khóa hoặc mở khóa khi cần (không
-            xóa hồ sơ đã lưu).
-          </p>
         </div>
       </div>
 
@@ -481,11 +477,6 @@ export function AdminSpecialtiesPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý chuyên khoa &amp; bảng giá</h1>
-          <p className="doc-head__sub">
-            {FEATURES.healthPackages
-              ? 'Điều chỉnh giá khám chuyên khoa, bảng giá gói khám sức khỏe và trạng thái áp dụng đặt lịch mới.'
-              : 'Điều chỉnh giá khám chuyên khoa và trạng thái áp dụng đặt lịch mới.'}
-          </p>
         </div>
         {FEATURES.healthPackages && (
           <div className="doc-tabs" role="tablist" aria-label="Phân loại bảng giá dịch vụ">
@@ -1272,9 +1263,6 @@ export function AdminDoctorsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý đội ngũ bác sĩ</h1>
-          <p className="doc-head__sub">
-            Cấp tài khoản bác sĩ mới, khóa hoặc mở khóa tài khoản và điều phối trạng thái nhận khám.
-          </p>
         </div>
         <button
           type="button"
@@ -1960,9 +1948,6 @@ export function AdminArticlesPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Quản lý bài viết Góc sức khỏe</h1>
-          <p className="doc-head__sub">
-            Tạo mới, chỉnh sửa, lưu nháp, xuất bản hoặc ẩn bài viết đồng bộ với mục Góc sức khỏe.
-          </p>
         </div>
         <button type="button" className="doc-btn doc-btn--primary" onClick={openNew}>
           <FilePlus2 size={16} aria-hidden="true" />

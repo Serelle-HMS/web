@@ -131,9 +131,6 @@ export function AdminAppointmentsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Lịch đặt khám toàn phòng khám</h1>
-          <p className="doc-head__sub">
-            Danh sách phiếu khám đã thanh toán theo chuyên khoa, bác sĩ và khung giờ.
-          </p>
         </div>
         <span className="adm-readonly-note">Chế độ chỉ xem</span>
       </div>
@@ -458,9 +455,6 @@ export function AdminPaymentsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Giao dịch thanh toán &amp; hoàn tiền</h1>
-          <p className="doc-head__sub">
-            Đối soát doanh thu thực nhận sau hoàn tiền và theo dõi giao dịch theo từng chuyên khoa.
-          </p>
         </div>
         <span className="adm-readonly-note">Chế độ chỉ xem</span>
       </div>
@@ -732,10 +726,6 @@ export function AdminAuditLogsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Nhật ký hoạt động</h1>
-          <p className="doc-head__sub">
-            Theo dõi lịch sử đăng nhập, khóa tài khoản, cập nhật danh mục và thao tác với hồ sơ
-            khám.
-          </p>
         </div>
         <span className="adm-readonly-note">Chỉ lưu metadata hệ thống</span>
       </div>

@@ -417,10 +417,6 @@ export function DoctorDayPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Lịch hẹn trong ngày</h1>
-          <p className="doc-head__sub">
-            Chọn một người bệnh ở bên trái để tiếp nhận, xem khai báo trước khám và mở phiếu nhập
-            kết quả.
-          </p>
         </div>
         <div className="doc-head__right">
           <span className="doc-head__date">{formatDateVN(date)}</span>
@@ -673,10 +669,6 @@ export function DoctorWeekPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Lịch làm việc theo tuần</h1>
-          <p className="doc-head__sub">
-            Lịch trực quan theo cột Thứ 2 – Thứ 6 và 4 ca khám trong ngày. Bấm trực tiếp vào một ca
-            hoặc ngày để mở danh sách bệnh nhân.
-          </p>
         </div>
         {weekStats.totalCap > 0 && (
           <div className="doc-head__right">
@@ -885,9 +877,6 @@ export function DoctorProfilePage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Hồ sơ bác sĩ</h1>
-          <p className="doc-head__sub">
-            Thông tin chuyên môn và lịch làm việc cố định tại phòng khám.
-          </p>
         </div>
         <span className="doc-pill" data-tone="MUTED">
           Thông tin do phòng khám quản lý

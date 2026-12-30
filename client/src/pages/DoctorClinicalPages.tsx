@@ -1145,9 +1145,6 @@ export function DoctorPatientsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Danh sách bệnh nhân</h1>
-          <p className="doc-head__sub">
-            Tra cứu người bệnh đã từng thăm khám, lọc trường hợp hẹn tái khám hoặc có dị ứng thuốc.
-          </p>
         </div>
       </div>
 
@@ -1941,9 +1938,6 @@ export function DoctorPrescriptionsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Đơn thuốc đã kê</h1>
-          <p className="doc-head__sub">
-            Tra cứu các đơn thuốc bạn đã phát hành kèm cảnh báo tiền sử dị ứng của người bệnh.
-          </p>
         </div>
       </div>
 
@@ -2167,9 +2161,6 @@ export function DoctorLabResultsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Kết quả cận lâm sàng</h1>
-          <p className="doc-head__sub">
-            Tổng hợp chỉ số xét nghiệm, hình ảnh siêu âm/nội soi đã nhập và lịch hẹn tái khám.
-          </p>
         </div>
       </div>
 
@@ -2417,10 +2408,6 @@ export function DoctorAmendmentsPage() {
       <div className="doc-head">
         <div>
           <h1 className="doc-head__title">Yêu cầu hiệu chỉnh bệnh án</h1>
-          <p className="doc-head__sub">
-            Tiếp nhận phản hồi từ người bệnh, đối chiếu phiên bản đã công bố và phát hành bản hiệu
-            chỉnh mới khi cần.
-          </p>
         </div>
       </div>
 

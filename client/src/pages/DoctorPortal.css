@@ -32,14 +32,6 @@
   color: var(--color-ink);
 }
 
-.doc-head__sub {
-  margin: 6px 0 0;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.55;
-  color: var(--color-ink-secondary);
-}
-
 .doc-head__right {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -175,7 +167,9 @@
   font-size: 14px;
   min-width: 0;
   max-width: 100%;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .doc-input,
@@ -232,7 +226,10 @@
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .doc-btn:hover:not(:disabled) {
@@ -719,7 +716,9 @@
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .doc-gcal__navbtn:hover {
@@ -888,7 +887,11 @@
   background: #f5fbfc;
   text-decoration: none;
   color: var(--color-ink);
-  transition: transform 120ms ease, box-shadow 140ms ease, border-color 140ms ease, background-color 140ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .doc-gcal__event:hover {
@@ -1062,7 +1065,9 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .doc-preset-chip:hover {
